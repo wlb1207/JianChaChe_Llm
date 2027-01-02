@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B07",
+  "ended_utc": "2027-01-02T09:41:01.736358+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 29624,
+  "minimum_sampled_available_bytes": 4646162432,
+  "operation": "field",
+  "other_apps": [],
+  "output": "field_overlay/field_replay.json",
+  "output_sha256": "338dadca0b581db62d8ddb292c2365be87d629e6f74efbc25e45475d43353df3",
+  "peak_sampled_process_tree_bytes": 278601728,
+  "started_utc": "2027-01-02T09:40:40.827357+00:00"
+}

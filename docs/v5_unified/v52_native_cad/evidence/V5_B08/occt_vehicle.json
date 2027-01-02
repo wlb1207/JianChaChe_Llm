@@ -1,0 +1,54 @@
+{
+  "assignment_sha256": "a71532bc58e377b10fa45f950ee4de4aec3fca1e97392a8c1f49eb7c78042446",
+  "cadquery": "2.6.1",
+  "controls": {
+    "diagonal_3_4_12_mm": 13.0,
+    "known_overlap_mm3": 23.999999999999996,
+    "touch_volume_mm3": 0.0
+  },
+  "engineering_release": false,
+  "interference": {
+    "bbox_guard_mm": 1e-05,
+    "common_calls": 8287,
+    "engineering_release": false,
+    "groups": {
+      "reference_reference": {
+        "excluded_disjoint_bounds": 0,
+        "occt_common": 0,
+        "pairs": 0,
+        "volume_mm3": 0.0
+      },
+      "vehicle_obstacle": {
+        "excluded_disjoint_bounds": 0,
+        "occt_common": 0,
+        "pairs": 0,
+        "volume_mm3": 0.0
+      },
+      "vehicle_vehicle": {
+        "excluded_disjoint_bounds": 3095499,
+        "occt_common": 8287,
+        "pairs": 3103786,
+        "volume_mm3": 0.0
+      }
+    },
+    "hits": [],
+    "total_pairs": 3103786,
+    "volume_method": "BRepAlgoAPI_Common, sum of absolute solid volumes, no positive-volume filter"
+  },
+  "kernel": "7.8.1.1.post1",
+  "match": {
+    "ambiguous": 0,
+    "engineering_release": false,
+    "invalid": 0,
+    "matched": 2492,
+    "max_bounds_error_mm": 7.139533408917487e-09,
+    "max_centroid_error_mm": 9.856412048968222e-08,
+    "max_volume_relative_error": 7.986079575417193e-10,
+    "mode": "vehicle",
+    "step": "@CAD/V5_B08/V5-B08.STEP",
+    "step_sha256": "b7694e248d08defbc2ccabab4631a21db58ec32ab16bf82c1129197b48c523e1",
+    "unassigned": 0
+  },
+  "mode": "vehicle",
+  "pair_checks_sha256": "9c6deea1ef11df741cdcdb82908935bbde9fb95a1f77d9df474d53ee93457942"
+}

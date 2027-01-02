@@ -37,6 +37,12 @@ if (args is ["--stage30"])
     return;
 }
 
+if (args is ["--stage31"])
+{
+    M4RenderChecks.RunStage31();
+    return;
+}
+
 if (args is ["--render-m4", var renderRoot, var inputDxf, ..])
 {
     M4RenderChecks.Run(renderRoot, inputDxf, !args.Contains("--preview-only"));
@@ -398,7 +404,7 @@ if (args.Contains("--run-task4-live-e2e", StringComparer.Ordinal))
     var store = new DesignProjectStoreService(storeDir, wsOpts);
     var proj = store.ActiveProject!;
     proj.Name = "Task4实机定型与补打验收项目";
-    proj.ReleaseCompanyName = "武汉智能桥梁装备测试有限公司";
+    proj.ReleaseCompanyName = "示例桥梁装备综合性能测试中心";
     proj.ReleaseBridgeProjectName = "长江二桥";
     proj.ReleaseDrawingDocPrefix = "JC4.2";
 
@@ -505,7 +511,7 @@ if (args.Contains("--run-task4-live-e2e", StringComparer.Ordinal))
 
 if (args.Contains("--run-fatigue-live-verify", StringComparer.Ordinal))
 {
-    var ansysExe = @"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ANSYS\bin\winx64\ANSYS180.exe";
+    var ansysExe = ResolveV180TestSolver();
     Require(File.Exists(ansysExe), $"Local ANSYS 18.0 solver not found at {ansysExe}");
 
     // Keep MAPDL scratch and run files on the designated work drive.
@@ -2778,7 +2784,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
     var simEnv = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["AWP_ROOT180"] = @"E:\ANSYS\v180",
-        ["AWP_ROOT212"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "ANSYS Inc", "v212"),
+        ["AWP_ROOT212"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Simulation Tools", "v212"),
         ["AWP_ROOT242"] = @"D:\Ansys2024\v242"
     };
     Func<string, bool> fakeExists = p =>
@@ -4748,7 +4754,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var liveProj = new DesignProjectRecord
         {
             Name = "JC-GD-NG 桥梁检查车结构设计计算说明书（初版升级样例）",
-            ReleaseCompanyName = "湖北示例工程有限公司",
+            ReleaseCompanyName = "示例工程结构测试中心",
             ReleaseOwnerName = "桥梁建设与管养单位（送审预览）",
             ReleaseBridgeProjectName = "跨江大桥 18.90 m 梁底双轨悬挂式桥梁检查车（轨距 4.20 m / 双侧 7.35 m 悬臂）",
             ReleaseDocPrefix = "SLZG-JC-GD-NG",
@@ -5697,7 +5703,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var steelState = FiveDomainStateRecord.CreateBaseline();
         var steelRelease = new DesignReleaseRecord
         {
-            CompanyName = "中铁示例工程 桥梁装备有限公司", // 15 chars (>= 13) with an embedded space to test ATTDEF Tag sanitization!
+            CompanyName = "示例桥梁工程 装备综合测试中心", // 15 chars (>= 13) with an embedded space to test ATTDEF Tag sanitization!
             BridgeProjectName = "港珠澳特大桥"
         };
         var steelPlan = AutoCad2DDrawingExportService.BuildExportPlan(steelRelease, steelState);
@@ -5721,9 +5727,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
 
         var attdef335E3F = steelPlan.FindOperationByHandle("335E3F");
         Require(attdef335E3F is { Kind: AutoCad2DEntityOperationKind.SetAttDefTagPrompt } &&
-                attdef335E3F.FormattedValue == "中铁示例工程桥梁装备有限公司" &&
+                attdef335E3F.FormattedValue == "示例桥梁工程装备综合测试中心" &&
                 !attdef335E3F.FormattedValue.Any(char.IsWhiteSpace) &&
-                attdef335E3F.SecondaryValue == "中铁示例工程 桥梁装备有限公司",
+                attdef335E3F.SecondaryValue == "示例桥梁工程 装备综合测试中心",
             $"S09 335E3F ATTDEF sanitization failed: tag='{attdef335E3F?.FormattedValue}', prompt='{attdef335E3F?.SecondaryValue}'");
 
         // 15-char company name triggers proportional tightening (0.58*14/15=0.54, 0.52*14/15=0.49) across all 13 MTEXT handles
@@ -5742,9 +5748,9 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         Require(s08Cn15 is not null && s08Cn15.FormattedValue.Contains(@"\W0.49;", StringComparison.Ordinal),
             $"15-char company name did not proportionally tighten \\W0.49; on S08 335C59: {s08Cn15?.FormattedValue}");
 
-        // 14-char company name ("武汉智能桥梁装备测试有限公司") must inject exact \W0.58; on all 12 MTEXT handles and \W0.52; on S08 335C59
+        // 14-char company name ("示例桥梁装备综合性能测试中心") must inject exact \W0.58; on all 12 MTEXT handles and \W0.52; on S08 335C59
         var cn14Plan = AutoCad2DDrawingExportService.BuildExportPlan(
-            new DesignReleaseRecord { CompanyName = "武汉智能桥梁装备测试有限公司", BridgeProjectName = "长江二桥" },
+            new DesignReleaseRecord { CompanyName = "示例桥梁装备综合性能测试中心", BridgeProjectName = "长江二桥" },
             steelState);
         foreach (var h in all12StandardMtextCompanyHandles)
         {
@@ -5928,7 +5934,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         {
             Id = "proj-s12",
             Name = "Stage12出图验证项目",
-            ReleaseCompanyName = "示例工程桥检装备有限公司",
+            ReleaseCompanyName = "示例工程桥检装备测试中心",
             ReleaseBridgeProjectName = "平潭海峡公铁大桥检查车",
             FiveDomainState = hybridState.Clone()
         };
@@ -5974,7 +5980,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             $"release_manifest.json v2 schema/drawing2DOptions mismatch: schema={parsedV2.SchemaVersion}");
 
         var rtPlan = AutoCad2DDrawingExportService.BuildExportPlanFromManifest(s12Rel.ManifestPath!);
-        Require(rtPlan.CompanyName == "示例工程桥检装备有限公司" &&
+        Require(rtPlan.CompanyName == "示例工程桥检装备测试中心" &&
                 rtPlan.BridgeProjectName == "平潭海峡公铁大桥检查车" &&
                 rtPlan.TrussMaterialCode == "Q355B" &&
                 rtPlan.PlateMaterialCode == "5052-H32" &&
@@ -6083,7 +6089,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             "Project with matching 4D simulation must show IsCurrentProjectReleaseReady=true.");
 
         // Set nameplate drafts in Release Drawer
-        s13Vm.ReleaseCompanyNameDraft = "武汉智能桥梁装备测试有限公司";
+        s13Vm.ReleaseCompanyNameDraft = "示例桥梁装备综合性能测试中心";
         s13Vm.ReleaseBridgeNameDraft = "长江二桥";
         s13Vm.ReleaseDrawingPrefixDraft = "JC4.8";
 
@@ -6598,7 +6604,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
         var s15Proj = s15Store.ActiveProject!;
         s15Proj.FiveDomainState = alState.Clone();
         s15Proj.ReleaseOwnerName = "某跨海特大桥运营管理中心";
-        s15Proj.ReleaseCompanyName = "示例工程智能桥梁装备制造有限公司";
+        s15Proj.ReleaseCompanyName = "示例工程智能桥梁装备制造测试中心";
         s15Proj.ReleaseBridgeProjectName = "东海跨海大桥";
         s15Proj.FiveDomainSimulations.Add(new FiveDomainSimulationRecord
         {
@@ -6652,7 +6658,7 @@ Console.WriteLine("PASS SolidWorks 4-state COM diagnostics, non-working-copy ale
             using var sr15 = new StreamReader(z15.GetEntry("word/document.xml")!.Open(), Encoding.UTF8);
             var xml15 = sr15.ReadToEnd();
             Require(xml15.Contains("某跨海特大桥运营管理中心", StringComparison.Ordinal) &&
-                    xml15.Contains("编制 / 制造单位：示例工程智能桥梁装备制造有限公司", StringComparison.Ordinal) &&
+                    xml15.Contains("编制 / 制造单位：示例工程智能桥梁装备制造测试中心", StringComparison.Ordinal) &&
                     xml15.Contains("A4-80 不锈钢", StringComparison.Ordinal) &&
                     xml15.Contains("7.2 本项目历次 ANSYS 实算方案演进对比记录", StringComparison.Ordinal) &&
                     xml15.Contains("减重 3555.2", StringComparison.Ordinal) &&
@@ -10068,11 +10074,12 @@ if (args.Contains("--live-card1-llm", StringComparer.Ordinal))
 }
 
 // Stage 25 has shut down the dispatcher. Each subsequent WPF check gets its own
-// host. Only the norms-only child uses the actual local Python stdio transport.
+// host. Stages 30 and 31 use the actual local Python stdio transport.
 if (args.Length == 0)
 {
     await M4RenderChecks.RunIsolatedAsync(29);
     await M4RenderChecks.RunIsolatedAsync(30);
+    await M4RenderChecks.RunIsolatedAsync(31);
 }
 
 if (args.Contains("--live-apdl", StringComparer.Ordinal))
@@ -10117,7 +10124,7 @@ if (args.Contains("--live-shell-e2e", StringComparer.Ordinal))
         IncludeShellContours: true);
     var liveReport = await FiveDomainApdlVerificationService.VerifyAsync(
         liveReq,
-        @"E:\ANSYS18\ANSYS18.0\Ansys18\ANSYS Inc\v180\ansys\bin\winx64\ansys180.exe",
+        ResolveV180TestSolver(),
         [workspaceOptions.InitialModelFolder]);
     Require(liveReport.Succeeded &&
             liveReport.CompliancePassed &&
@@ -10256,6 +10263,15 @@ static void AwaitOnDispatcher(Task task)
         System.Windows.Threading.Dispatcher.PushFrame(frame);
     }
     task.GetAwaiter().GetResult();
+}
+
+static string ResolveV180TestSolver()
+{
+    var root = Environment.GetEnvironmentVariable("AWP_ROOT180");
+    if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) ||
+        !Path.GetFileName(Path.TrimEndingDirectorySeparator(root)).Equals("v180", StringComparison.OrdinalIgnoreCase))
+        throw new DirectoryNotFoundException("A local v180 test installation is required.");
+    return Path.Combine(root, "ANSYS", "bin", "winx64", "ANSYS180.exe");
 }
 
 static void Require(bool condition, string message)

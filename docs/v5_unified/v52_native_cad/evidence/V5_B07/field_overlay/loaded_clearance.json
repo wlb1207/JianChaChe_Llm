@@ -1,0 +1,116 @@
+{
+  "all_member_state_pairs": 507168,
+  "all_members_sha256": "92ffc1f8d0f5f8cab22c1c443505ec5201eccee4d9e1e44858fd3937af65e73c",
+  "case_id": "V5-B07",
+  "check": "Complete vehicle projection bound from archived translations and rotations. Separately build convex outer envelopes from measured tube corners at each beam station and measure to the unchanged scene cable with OCCT. These are station-model witnesses for the controlling post only.",
+  "checked_solids": 1296,
+  "dynamic_travel_sweep_covered": false,
+  "engineering_release": false,
+  "load": "-0.4/105LC6RW+1S+1",
+  "loaded_lower_mm": 181.80790508576112,
+  "margin_mm": 121.80790508576112,
+  "minimum_control_member_witness": {
+    "approach_mm": 18.19209491423889,
+    "case": "-0.4/105LC6RW+1S+1",
+    "control_outer_envelope_below_all_other_bounds": true,
+    "controlling_segment": {
+      "distance_mm": 183.59694727867858,
+      "i": 499,
+      "j": 500,
+      "member_point_mm": [
+        19980.404279436487,
+        2822.6711488763885,
+        643.100417922996
+      ],
+      "reference_point_mm": [
+        20164.0,
+        2822.0,
+        643.100417922996
+      ],
+      "solutions": 1,
+      "volume_mm3": 0.0
+    },
+    "engineering_release": false,
+    "envelope_to_other_bounds_gap_mm": 23.62772192322717,
+    "loaded_outer_envelope_distance_mm": 183.59694727867858,
+    "lower_mm": 181.80790508576112,
+    "margin_mm": 121.80790508576112,
+    "member": "P02110",
+    "native_field_sha256": "814bc46dc8f1a84f7f89e62ff6b0b3d1de79c1bc4e8c0fa84b68f990b5cf928b",
+    "other_min_bound_id": "P02287",
+    "other_min_bound_mm": 207.22466920190575,
+    "overlap_mm3": 0.0,
+    "set": 216
+  },
+  "minimum_spacing_to_other_bounds_mm": 20.45738251751189,
+  "native_field_sha256": "bc912cae27e80b41edae9207a6b3f157bf303b9da73dd81ad3e44c39d75d9899",
+  "node_state_vectors": 119664,
+  "normal": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "obstacle": {
+    "clearance_margin_mm": 60.0,
+    "name": "V5-B07-cable",
+    "x_max_mm": 20384.0,
+    "x_min_mm": 20164.0,
+    "y_max_mm": 2822,
+    "y_min_mm": 2502,
+    "z_max_mm": 720.0,
+    "z_min_mm": 610.0,
+    "zone": "right_tower_under"
+  },
+  "occt_control_points": {
+    "distance_mm": 183.59694727867858,
+    "i": 499,
+    "j": 500,
+    "member_point_mm": [
+      19980.404279436487,
+      2822.6711488763885,
+      643.100417922996
+    ],
+    "reference_point_mm": [
+      20164.0,
+      2822.0,
+      643.100417922996
+    ],
+    "solutions": 1,
+    "volume_mm3": 0.0
+  },
+  "occt_control_witness_mm": 183.59694727867858,
+  "record_sha256": "338dadca0b581db62d8ddb292c2365be87d629e6f74efbc25e45475d43353df3",
+  "reference_name": "Ref_Obstacle_V5_B07_cable",
+  "required_mm": 60.0,
+  "rst_sha256": "8e28d55ff33fc0f50268bea738ad064a9b64c83ab020d51f8ea09eff570540b7",
+  "scene_step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+  "separate_full_load_book_match": true,
+  "separation_count": 216,
+  "set": 216,
+  "signed_approach_mm": 18.19209491423889,
+  "solver_started": false,
+  "source_nodes": 554,
+  "stage3a_field_witness_mm": 183.59694727867858,
+  "states_checked": 216,
+  "states_record_sha256": "abf22c4aacfe4a7013031c40e29cc0820c2b4af3f40797cb50c680a42a7eec4d",
+  "static_mm": 200.0,
+  "static_points": {
+    "distance_mm": 200.0,
+    "member_point_mm": [
+      19964.0,
+      2502.0,
+      610.0
+    ],
+    "reference_point_mm": [
+      20164.0,
+      2502.0,
+      610.0
+    ],
+    "solutions": 4
+  },
+  "station_member": "P02110",
+  "station_segments": 6,
+  "units": "mm, rad",
+  "validated": true,
+  "witness_order_not_resolved_sets": []
+}

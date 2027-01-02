@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B08",
+  "ended_utc": "2027-01-02T08:51:19.417722+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 28528,
+  "minimum_sampled_available_bytes": 4983414784,
+  "operation": "independent",
+  "other_apps": [],
+  "output": "occt_independent.json",
+  "output_sha256": "cbb962f1c754178cca3a0609fb462ecd6d3e68e57fa64b0c6a6ac5d45d252f43",
+  "peak_sampled_process_tree_bytes": 571895808,
+  "started_utc": "2027-01-02T08:50:50.945872+00:00"
+}

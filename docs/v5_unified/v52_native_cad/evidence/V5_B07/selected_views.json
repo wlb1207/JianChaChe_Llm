@@ -1,0 +1,60 @@
+{
+  "engineering_release": false,
+  "views": [
+    {
+      "key": "scene_iso_left",
+      "name": "01_iso_full",
+      "review": "含桥和电缆槽等轴测。两端塔及三轨位置完整，橙色参考体位于右塔外侧。"
+    },
+    {
+      "key": "vehicle_car_front",
+      "name": "02_elev_front",
+      "review": "纯车正立面。可辨左侧坡脚的青色双 X 短段及两侧灰蓝色 Warren 腹杆。"
+    },
+    {
+      "key": "scene_mix_front",
+      "name": "03_mixed_joint",
+      "review": "Warren 与 X 形腹杆的两处过渡。坡脚、两格 X、主跨斜杆和上下弦拼接板位于同一正投影。"
+    },
+    {
+      "key": "scene_cable_edge",
+      "name": "04_cable_gap",
+      "review": "右塔三维净空特写。右塔柱和橙色电缆槽之间留有清晰白带，可见槽体厚度及其相对位置。"
+    },
+    {
+      "key": "vehicle_wheel",
+      "name": "05_wheel_safety",
+      "review": "行走轮组俯视特写。纯车视角可见轮缘、钩夹、螺栓、驱动包络与斜撑。"
+    },
+    {
+      "key": "scene_cable_ortho",
+      "name": "06_cable_front",
+      "review": "净空正投影。右塔柱与槽体相对两面平行，适合沿 X 方向标注静态实测尺寸。"
+    },
+    {
+      "key": "vehicle_pad_cut",
+      "name": "07_crossing",
+      "review": "交叉拼接节点。青色贯通杆、分段斜杆和连接板在交点处可辨。"
+    },
+    {
+      "key": "scene_front",
+      "name": "08_bridge_front",
+      "review": "含桥正立面。电缆槽与梁下既有管道分开显示，三处门架和两侧塔均在画内。"
+    },
+    {
+      "key": "scene_underside",
+      "name": "09_underside",
+      "review": "桥底斜仰视。三处门架、主跨底部支撑、左侧混合腹杆与右塔槽体同框。"
+    },
+    {
+      "key": "scene_stays_wide",
+      "name": "10_portal_stays",
+      "review": "桥下门架。轮轨、轨端件及青色空间斜撑的连接位置可辨。"
+    },
+    {
+      "key": "scene_cable_tower",
+      "name": "11_cable_tower",
+      "review": "右塔与坡段定位。可辨上、下层平台之间的塔柱、回栏、梯道及电缆槽相对位置。"
+    }
+  ]
+}

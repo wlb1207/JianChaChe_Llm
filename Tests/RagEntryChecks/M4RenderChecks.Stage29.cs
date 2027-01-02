@@ -172,7 +172,8 @@ internal static partial class M4RenderChecks
             var before = Audit.Controls;
             await Arrange(width, viewportHeight);
             var visible = Get<FrameworkElement>(Get<RadioButton>("DesignPage").IsChecked == true ? "Columns" :
-                Get<RadioButton>("NormPage").IsChecked == true ? "NormPanel" : "ProductionPanel");
+                Get<RadioButton>("NormPage").IsChecked == true ? "NormPanel" :
+                Get<RadioButton>("V5Page").IsChecked == true ? "V5Panel" : "ProductionPanel");
             Require(visible.Visibility == Visibility.Visible && visible.ActualWidth > 0 &&
                 VisualTreeHelper.GetDpi(visible) is { DpiScaleX: scale, DpiScaleY: scale }, name + " inactive or wrong DPI");
             Audit.Inspect(panel, name + "-viewport", false);

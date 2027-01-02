@@ -1,0 +1,473 @@
+{
+  "engineering_release": false,
+  "sources": {
+    "E": {
+      "path": "docs/v5_unified/v52_live/v52_evolution15/v5_evolution_results.json",
+      "sha256": "2086f920d2b20f62327fb4338f7a7b48a977f38af096b108fa6a5dbc7714bdf2",
+      "size": 13389975
+    },
+    "V": {
+      "path": "docs/v5_unified/v52_live/stage2_v52_verification.json",
+      "sha256": "6fed53dfc372755a742608f237eb8b2551c649a848055fee98a16805d6309a1e",
+      "size": 237573
+    },
+    "O": {
+      "path": "docs/v5_unified/evolution15_v51/v5_evolution_results.json",
+      "sha256": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001",
+      "size": 7751932
+    },
+    "B": {
+      "path": "docs/v5_unified/v52_live/v52_blind6/v52_blind6_results.json",
+      "sha256": "294e92536d19db5da84f909bbda288f0529a824140c19809b3e97332f4bc9b3b",
+      "size": 2545416
+    },
+    "N": {
+      "path": "docs/v5_unified/v52_live/v52_negotiation8/v5_negotiation_results.json",
+      "sha256": "1e415cffc823bbe1a806eed12e76c8d73274bb32822702c7053e1ce4e414096a",
+      "size": 666328
+    },
+    "F": {
+      "path": "docs/v5_unified/v52_live/v52_negotiation8/v5_pareto_frontier.csv",
+      "sha256": "5a9f58090063bd6b1c1bcf3ba6a69a922d6f5f1640c0109cea8861bc3d6b1baa",
+      "size": 21994
+    },
+    "A": {
+      "path": "docs/v5_unified/v52_native_cae/stage3a_v52_native_cae_summary.json",
+      "sha256": "c7b5fbbd2a6ff8d2c1190c8a60014f5e3528671e0224e7b782b66dfdf9bc724b",
+      "size": 74516
+    },
+    "K": {
+      "path": "docs/v5_unified/v52_native_cae/buckling_attribution/envelopes.csv",
+      "sha256": "9bfc0a1a5161b3a7ccb85ae62b194ada3feea9358c212b6dd323bb10a711b633",
+      "size": 1327
+    },
+    "P": {
+      "path": "docs/v5_unified/v52_native_cae/buckling_attribution/by_state.csv",
+      "sha256": "f692803cd5b3cd4d2d5cdb76790914517df57c4dd965746fb67660bb828cc06f",
+      "size": 185832
+    },
+    "R": {
+      "path": "docs/v5_unified/v52_native_cae/buckling_attribution/attribution.json",
+      "sha256": "963fb82ba8b74b8f205711d2f6faf7fe1eb2a6a2a778c4cd7189e8f203319f85",
+      "size": 33054
+    },
+    "M": {
+      "path": "docs/v5_unified/v52_native_cae/m1_nlgeom_unified/stations.csv",
+      "sha256": "eea41a597eb5c3b07bbd47314689bf1a1ea35e75c5ecafae683c01bef11631bf",
+      "size": 5948
+    },
+    "G": {
+      "path": "docs/v5_unified/v52_native_cae/m1_nlgeom_unified/factory_groups.csv",
+      "sha256": "3c88468ec4a5f9d0fbb9b6ccfda923dfc535363bd0333e657348c0efbca56241",
+      "size": 3256
+    },
+    "X": {
+      "path": "docs/v5_unified/v52_native_cae/m1_nlgeom_unified/factory_checks.json",
+      "sha256": "e4ff0dccef4b6327724bc750d271ecf8d1d090fe55907269ff13e76bef44c62e",
+      "size": 96908
+    },
+    "Y": {
+      "path": "docs/v5_unified/v52_native_cae/m1_nlgeom_unified/verdict.json",
+      "sha256": "3ee7782aa1a9b46cd5db04f03decb46a11922002044508e250d8440d7713a7de",
+      "size": 3050
+    },
+    "S": {
+      "path": "docs/v5_unified/v52_native_cae/m1_nlgeom_unified/sensitivity.csv",
+      "sha256": "ecb2c461c6e2d07c0a14f93f826a8251e396de9aab9321be3fcdd7f0add63e24",
+      "size": 3773
+    },
+    "C": {
+      "path": "docs/v5_unified/v52_native_cad/stage3b_v52_native_cad_summary.json",
+      "sha256": "2165abf1af9f5b8d9636fd4ce906c1d62b87c3fc89e2e810c157beb164215e51",
+      "size": 195853
+    },
+    "D": {
+      "path": "docs/v5_unified/v52_native_cad/geometry_comparison.csv",
+      "sha256": "a266cf7dcffcb2784b4e38b03dea5fce2c2cd02238847d9cbe247c9e67d364d9",
+      "size": 1290
+    },
+    "I": {
+      "path": "docs/v5_unified/v52_native_cad/render_index.json",
+      "sha256": "f78f842cf44ebfbf9a93738fdd846fa7795ea99f9ec1eb20ddc49fcaa256a257",
+      "size": 31527
+    },
+    "H": {
+      "path": "docs/v5_unified/v52_native_cae/non_uniform_native/native_vs_python.csv",
+      "sha256": "6280cdfd7acf446ce611dc28b3b2c28cd2a69406558a03369c637c66b7476c78",
+      "size": 4404
+    },
+    "T": {
+      "path": "docs/v5_unified/v52_native_cae/deformed_clearance/obstacles.csv",
+      "sha256": "6a66b5cbd9ace163172b7d571ae2c156db6aab94677f62368ef35a1f545216b5",
+      "size": 1285
+    },
+    "SS": {
+      "path": "docs/v5_unified/v52_native_cad/evidence/V5_B08/front_rerender_4b.json",
+      "sha256": "68f246a1e774122238780d5ce67c7d77fad73f04c54ea2120515ede118125d26",
+      "size": 125925
+    },
+    "Z": {
+      "path": "docs/v5_unified/v52_native_cad/evidence/V5_B07/manifest.json",
+      "sha256": "c723d6e380af1062274bda7ec7b574fb8815f87355d0bd8d93b196bb27afd56a",
+      "size": 2352067
+    },
+    "IMG1": {
+      "path": "docs/v5_unified/v52_native_cad/renders/v5_b08_02_elev_front.png",
+      "sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+      "size": 175309
+    },
+    "IMG2": {
+      "path": "docs/v5_unified/v52_native_cad/renders/v5_b08_03_lower_joint.png",
+      "sha256": "90470671b76d312fe7ab6e1301827cd06bf9e3ba2268d9440858c3c526e46f6a",
+      "size": 147311
+    },
+    "IMG3": {
+      "path": "docs/v5_unified/v52_native_cad/renders/v5_b07_02_elev_front.png",
+      "sha256": "905dbb9661ac2030df076c31d0971badc3134976d7c3ada17bb98012efd4b211",
+      "size": 92685
+    },
+    "IMG4": {
+      "path": "docs/v5_unified/v52_native_cad/renders/v5_b07_04_cable_gap.png",
+      "sha256": "e21aa63e862e5bcd103e4888da7679e4c390694e4cf7e69523021dca6ff14d31",
+      "size": 264784
+    }
+  },
+  "by_figure": {
+    "51": "E V O",
+    "52": "B V",
+    "53": "N V F",
+    "54": "A K R P M G X Y S",
+    "55": "A C D H T I SS Z IMG1 IMG2 IMG3 IMG4"
+  },
+  "tables": {
+    "Paired": {
+      "title": "十五桥配对试验记录",
+      "rows": 90,
+      "columns": 9,
+      "figure": "51",
+      "source": "E",
+      "note": "每桥六组各一行。可行标记取 1 或 0。无可行解时不填效用，入选槽保留原记录。",
+      "content_digest": "14d8e8a406343eb0814333c29b9124d6e2fedfe75a8981c51634d6eaf0e76f80"
+    },
+    "Arms": {
+      "title": "六种方法的可行率与区间",
+      "rows": 6,
+      "columns": 7,
+      "figure": "51",
+      "source": "E V",
+      "note": "Wilson 95% 二项区间由原始成功数独立复核。各组共享同一批桥，区间不表示组间差值。",
+      "content_digest": "09d759be177ec04874d628ef549c6d00f5b49e9373ad426159999795486f8ebe"
+    },
+    "Holm": {
+      "title": "配对比较与多重检验校正",
+      "rows": 21,
+      "columns": 8,
+      "figure": "51",
+      "source": "V",
+      "note": "按全部探索性比较一起校正，空层仅校正时按 1 计。可行率的协同对自由提案比较不能解释为优于强规则。",
+      "content_digest": "fd695db6100c89906950e233c2717c89843a42f41a0a83d39667677b98687db8"
+    },
+    "InnerLog": {
+      "title": "内环实评与父方案对照",
+      "rows": 42,
+      "columns": 13,
+      "figure": "51",
+      "source": "O E",
+      "note": "旧版仅取在线因果组，日志无接收字段。下一槽承接按父槽号核实，末槽留空。新版仅含两学习组实评。",
+      "content_digest": "063be4a9008d53fbea3b912d20243a1deffb39152f4b87140c876af79a61a8b4"
+    },
+    "Inner": {
+      "title": "内环接收条件与改善率",
+      "rows": 5,
+      "columns": 5,
+      "figure": "51",
+      "source": "O E V",
+      "note": "旧版按质量比较过门槛的候选，新版按五维效用比较全部实评。两版评价量与分母不同，不能直接相减。",
+      "content_digest": "08fb10aa5b0e3913ba320b505c4d31553617b4e2c11b0f37be6326ff50d29cbb"
+    },
+    "Attribution": {
+      "title": "跨桥原子归因构成",
+      "rows": 2,
+      "columns": 10,
+      "figure": "51",
+      "source": "O E V",
+      "note": "直接项含单动作、单动作对照、留一实测。旧版无单动作对照字段。条件加性分配不等于独立效应。",
+      "content_digest": "14a1ac9dfd4c4fb8edd37aa8c59e47aad604c4f632d883dea5c11b2e349e0d44"
+    },
+    "Blind": {
+      "title": "六桥盲测与代表桥追加意图",
+      "rows": 15,
+      "columns": 11,
+      "figure": "52",
+      "source": "B V",
+      "note": "效用越低越好。原效用以净空储备计分。受载下界在决策后另算，空白表示无障碍物或无入选方案。",
+      "content_digest": "3f07590f224a7006924c766b58b0ad7e8161e8ddf527b07bc1014cd3e84c3b6c"
+    },
+    "Balanced": {
+      "title": "同桥均衡权重配对效用",
+      "rows": 6,
+      "columns": 7,
+      "figure": "52",
+      "source": "B V",
+      "note": "均衡权重固定，各轴等权。可行时正差表示协同效用较差。未通过者无排名。",
+      "content_digest": "9304b7d9182a7c6b396a6ce4d317a11fca9a12f8386fdfe71787ae455940b668"
+    },
+    "FiveAxes": {
+      "title": "V52-BLIND03 的四个可行方案",
+      "rows": 4,
+      "columns": 11,
+      "figure": "52",
+      "source": "B V",
+      "note": "各轴取 100 × 实测值 / 同桥固定规则值。前三轴越小越好，后两轴越大越好。指数仅作展示，不参与原效用计算。",
+      "content_digest": "f92f672dbebc866bd31f4013b392918830f59ccd239b38c92c1698c2651e3e06"
+    },
+    "IntentScores": {
+      "title": "同桥四意图交叉计分",
+      "rows": 4,
+      "columns": 8,
+      "figure": "52",
+      "source": "B V",
+      "note": "同一行采用相同权重，仅可在行内比较。均衡意图无合格方案，本意图三组可比者均未胜过固定规则。",
+      "content_digest": "ef9030c1e2d49bb71b00a41549837a0afecf758cc4c2ddb6e5ebb7294475c332"
+    },
+    "GapMin": {
+      "title": "含障碍方案的受载净距包络",
+      "rows": 7,
+      "columns": 10,
+      "figure": "52",
+      "source": "B V",
+      "note": "每个点是一个入选方案覆盖全部静载状态和全部已列障碍后的最小下界。无障碍和未入选方案不画点。",
+      "content_digest": "e61271e427df4f9bdc35e215d4a5c49c4db33de0cff4578a0d09bf45511b474d"
+    },
+    "Obstacles": {
+      "title": "逐个障碍的控制记录",
+      "rows": 11,
+      "columns": 10,
+      "figure": "52",
+      "source": "B",
+      "note": "核查控制静距扣除向障碍方向的最大位移。保守下界与变形后最近点见证距离分列于原档。",
+      "content_digest": "a946c26e1339b42e90b7937ddc05d27f549ff72f8489de8a5db8af98727512d1"
+    },
+    "LoadIDs": {
+      "title": "含障碍方案的静力工况编号",
+      "rows": 216,
+      "columns": 8,
+      "figure": "52",
+      "source": "B",
+      "note": "按源记录逐列保留工况编号。原档给出各障碍的控制下界，未提供每个工况独立的净距序列。",
+      "content_digest": "443096b2690f2479ead7eff51439ff53fc1be36d69d3108401729d1866918aa2"
+    },
+    "Negotiation": {
+      "title": "开放协商的八场景三组比较",
+      "rows": 24,
+      "columns": 10,
+      "figure": "53",
+      "source": "N V",
+      "note": "每个场景三组方法共享候选集。规范否决和转业主决策的场景不填推荐、不计遗憾。",
+      "content_digest": "b3bfd1008ddd477ac591413ace187ffe908ca8f75f4f6bf8ab673d09e10c8d40"
+    },
+    "Regret": {
+      "title": "共同推荐场景的标量遗憾",
+      "rows": 6,
+      "columns": 4,
+      "figure": "53",
+      "source": "N V",
+      "note": "在各自场景内按同一参考权重计算，数值越小越好。原始零值保留。",
+      "content_digest": "b2484bbf4a9d07b8177ba866bf5da2ea9dcdda9595b142311cb1431f1df195ba"
+    },
+    "Front": {
+      "title": "三组共用的五目标非支配集",
+      "rows": 27,
+      "columns": 12,
+      "figure": "53",
+      "source": "N F V",
+      "note": "按场景与候选归并三组同一物理记录，逐组核实前沿成员和五个原始目标。图中投影只取 N03。",
+      "content_digest": "a3979f9d308b94b65ead44618e04f5c3512fe99aa91d4697488d0544e41effb1"
+    },
+    "Synthesis": {
+      "title": "菜单外图编辑的物理实测",
+      "rows": 1,
+      "columns": 8,
+      "figure": "53",
+      "source": "V F",
+      "note": "原始图编辑字段为 portal_stays 和 stay_section。进入共同前沿和被选为最终推荐是两个独立结果。",
+      "content_digest": "0440e7a902498a17720c56cc0cbc811987f896cfd507038b50dcbd2b8475dbb1"
+    },
+    "Turns": {
+      "title": "N06 业主需求反转与实测复选",
+      "rows": 3,
+      "columns": 9,
+      "figure": "53",
+      "source": "V N",
+      "note": "前两次请求提取偏好，第三次基于实测复选。第一轮质量与登记基线相同，费用与基线不同。",
+      "content_digest": "1c68f6e06bbc6f855eebaa13de706829ce36602522987a5b1868dc207df0294a"
+    },
+    "Boundary": {
+      "title": "未进入遗憾比较的两类决策",
+      "rows": 2,
+      "columns": 5,
+      "figure": "53",
+      "source": "N V",
+      "note": "N07 和 N08 均无推荐。N07 零物理评价，N08 检查了候选但不擅自放宽约束。",
+      "content_digest": "4de5c730c16498fb62aaf0ab952b8b916cf3855c6b6e1bf599b844698bcec3c0"
+    },
+    "Buckling": {
+      "title": "原生与评估器的屈曲偏差分解",
+      "rows": 2,
+      "columns": 15,
+      "figure": "54",
+      "source": "A K R",
+      "note": "线性梁残差加梁插值得同参数梁净差。净差含剩余算子差异，不能唯一归因。分项单位为百分点，分母均为 Python 最小根。",
+      "content_digest": "1d9f2f3259e08d3bf5aaf2df3ee3daf79d63d041864d8f6781028110b36152e2"
+    },
+    "PairedRoots": {
+      "title": "同工况最小正屈曲根与样本内排序",
+      "rows": 348,
+      "columns": 10,
+      "figure": "54",
+      "source": "P A",
+      "note": "每车按本轮与历史同工况原生比值中的较小值降序排列。保留原始状态号，排序不表示加载路径。",
+      "content_digest": "96365df01f0df90145c29dc1979f0c210f5e992300c8446c650a900da7306088"
+    },
+    "Screening": {
+      "title": "两种样本内折减口径",
+      "rows": 2,
+      "columns": 4,
+      "figure": "54",
+      "source": "P K R A",
+      "note": "原生取本轮及历史较小值。系数向下截至千分位，只适用于这两辆样车，不能作为通用设计安全系数。",
+      "content_digest": "3ecece4acbd148261caf749184f3747e4270a2bf0bf44676a9f1ee1917faf94c"
+    },
+    "Stations": {
+      "title": "几何非线性法兰子模型",
+      "rows": 10,
+      "columns": 9,
+      "figure": "54",
+      "source": "A M",
+      "note": "各站取两条路径中控制撬力系数，原始比值按规则设下限。来源列区分历史复用与本轮复算。",
+      "content_digest": "c9e242ab44c13c6a9e6928d4f9d7449303a69b5158ab37808f45d0dae12478f3"
+    },
+    "BoltGroups": {
+      "title": "全车螺栓群与子模型回填",
+      "rows": 20,
+      "columns": 7,
+      "figure": "54",
+      "source": "G M",
+      "note": "全车范围大于局部子模型的站点集合。未升级站使用本组封存规则结果。",
+      "content_digest": "41779bee8bbba8c1f5baa6097be8d6e95ecd270c7d4a38ebdfa506493526d30c"
+    },
+    "Factory": {
+      "title": "五项出厂计算规则与抗拔比值",
+      "rows": 5,
+      "columns": 7,
+      "figure": "54",
+      "source": "X Y A",
+      "note": "吊挂列仅展示抗拔比值，原档无吊挂综合利用率。五项计算结论的适用范围不含实物出厂验收。",
+      "content_digest": "c74f088866234c53fb19a6d33191eb29f04bc36643fdae64b59758dd7c4d28c6"
+    },
+    "Sensitivity": {
+      "title": "预紧力与网格敏感性",
+      "rows": 5,
+      "columns": 15,
+      "figure": "54",
+      "source": "S A",
+      "note": "前四行相对本轮基准，最后一行为历史对照。加密改变了角点峰值，不据此宣称应力收敛。",
+      "content_digest": "a62a0b5f16b609bc208a1fc4cda0eb10e6c6dbcc68279e179d629e598ddc4ac0"
+    },
+    "Diagnostics": {
+      "title": "统一预紧路径的相对矩差诊断",
+      "rows": 3,
+      "columns": 6,
+      "figure": "54",
+      "source": "A",
+      "note": "预紧矩差诊断项单列。其余加载与回空载步的数字来自同一批局部模型。",
+      "content_digest": "7186361559818d8db18aab531c2aa7833ffcd21460500143090dab728211ec5e"
+    },
+    "Structures": {
+      "title": "兼容构型的原生复核",
+      "rows": 2,
+      "columns": 14,
+      "figure": "55",
+      "source": "A C D H",
+      "note": "仅限兼容图的几何复核。行走筛选线按车取值。车体相关干涉按 OCCT 分组汇总，不计参照物相互关系。",
+      "content_digest": "8054a64e5e7c65ebc61657ab92002da1a827f2042df525b1a48b673d3e2dbd4f"
+    },
+    "MaterialGate": {
+      "title": "材料门禁与原生执行范围",
+      "rows": 1,
+      "columns": 8,
+      "figure": "55",
+      "source": "A C D",
+      "note": "门禁暂缓的原提案未执行。兼容构型是另一份已封存的结构图，不代表自动替换获准。",
+      "content_digest": "dc654b9f68f9db0aacf93640969ae3ffd5e13cbc3380d55d7a85bbc3209f4494"
+    },
+    "Depth": {
+      "title": "鱼腹式桁架上下弦轴线实测",
+      "rows": 12,
+      "columns": 10,
+      "figure": "55",
+      "source": "C",
+      "note": "以 OCCT 回读的上下弦轴线差量取高度。图取一侧轴线，另一侧所有同坐标读数独立校对。",
+      "content_digest": "ea13c6801203186df51c4908e0b8e90a05a8f0cdad1fdf2a74d2cfc468087074"
+    },
+    "Cable": {
+      "title": "右塔电缆槽的受载净距下界",
+      "rows": 1,
+      "columns": 12,
+      "figure": "55",
+      "source": "A C D T",
+      "note": "给定车位的静力包络。保守下界为静距减去向障碍投影的位移上界，见证距离不替代保守下界。",
+      "content_digest": "48bf4db4149d384d59c37b4fbf4e4342f4d8057a7891d71a8b6bf52064001c25"
+    },
+    "Views": {
+      "title": "原生视图与正投影相机",
+      "rows": 4,
+      "columns": 13,
+      "figure": "55",
+      "source": "I SS Z IMG1 IMG2 IMG3 IMG4",
+      "note": "文件指纹与相机来自视图索引。SS 记录鱼腹构型正立面的全幅超采样，Z 记录混合腹杆中间区的立杆坐标。",
+      "content_digest": "e632ccf094fe22be6461cc14615e4b20357816e44318fee6b5b58e7fd5bc820b"
+    },
+    "Witness": {
+      "title": "塔柱与槽体的静距见证点",
+      "rows": 2,
+      "columns": 8,
+      "figure": "55",
+      "source": "I C T",
+      "note": "正投影复核静态尺寸方向。被遮挡的见证点仍采用原三维投影，不对齐至肉眼可见边缘。",
+      "content_digest": "50a97ccb2b32310d346894dd690b35d70a42dbc81f052e3cf783bf1565c0d98c"
+    }
+  },
+  "domains": {
+    "paired_trials": 90,
+    "full_bridges": 15,
+    "holm_planned": 21,
+    "holm_testable": 19,
+    "holm_feasibility": 0.041015625,
+    "old_increase_parent_confirmed": 17,
+    "old_terminal_increases": 5,
+    "blind_wins": 0,
+    "blind_paired": 4,
+    "blind_pass": 4,
+    "blind_rule": 6,
+    "gap_envelopes": 7,
+    "gap_load_ids_per_envelope": 216,
+    "per_state_distances_present": false,
+    "minimum_mm": 170.05126942540636,
+    "common_front_csv_rows": 81,
+    "distinct_front_members": 27,
+    "n03_synthesized_selected": false,
+    "n06_change_pct": -12.034530142198975,
+    "n07": "CONFLICT_ILLEGAL_RELAXATION",
+    "n08": "NEEDS_USER_DECISION",
+    "paired_buckling_states": 348,
+    "prying_stations": 10,
+    "factory_groups": 20,
+    "controller": "P00831",
+    "controller_in_ten_stations": false,
+    "factory_checks_passed": 5,
+    "physical_factory_acceptance": false,
+    "material_deferred": "Q460C",
+    "geometry_only": true
+  }
+}

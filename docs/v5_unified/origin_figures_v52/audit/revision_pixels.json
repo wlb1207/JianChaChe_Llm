@@ -1,0 +1,605 @@
+{
+  "engineering_release": false,
+  "verdict": "PASS",
+  "requested_items": 5,
+  "passed": 5,
+  "failed": 0,
+  "warnings": 0,
+  "coordinate_system": "Upper left. Pixel coordinates are zero based. Ink midpoints use pixel edges.",
+  "method": "Saved 600 dpi figures, exact palette cores, white clearance incl. antialiasing, native geometry and original CAD RGB.",
+  "cases": {
+    "FAIL-01": {
+      "verdict": "PASS",
+      "axis": [
+        -6,
+        118,
+        20
+      ],
+      "tick_labels": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "ci_percent": [
+        0.0,
+        20.388330103584863
+      ],
+      "zero_to_axis_center_px": 48.5,
+      "zero_to_axis_layout_px": 48.145161,
+      "cap_rows_inclusive": [
+        1273,
+        1279
+      ],
+      "bottom_frame_first_ink_row": 1321,
+      "inward_tick_first_ink_row": 1298,
+      "clear_rows_frame": 41,
+      "clear_rows_tick": 18,
+      "solid_cap_width_px": 101,
+      "nonzero_bars": 5,
+      "max_bar_base_error_px": 0.301494,
+      "label_71_43_color": "#2A8C82",
+      "label_71_43_exact_rgb_pixels": 2004
+    },
+    "FAIL-02": {
+      "verdict": "PASS",
+      "ratio": 0.8518652035636214,
+      "rank": 132,
+      "series_count": 132,
+      "rank_value_mismatches": 0,
+      "theoretical_center_px": [
+        3508.347826,
+        1172.461301
+      ],
+      "marker_center_px": [
+        3508.15684,
+        1171.867371
+      ],
+      "actual_marker_error_px": 0.623882,
+      "disk_exact_green_pixels": 2103,
+      "fully_visible_terminal_ranks": {
+        "120": true,
+        "121": true,
+        "122": true,
+        "123": true,
+        "124": true,
+        "125": true,
+        "126": true,
+        "127": true,
+        "128": true,
+        "129": true,
+        "130": true,
+        "131": true,
+        "132": true
+      },
+      "continuous_trace_samples": 382,
+      "inspection_radius_px": 1,
+      "last_five_center_pixels_exact": true,
+      "conservative_factor": 0.851,
+      "lower_bound_ink_gap_to_purple_px": 27.383691,
+      "min_label_clear_of_reference": true,
+      "terminal_label": {
+        "pixels": 4757,
+        "center_x": 3791.5,
+        "box_inclusive": [
+          3605,
+          1064,
+          3977,
+          1108
+        ]
+      },
+      "factor_label": {
+        "pixels": 1719,
+        "center_x": 3866.0,
+        "box_inclusive": [
+          3724,
+          1233,
+          4007,
+          1286
+        ]
+      }
+    },
+    "FAIL-03": {
+      "verdict": "PASS",
+      "sampling_grid": [
+        23040,
+        12960
+      ],
+      "scale_per_axis": 6,
+      "tiles": 144,
+      "source_file": "v5_b08_02_elev_front.png",
+      "source_sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+      "resolved_rgb_sha256": "34d66b62ae00273272583e0a1ee77f5cba5cefa9451a3e4666048405e7cea595",
+      "photo_crop_rgb_sha256": "280b049a4e597f53a0dcb3dc2b067b1a5baabae9d9599a4fa2258e61a3ee0daf",
+      "pdf_and_svg_match": true,
+      "applied_pixel_edits": false,
+      "continuous_supports": {
+        "P02197": {
+          "source_column": 211,
+          "source_rows": 48,
+          "white_rows_source": 0,
+          "source_max_darkest_channel": 176,
+          "printed_column": 483,
+          "printed_rows_inclusive": [
+            266,
+            312
+          ],
+          "distinct_printed_rows": 47,
+          "printed_max_darkest_channel": 199,
+          "white_rows_printed": 0,
+          "printed_samples_connected": 48
+        },
+        "P02198": {
+          "source_column": 145,
+          "source_rows": 48,
+          "white_rows_source": 0,
+          "source_max_darkest_channel": 189,
+          "printed_column": 418,
+          "printed_rows_inclusive": [
+            266,
+            312
+          ],
+          "distinct_printed_rows": 47,
+          "printed_max_darkest_channel": 203,
+          "white_rows_printed": 0,
+          "printed_samples_connected": 48
+        }
+      },
+      "cross_member": "P02201",
+      "four_connected_to_both_stiles": true,
+      "horizontal_spans": {
+        "bar_full_contact_xyxy_inclusive": {
+          "source": [
+            145,
+            714,
+            211,
+            715
+          ],
+          "printed": [
+            418,
+            267,
+            483,
+            268
+          ],
+          "all_columns_connected": true
+        },
+        "lower_rail_full_contact_xyxy_inclusive": {
+          "source": [
+            145,
+            720,
+            211,
+            721
+          ],
+          "printed": [
+            418,
+            273,
+            483,
+            274
+          ],
+          "all_columns_connected": true
+        }
+      },
+      "all_white_gap_rows": 0
+    },
+    "WARN-01": {
+      "verdict": "PASS",
+      "value": 0.22377012785472394,
+      "marker_ink": [
+        {
+          "pixels": 1556,
+          "center_x": 3122.0,
+          "box_inclusive": [
+            3102,
+            939,
+            3141,
+            977
+          ]
+        },
+        {
+          "pixels": 1272,
+          "center_x": 3193.0,
+          "box_inclusive": [
+            3167,
+            929,
+            3218,
+            974
+          ]
+        }
+      ],
+      "label_ink": {
+        "pixels": 1156,
+        "center_x": 3157.0,
+        "box_inclusive": [
+          3079,
+          864,
+          3234,
+          902
+        ]
+      },
+      "target_midpoint_px": 3157.5,
+      "layout_midpoint_error_pt": 0.0,
+      "ink_midpoint_error_px": 0.5,
+      "ink_midpoint_error_pt": 0.06,
+      "clear_label_to_markers_px": 26
+    },
+    "P2-02": {
+      "verdict": "PASS",
+      "web": "warren/x_brace/warren",
+      "post_ids": [
+        "P00045",
+        "P00046",
+        "P00047"
+      ],
+      "sampled_leader_pixels": 383,
+      "text_ink_pixels": [
+        1888,
+        1008,
+        1888
+      ],
+      "anchor_error_pt": 0.0,
+      "projected_zone_limits_x_pt": [
+        129.712433,
+        148.452033
+      ],
+      "underlying_white_padding_at_least_pt": 1.96,
+      "source_member_collisions": 0,
+      "text_collisions": 0,
+      "segments_match_pdf": true
+    }
+  },
+  "independent_pdfium_600dpi": {
+    "FAIL-01": {
+      "verdict": "PASS",
+      "axis": [
+        -6,
+        118,
+        20
+      ],
+      "tick_labels": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "ci_percent": [
+        0.0,
+        20.388330103584863
+      ],
+      "zero_to_axis_center_px": 48.5,
+      "zero_to_axis_layout_px": 48.145161,
+      "cap_rows_inclusive": [
+        1273,
+        1279
+      ],
+      "bottom_frame_first_ink_row": 1321,
+      "inward_tick_first_ink_row": 1298,
+      "clear_rows_frame": 41,
+      "clear_rows_tick": 18,
+      "solid_cap_width_px": 102,
+      "nonzero_bars": 5,
+      "max_bar_base_error_px": 0.301494,
+      "label_71_43_color": "#2A8C82",
+      "label_71_43_exact_rgb_pixels": 1994
+    },
+    "FAIL-02": {
+      "verdict": "PASS",
+      "ratio": 0.8518652035636214,
+      "rank": 132,
+      "series_count": 132,
+      "rank_value_mismatches": 0,
+      "theoretical_center_px": [
+        3508.347826,
+        1172.461301
+      ],
+      "marker_center_px": [
+        3508.15684,
+        1171.867371
+      ],
+      "actual_marker_error_px": 0.623882,
+      "disk_exact_green_pixels": 2099,
+      "fully_visible_terminal_ranks": {
+        "120": true,
+        "121": true,
+        "122": true,
+        "123": true,
+        "124": true,
+        "125": true,
+        "126": true,
+        "127": true,
+        "128": true,
+        "129": true,
+        "130": true,
+        "131": true,
+        "132": true
+      },
+      "continuous_trace_samples": 382,
+      "inspection_radius_px": 1,
+      "last_five_center_pixels_exact": true,
+      "conservative_factor": 0.851,
+      "lower_bound_ink_gap_to_purple_px": 27.383691,
+      "min_label_clear_of_reference": true,
+      "terminal_label": {
+        "pixels": 4745,
+        "center_x": 3792.0,
+        "box_inclusive": [
+          3606,
+          1064,
+          3977,
+          1109
+        ]
+      },
+      "factor_label": {
+        "pixels": 1806,
+        "center_x": 3864.0,
+        "box_inclusive": [
+          3723,
+          1233,
+          4004,
+          1287
+        ]
+      }
+    },
+    "FAIL-03": {
+      "verdict": "PASS",
+      "sampling_grid": [
+        23040,
+        12960
+      ],
+      "scale_per_axis": 6,
+      "tiles": 144,
+      "source_file": "v5_b08_02_elev_front.png",
+      "source_sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+      "resolved_rgb_sha256": "34d66b62ae00273272583e0a1ee77f5cba5cefa9451a3e4666048405e7cea595",
+      "photo_crop_rgb_sha256": "280b049a4e597f53a0dcb3dc2b067b1a5baabae9d9599a4fa2258e61a3ee0daf",
+      "pdf_and_svg_match": true,
+      "applied_pixel_edits": false,
+      "continuous_supports": {
+        "P02197": {
+          "source_column": 211,
+          "source_rows": 48,
+          "white_rows_source": 0,
+          "source_max_darkest_channel": 176,
+          "printed_column": 483,
+          "printed_rows_inclusive": [
+            266,
+            312
+          ],
+          "distinct_printed_rows": 47,
+          "printed_max_darkest_channel": 209,
+          "white_rows_printed": 0,
+          "printed_samples_connected": 48
+        },
+        "P02198": {
+          "source_column": 145,
+          "source_rows": 48,
+          "white_rows_source": 0,
+          "source_max_darkest_channel": 189,
+          "printed_column": 418,
+          "printed_rows_inclusive": [
+            266,
+            312
+          ],
+          "distinct_printed_rows": 47,
+          "printed_max_darkest_channel": 206,
+          "white_rows_printed": 0,
+          "printed_samples_connected": 48
+        }
+      },
+      "cross_member": "P02201",
+      "four_connected_to_both_stiles": true,
+      "horizontal_spans": {
+        "bar_full_contact_xyxy_inclusive": {
+          "source": [
+            145,
+            714,
+            211,
+            715
+          ],
+          "printed": [
+            418,
+            267,
+            483,
+            268
+          ],
+          "all_columns_connected": true
+        },
+        "lower_rail_full_contact_xyxy_inclusive": {
+          "source": [
+            145,
+            720,
+            211,
+            721
+          ],
+          "printed": [
+            418,
+            273,
+            483,
+            274
+          ],
+          "all_columns_connected": true
+        }
+      },
+      "all_white_gap_rows": 0
+    },
+    "WARN-01": {
+      "verdict": "PASS",
+      "value": 0.22377012785472394,
+      "marker_ink": [
+        {
+          "pixels": 1556,
+          "center_x": 3122.0,
+          "box_inclusive": [
+            3102,
+            939,
+            3141,
+            977
+          ]
+        },
+        {
+          "pixels": 1274,
+          "center_x": 3193.0,
+          "box_inclusive": [
+            3167,
+            929,
+            3218,
+            974
+          ]
+        }
+      ],
+      "label_ink": {
+        "pixels": 1142,
+        "center_x": 3157.0,
+        "box_inclusive": [
+          3079,
+          863,
+          3234,
+          902
+        ]
+      },
+      "target_midpoint_px": 3157.5,
+      "layout_midpoint_error_pt": 0.0,
+      "ink_midpoint_error_px": 0.5,
+      "ink_midpoint_error_pt": 0.06,
+      "clear_label_to_markers_px": 26
+    },
+    "P2-02": {
+      "verdict": "PASS",
+      "web": "warren/x_brace/warren",
+      "post_ids": [
+        "P00045",
+        "P00046",
+        "P00047"
+      ],
+      "sampled_leader_pixels": 383,
+      "text_ink_pixels": [
+        1764,
+        1002,
+        1825
+      ],
+      "anchor_error_pt": 0.0,
+      "projected_zone_limits_x_pt": [
+        129.712433,
+        148.452033
+      ],
+      "underlying_white_padding_at_least_pt": 1.96,
+      "source_member_collisions": 0,
+      "text_collisions": 0,
+      "segments_match_pdf": true
+    }
+  },
+  "zoom_proofs": {
+    "01_Wilson_0": {
+      "file": "audit/zoom/01_Wilson_0.png",
+      "crop_xyxy_exclusive": [
+        3670,
+        983,
+        4117,
+        1451
+      ],
+      "magnification": 3,
+      "source": "Fig5_1_V52_Evolution15_FairAblation",
+      "crop_rgb_sha256": "d9ae1169141e871d8faec047a31e4a63ccb6d72d138b8263e614fc0af745dba2",
+      "sha256": "1b124e94db7ab99981e1b3783a9c0aa76d1a8bbd3362f6275ef2f58cb43d37a8",
+      "readback_pixel_identical": true
+    },
+    "01b_PI_GP": {
+      "file": "audit/zoom/01b_PI_GP.png",
+      "crop_xyxy_exclusive": [
+        1649,
+        2219,
+        2031,
+        2520
+      ],
+      "magnification": 2,
+      "source": "Fig5_1_V52_Evolution15_FairAblation",
+      "crop_rgb_sha256": "c4f1efd8755a8961a49ab1edcca80884c5e86cbab81c1625c8b62d42817814f8",
+      "sha256": "3796564b5931e42bd59a55a399bb62a44cdf09e4832cee8e00bee54054f5de5a",
+      "readback_pixel_identical": true
+    },
+    "02_N05_terminal": {
+      "file": "audit/zoom/02_N05_terminal.png",
+      "crop_xyxy_exclusive": [
+        3280,
+        996,
+        4072,
+        1306
+      ],
+      "magnification": 2,
+      "source": "Fig5_4_V52_M1_NLGEOM_BucklingAttr",
+      "crop_rgb_sha256": "bef8229be5f60120bd58f88d4ff9655211bb6b3a50cbcc45f48d48c6e383eda2",
+      "sha256": "83df35c8d9f0899c5010c9f447ed806d14acecc490d7a0ae6307047dd1a3084b",
+      "readback_pixel_identical": true
+    },
+    "03a_B08_source": {
+      "file": "audit/zoom/03a_B08_source.png",
+      "crop_xyxy_exclusive": [
+        140,
+        700,
+        221,
+        761
+      ],
+      "magnification": 12,
+      "source": "v5_b08_02_elev_front.png",
+      "crop_rgb_sha256": "71ec2e5e116a6ec2680864a9b062bce022c1010acc9026f3b70df57318aa756e",
+      "sha256": "e23583180fdb9814be140bc94c234052111433902951572761b2309844e17603",
+      "readback_pixel_identical": true
+    },
+    "03b_B08_print": {
+      "file": "audit/zoom/03b_B08_print.png",
+      "crop_xyxy_exclusive": [
+        401,
+        251,
+        505,
+        329
+      ],
+      "magnification": 10,
+      "source": "Fig5_5_V52_NonUniform_4K_Clearance_Composite",
+      "crop_rgb_sha256": "f3d7d4d9eb99c464a00bb34f09b945e1e6e4feb4c59ec5e885799dc828b6f16e",
+      "sha256": "35a39696dcd6f3e8c4d28630deceed6a81abf94d5dcc82c3083211fee8bba672",
+      "readback_pixel_identical": true
+    },
+    "04_N03_shared": {
+      "file": "audit/zoom/04_N03_shared.png",
+      "crop_xyxy_exclusive": [
+        3013,
+        813,
+        3302,
+        1016
+      ],
+      "magnification": 4,
+      "source": "Fig5_3_V52_OpenNegotiation8",
+      "crop_rgb_sha256": "176570371f2ec863dbf5905c2165fb417b62d946c4b5a80b7a8945dc3f05be97",
+      "sha256": "a22a7b233b8a223cf089f1313669a002ed6d79a0e6df90e09054bef3710aeb39",
+      "readback_pixel_identical": true
+    },
+    "05_B07_web": {
+      "file": "audit/zoom/05_B07_web.png",
+      "crop_xyxy_exclusive": [
+        756,
+        3076,
+        1562,
+        3553
+      ],
+      "magnification": 2,
+      "source": "Fig5_5_V52_NonUniform_4K_Clearance_Composite",
+      "crop_rgb_sha256": "0c77bdcdf23a274fe9cccf579b57b8fa93d08ac36686e72ee3e3b1928e8c7bcf",
+      "sha256": "7b4d1a23c50bf7576c6de59333870611e636181dd32801c1fdc65a156c74a980",
+      "readback_pixel_identical": true
+    }
+  },
+  "prior_bundle_comparison": {
+    "previous_sha256sums": "4b48456f87176f470f71f507c3e0ffe395040a35a6739d615ede9d0055b4917e",
+    "fig52_pdf_png_svg_byte_identical": true,
+    "change_audit": "audit/revision_delta.json",
+    "unrelated_pixels_changed": 0,
+    "changed_data_tables": [
+      "Views"
+    ],
+    "unchanged_data_tables": 32,
+    "scientific_summary_unchanged": true
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "engineering_release": false,
+  "note": "Lossless DEFLATE repacking of local review previews. No source render or final figure changed.",
+  "thumbnails": [
+    {
+      "file": "intermediate_views/grey-review.png",
+      "original_sha256": "d78eff2bbefa3e449a98c3ab0ecaa217088e3f311624c1d84f7a78581d0223ab",
+      "sha256": "32ce1ec25ee67aa76dea398afd055325e9967fe9d3f5966477fea1bf73b04e83",
+      "idat_level": 9,
+      "filtered_scanline_sha256": "de2a5da4c67caf27ed24ca4bb13e2ef1b304c46d0b032e3ef1dad624dc596850",
+      "decoded_rgb_sha256": "1b52e7ddbfe924008c634bb29b744f6853646b9a50f078c8b67f6fc231ea8e2d",
+      "decoded_pixels_identical": true,
+      "other_chunks_identical": true,
+      "original_hit_location": "compressed IDAT only",
+      "final_hits": 0
+    },
+    {
+      "file": "intermediate_views/P54C_review.png",
+      "original_sha256": "e3a532820ee7bea6ab7017cd6a49b242b34420c564161233ae994816501d525a",
+      "sha256": "57ea0f5b7ebd9e37846784395170055cf2f205ac5a2ac1aba1ea42e909367594",
+      "idat_level": 9,
+      "filtered_scanline_sha256": "31013019d8b7c96bbc41a70a576009022c10c3c7218e95cfc6c8e8cc6d67bccd",
+      "decoded_rgb_sha256": "1172f08f1f82de1f6e0b5efb02e08d0a3e157b8bcff36090c806bd889a6fb36f",
+      "decoded_pixels_identical": true,
+      "other_chunks_identical": true,
+      "original_hit_location": "compressed IDAT only",
+      "final_hits": 0
+    }
+  ],
+  "count": 2,
+  "verdict": "PASS"
+}

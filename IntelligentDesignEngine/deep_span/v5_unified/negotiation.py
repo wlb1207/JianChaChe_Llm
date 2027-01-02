@@ -6,7 +6,9 @@ the search controllers supply scores, relax a gate or authorize native work.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
+from functools import lru_cache
 import hashlib
+import json
 import math
 import random
 import re
@@ -18,6 +20,7 @@ import numpy as np
 from ...normative_hierarchy import ILLEGAL
 from ..ansys_compiler import seal
 from ..l4_benchmark import measurements as fe
+from ..l4_benchmark.causal_adapter import normalize_mse
 from ..l4_benchmark.llm_budget_guard import checked_json, digest
 from ..l4_steering.schema import NON_NEGOTIABLE_FLOORS, STATUS_NEEDS_USER_DECISION
 from ..m1_physics import clash_guard, deformed_clearance, graph_dsl as dsl, native, reconstruct
@@ -237,7 +240,7 @@ def scenarios():
     )
 
 
-def _limits(case, preferences):
+def _limits(case, preferences, *, site_request=None):
     """Run the frozen 18-pack adjudicator before any model or solver request.
 
     Buckling is the project's independent signed-physics floor, not a clause
@@ -245,10 +248,18 @@ def _limits(case, preferences):
     """
     graph = case.base_graph
     hard = preferences["hard_constraints"]
-    limits = {k: hard[k] for k in ("guard_height_mm",) if k in hard}
-    contract = adjudicate_normative_contract(
-        span_m=graph.bridge.span / 1000, rail_count=len(graph.rails.positions),
-        corrosion_env=hard.get("corrosion_env", "inland"), owner_overrides=limits)
+    request = dict(site_request or {})
+    limits = dict(request.get("owner_overrides", {}))
+    if "guard_height_mm" in hard:
+        if limits.get("guard_height_mm", hard["guard_height_mm"]) != hard["guard_height_mm"]:
+            raise ValueError("conflicting owner limits in the form and instruction")
+        limits["guard_height_mm"] = hard["guard_height_mm"]
+    request.setdefault("corrosion_env", hard.get("corrosion_env", "inland"))
+    if ("corrosion_env" in hard and normalize_corrosion_env(request["corrosion_env"])["iso_class"]
+            != normalize_corrosion_env(hard["corrosion_env"])["iso_class"]):
+        raise ValueError("conflicting corrosion requirements in the form and instruction")
+    request.update(span_m=graph.bridge.span / 1000, rail_count=len(graph.rails.positions), owner_overrides=limits)
+    contract = adjudicate_normative_contract(**request)
     if len(contract.standard_packs) != 18 or not contract.verify():
         raise ValueError("unverified normative contract")
     conflicts = contract.to_dict()["conflicts"]
@@ -399,8 +410,17 @@ def measure_graph(graph, contract, boxes=()):
         additional["obstacle_bounds"] = _loaded_bounds(data, field, boxes)
         return result, context
 
+    def energy(model, context, mode):
+        # Match the V4.2 survey projection. End plates are a seventh channel,
+        # otherwise the six member groups silently lose the splice energy.
+        _, raw = fe._energy(model, context, mode)
+        values = raw["strain_energy_pct"]
+        if abs(math.fsum(values.values()) - 100) > 1.e-7:
+            raise ValueError("incomplete controlling-mode energy")
+        return {k: 100 * v for k, v in normalize_mse(values).items()}, raw
+
     # Private dependency binding captures the same field used for signed Kg.
-    measure = fe._bound(fe.measure, t3_physics=SimpleNamespace(evaluate=with_evidence))
+    measure = fe._bound(fe.measure, t3_physics=SimpleNamespace(evaluate=with_evidence), _energy=energy)
     row = measure(graph, data)
     if (row["structural_graph_sha256"] != digest(asdict(graph)) or row["physics_sha256"] != data[4]
             or row["states"] != len(mechanics.states(data[3])) or row["kg_method"] != "full_dof_signed_kg"):
@@ -544,6 +564,29 @@ def _menu(case):
     return choices
 
 
+def _site_menu(case, hard):
+    """Keep the unchanged baseline, then apply the same survey repair to each stock option."""
+    stock = _menu(case)
+    if hard.get("locked_assembly"):
+        return {"base": stock["base"]}
+    if hard.get("corrosion_env"):
+        stock["haunch"] = _program(case.base_graph, _HAUNCH)
+    if not case.obstacles:
+        return stock
+    repair = tuple(synthesize_obstacle_avoidance_ops(case.base_graph, case.obstacles))
+    if not repair:
+        return stock
+    fixed = {op.field: op.value for op in repair}
+    choices = {"base": stock["base"], "avoid": GraphEditProgram(repair)}
+    for name, proposal in stock.items():
+        if any(op.field in fixed and op.value != fixed[op.field] for op in proposal.ops):
+            continue
+        extra = tuple(op for op in proposal.ops if op.field not in fixed)
+        if extra and len(repair) + len(extra) <= 8:
+            choices[name] = GraphEditProgram(repair + extra)
+    return choices
+
+
 def _wire(program):
     if program.engineering_release is not False or len(program.ops) > 8:
         raise ValueError("unsafe edit program")
@@ -571,7 +614,13 @@ def _obstacle_passed(result):
 
 
 def _compile(case, program, contract, obstacles):
-    base = case.base_graph
+    return _compile_stock(case.base_graph, program, json.dumps(contract, allow_nan=False), tuple(obstacles))
+
+
+@lru_cache(maxsize=128)
+def _compile_stock(base, program, contract_json, obstacles):
+    """Only identical immutable inputs share a compiler result, never a choice or score."""
+    contract = json.loads(contract_json)
     if contract["status"] != "PASS" or program.engineering_release is not False:
         raise ValueError("blocked graph")
     if not program.ops:
@@ -585,7 +634,7 @@ def _compile(case, program, contract, obstacles):
         raise ValueError(f"rejected edit program: {result.pruned_reason}")
     graph = result.graph
     if (not isinstance(graph, dsl.Level3Graph) or not graph.interface_lock or graph.bridge != base.bridge
-            or graph.rails != base.rails or graph.access != base.access
+            or graph.rails.positions != base.rails.positions or graph.access != base.access
             or graph.operating_load_kn != base.operating_load_kn
             or graph.rated_capacity_kn != base.rated_capacity_kn):
         raise ValueError("invalid graph or changed survey")
@@ -593,12 +642,16 @@ def _compile(case, program, contract, obstacles):
     return graph
 
 
-SYSTEM = """你是检查车设计协商员。只返回 JSON，不写解释、品牌或工程放行结论。
-extract 阶段结合多轮原话，提取五项非负权重及完整硬约束，从 programs 中原样选一个编辑程序。
-返回 {"weights":{...},"hard_constraints":{...},"edit_program":{"ops":[...],"engineering_release":false}}。
-权重键须与 objectives 一致，按末轮偏好调整。屈曲为最大化，其余四项为最小化。
-硬约束键须与 constraints_to_extract 一致。百分数用 8 表示 8%。没有业主加严时屈曲下限取 2.2。
-禁用材料用字符串数组，材料和腐蚀等级用字符串，cut_ 和 locked_ 开头的要求用布尔值，其余用数字。
+SYSTEM = """你是检查车设计协商员。只返回 JSON，不写品牌或工程放行结论。
+extract 阶段按 current_request 提取当前非负权重。已被业主替代的旧偏好不再加权。
+权重键为 objectives 中的五项，至少一项为正。屈曲最大化，其余四项最小化。
+hard_constraints 原样回传 locked_constraints。cut_mass 为自重严格低于原车，禁用材料为字符串数组。
+业主可更改优化优先级，不能降低安全、制造装配、规范和三维净空门槛。
+从 programs 选择可直接返回 {"weights":{...},"hard_constraints":{...},"candidate_id":"菜单键"}。
+也可用 edit_program 回传菜单对象，或用 custom_edit_program 自主合成菜单外方案。三种方式只选一种。
+自主合成使用 primitives 中的层、字段及精确值，最多 8 个不同字段，按顺序从 base_graph 执行。
+格式为 {"ops":[{"layer":"层名","field":"字段名","value":"合法取值"}],"engineering_release":false}。
+禁止更改桥形、轨位、荷载、登车接口或锁定总成。所有方案须经编译和物理实测后才可选择。
 select 阶段按权重与各项归一化损失，从已审查的帕累托前沿中选一个，返回 {"candidate_id":"..."}。
 不得编造任何指标。"""
 
@@ -621,6 +674,10 @@ def _mock_extract(prompt):
         choice = "warren"
     else:
         choice = "compact"
+    if choice not in programs:
+        choice = "avoid" if "avoid" in programs else "base"
+    if len(prompt["messages"]) > 1:
+        return dict(pref, candidate_id=choice)
     return dict(pref, edit_program=programs[choice])
 
 
@@ -640,46 +697,92 @@ def _proposal_ops(program):
     return tuple((op.layer, op.field, op.value) for op in parsed.ops)
 
 
-def normalize_proposal(raw, preferences, programs):
-    """Keep the approved menu wire and locked limits, never model-authored prose."""
-    if (type(raw) is not dict or raw.keys() - {"weights", "hard_constraints", "edit_program", "engineering_release"}
-            or raw.get("engineering_release", False) is not False
-            or not {"weights", "hard_constraints", "edit_program"} <= raw.keys()):
+def _consistent_limits(declared, locked):
+    """Only the independently parsed owner brief supplies the constraints used for scoring."""
+    if type(declared) is not dict or not declared or declared.keys() - locked.keys():
+        return False
+    for key, value in declared.items():
+        expected = locked[key]
+        if key == "forbidden_materials":
+            values = [value] if isinstance(value, str) else value
+            if (type(values) is not list or not all(isinstance(v, str) for v in values)
+                    or set(values) != set(expected)):
+                return False
+        elif isinstance(value, bool) != isinstance(expected, bool) or value != expected:
+            return False
+    # An omitted default or repeated requirement is restored from the owner,
+    # never removed. Contradictions, including false in place of zero, fail.
+    return True
+
+
+def normalize_proposal(raw, preferences, programs, *, on_reject=None):
+    """Accept one unambiguous reference or a typed program. Never trust supplied scores."""
+    def reject(code):
+        if on_reject is not None:
+            on_reject(code)
         return None
-    # JSON 4 and 4.0 are the same engineering bound, but true is not 1.
-    declared, locked = raw["hard_constraints"], preferences["hard_constraints"]
-    if (not isinstance(declared, dict) or declared != locked or
-            any(isinstance(declared[k], bool) != isinstance(v, bool) for k, v in locked.items())):
-        return None
-    if not isinstance(raw["weights"], dict):
-        return None
+
+    routes = {"candidate_id", "edit_program", "custom_edit_program"}
+    if (type(raw) is not dict or raw.keys() - routes - {"weights", "hard_constraints", "engineering_release"}
+            or raw.get("engineering_release", False) is not False or len(raw.keys() & routes) != 1):
+        return reject("proposal_schema")
+    locked = preferences["hard_constraints"]
+    if not _consistent_limits(raw.get("hard_constraints"), locked):
+        return reject("hard_constraints")
+    vector = raw.get("weights")
+    if type(vector) is not dict or not vector or vector.keys() - set(OBJECTIVES):
+        return reject("weight_axes")
     try:
-        weights = _weights(raw["weights"])
-        ops = _proposal_ops(raw["edit_program"])
+        weights = _weights({k: vector.get(k, 0.) for k in OBJECTIVES})
     except (ValueError, TypeError, OverflowError):
-        return None
-    if ops is None:
-        return None
-    for name, wire in programs.items():
-        if ops == _proposal_ops(wire):
-            return dict(weights=weights, hard_constraints=preferences["hard_constraints"],
-                        candidate_id=name, edit_program=wire, engineering_release=False)
-    return None
+        return reject("weight_values")
+    result = dict(weights=weights, hard_constraints=locked, engineering_release=False)
+    if "candidate_id" in raw or isinstance(raw.get("edit_program"), str):
+        name = raw.get("candidate_id", raw.get("edit_program"))
+        if type(name) is not str or name not in programs:
+            return reject("unknown_candidate")
+        return dict(result, candidate_id=name, edit_program=programs[name])
+    custom = "custom_edit_program" in raw
+    wire = raw["custom_edit_program" if custom else "edit_program"]
+    try:
+        ops = _proposal_ops(wire)
+    except (ValueError, TypeError, OverflowError):
+        return reject("edit_schema")
+    if ops is None or custom and (not ops or locked.get("locked_assembly")):
+        return reject("invalid_or_locked_program")
+    for name, approved in programs.items():
+        if ops == _proposal_ops(approved):
+            return dict(result, candidate_id=name, edit_program=approved)
+    if not custom:
+        return reject("menu_mismatch")
+    # Remove prose before persistence. Only the parser's typed assignments survive.
+    clean = _wire(GraphEditProgram(tuple(GraphEditOp(*op) for op in ops)))
+    return dict(result, candidate_id="custom_" + digest(clean)[:20],
+                edit_program=clean, custom_edit_program=clean)
 
 
-def _extract_turns(guard, case, menu):
+def _extract_turns(guard, case, menu, *, rejections=None):
+    from .grammar import SURVEY_CATALOG
+
     programs = {name: _wire(program) for name, program in menu.items()}
     turns = []
     for i in range(1, len(case.messages) + 1):
         messages = case.messages[:i]
         preferences = extract_preferences(messages)
         prompt = dict(task="extract", messages=messages, objectives=OBJECTIVES, programs=programs,
+                      current_request=messages[-1].rsplit("现在", 1)[-1],
+                      previous_choice=turns[-1]["candidate_id"] if turns else None,
+                      locked_constraints=preferences["hard_constraints"], base_graph=_to_plain(case.base_graph),
+                      primitives={} if preferences["hard_constraints"].get("locked_assembly") else SURVEY_CATALOG,
                       constraints_to_extract=list(preferences["hard_constraints"]),
                       base_materials=dict(case.base_graph.zones), obstacles=_to_plain(case.obstacles))
+        reasons = []
         proposal = guard.call(
             NEGOTIATOR, case.case_id, i, system=SYSTEM, prompt=prompt, mock=_mock_extract,
-            normalize=lambda raw: normalize_proposal(raw, preferences, programs))
+            normalize=lambda raw: normalize_proposal(raw, preferences, programs, on_reject=reasons.append))
         if proposal is None:
+            if rejections is not None:
+                rejections.append(dict(turn=i, reason=next(iter(reasons), "no_validated_output")))
             return []
         turns.append(proposal)
     return turns
@@ -867,10 +970,12 @@ def _proposal_order(menu, turns):
     return order
 
 
-def _assess(case, guard, contract, menu, preferences, probes, turns):
+def _assess(case, guard, contract, menu, preferences, probes, turns, *, rejections=None):
     rows, alternatives = {}, []
     hard = preferences["hard_constraints"]
-    locked = hard.get("locked_assembly", False)
+    # Only the registered counterfactual has a surveyed relocation and both cost limits.
+    locked = (case.case_id == "V5-N08" and hard.get("locked_assembly", False) and bool(case.obstacles)
+              and "mass_reduction_pct" in hard and "cost_reduction_pct" in hard)
     boxes = _relocated(case) if locked else case.obstacles
     for name in _proposal_order(menu, turns):
         program = menu[name]
@@ -878,7 +983,17 @@ def _assess(case, guard, contract, menu, preferences, probes, turns):
             program = parse_edit_program(turns[-1]["edit_program"], max_ops=8)
             if not program or _wire(program) != _wire(menu[name]):
                 raise ValueError("changed proposed edit")
-        graph = _compile(case, program, contract, boxes)
+        try:
+            graph = _compile(case, program, contract, boxes)
+            if name.startswith("custom_") and graph == case.base_graph:
+                raise ValueError("No physical edit")
+        except (ValueError, AssertionError, IndexError, StopIteration):
+            custom = name.startswith("custom_")
+            if not custom and (case.case_id != "V52" or name == "base"):
+                raise
+            if rejections is not None:
+                rejections.append(dict(candidate_id=name, reason="custom_preflight" if custom else "site_preflight"))
+            continue
         row = _candidate(guard, case, name, graph, program, contract, probes)
         if not rows:
             baseline = row["objectives"]
@@ -891,7 +1006,7 @@ def _assess(case, guard, contract, menu, preferences, probes, turns):
             if clear:
                 alternatives.append(_compromise(row, targets, boxes, checks))
     # Neither baseline sees the proposal or its assessment order.
-    rows = [rows[key] for key in menu]
+    rows = [rows[key] for key in menu if key in rows]
     feasible = [r for r in rows if r["feasible"]]
     front = [feasible[i] for i in pareto_frontier([r["objectives"] for r in feasible])]
     return rows, front, targets, alternatives
@@ -982,7 +1097,7 @@ def _tradeoff(case, selected, rows, targets, alternatives):
 def _select(arm, guard, case, rows, front, turns):
     order = [r["candidate_id"] for r in rows]
     if arm == NEGOTIATOR:
-        if not turns:
+        if not turns or turns[-1]["candidate_id"] not in order:
             return None, None, order
         weights = turns[-1]["weights"]
         choice = _choose_measured(guard, case, turns, rows, front) if front else None
@@ -1013,25 +1128,28 @@ def _metrics(rows, front, selected, preferences):
     return dict(hypervolume=hv, scalarized_regret=regret)
 
 
-def negotiate_scenario(guard, case, *, probes=None):
+def negotiate_scenario(guard, case, *, probes=None, site_request=None):
     """Finish one three-way comparison. Replays consume no additional model or FE calls."""
     keys = [(a, case.case_id) for a in ARMS]
     if all(key in guard.trials for key in keys):
         return [guard.trials[k] for k in keys]
     preferences = extract_preferences(case.messages)
-    contract, conflicts = _limits(case, preferences)
+    contract, conflicts = _limits(case, preferences, site_request=site_request)
     hard = preferences["hard_constraints"]
     norm = dict(status="CONFLICT_BLOCKED" if conflicts else contract["status"],
                 contract_status=contract["status"], request=contract["request"],
                 pack_count=len(contract["standard_packs"]), contract_sha256=contract["contract_sha256"],
                 conflicts=conflicts, engineering_release=False)
-    rows, front, alternatives, turns, targets = [], [], [], [], {}
+    rows, front, alternatives, turns, targets, rejections = [], [], [], [], {}, []
     if not conflicts:
-        menu = _menu(case)
-        turns = _extract_turns(guard, case, menu)
+        menu = _site_menu(case, hard) if site_request is not None and case.case_id == "V52" else _menu(case)
+        turns = _extract_turns(guard, case, menu, rejections=rejections)
+        for turn in turns:
+            if "custom_edit_program" in turn:
+                menu[turn["candidate_id"]] = parse_edit_program(turn["custom_edit_program"], max_ops=8)
         rows, front, targets, alternatives = _assess(
             case, guard, contract, menu, preferences,
-            obstacle_probes((case,)) if probes is None else probes, turns)
+            obstacle_probes((case,)) if probes is None else probes, turns, rejections=rejections)
     for arm, case_id in keys:
         if (arm, case_id) in guard.trials:
             continue
@@ -1047,7 +1165,7 @@ def negotiate_scenario(guard, case, *, probes=None):
                                            tuple(r["key"] for r in conflicts))
         else:
             choice, weights, order = _select(arm, guard, case, rows, front, turns)
-            if arm == NEGOTIATOR and (not turns or (front and not choice)):
+            if arm == NEGOTIATOR and (weights is None or (front and not choice)):
                 status = "INVALID_PROPOSAL"
                 card = NegotiationTradeoffCard(case.title, "未收到有效的结构化提案，未代填模型结论。", ())
             elif choice is None:
@@ -1061,6 +1179,7 @@ def negotiate_scenario(guard, case, *, probes=None):
         trial = dict(case_id=case_id, arm=arm, status=status, messages=list(case.messages),
                      normative_review=norm, weights=weights, hard_constraints=hard, targets=targets,
                      preference_turns=turns if arm == NEGOTIATOR else [],
+                      proposal_rejections=rejections if arm == NEGOTIATOR else [],
                      reference_weights=preferences["weights"],
                      obstacles=_to_plain(case.obstacles), physics_evaluations=len(rows),
                      wasted_evals=sum(bool(r["physics_failures"]) for r in rows),

@@ -1,0 +1,576 @@
+{
+  "addmate5_status_1_and_endpoint_matches": 2942,
+  "all_pass": true,
+  "assembly_checks": [
+    {
+      "addmate5": 71,
+      "components": 69,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 162,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 3,
+        "Distance": 3,
+        "Lock": 65
+      },
+      "mate_features": 71,
+      "name": "SubAsm_Ladder_Hatch_L",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 53,
+      "components": 51,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 126,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 3,
+        "Distance": 3,
+        "Lock": 47
+      },
+      "mate_features": 53,
+      "name": "SubAsm_Ladder_Hatch_R",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J01",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J02",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J03",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J04",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J05",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J06",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 79,
+      "components": 48,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 149,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 32,
+        "Distance": 32,
+        "Lock": 15
+      },
+      "mate_features": 79,
+      "name": "SubAsm_07_Splice_Bolts_J07",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 61,
+      "components": 60,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 143,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 58
+      },
+      "mate_features": 61,
+      "name": "SubAsm_01_MainSpan_Seg1",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 144,
+      "components": 143,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 309,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 141
+      },
+      "mate_features": 144,
+      "name": "SubAsm_01_MainSpan_Seg2",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 175,
+      "components": 172,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 369,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 6,
+        "Lock": 169
+      },
+      "mate_features": 175,
+      "name": "SubAsm_01_MainSpan_Seg3",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 85,
+      "components": 84,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 191,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 82
+      },
+      "mate_features": 85,
+      "name": "SubAsm_01_MainSpan_Seg4",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 343,
+      "components": 342,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 707,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 340
+      },
+      "mate_features": 343,
+      "name": "SubAsm_02_Ramp_Left",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 343,
+      "components": 342,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 707,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 340
+      },
+      "mate_features": 343,
+      "name": "SubAsm_03_Ramp_Right",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 259,
+      "components": 258,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 539,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 256
+      },
+      "mate_features": 259,
+      "name": "SubAsm_04_EndTower_Left",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 252,
+      "components": 251,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 525,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3,
+        "Lock": 249
+      },
+      "mate_features": 252,
+      "name": "SubAsm_05_EndTower_Right",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 182,
+      "components": 131,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 335,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 52,
+        "Distance": 52,
+        "Lock": 78
+      },
+      "mate_features": 182,
+      "name": "SubAsm_06_Portal_Rail1",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 182,
+      "components": 131,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 335,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 52,
+        "Distance": 52,
+        "Lock": 78
+      },
+      "mate_features": 182,
+      "name": "SubAsm_07_Portal_Rail2",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 182,
+      "components": 131,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 335,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Concentric": 52,
+        "Distance": 52,
+        "Lock": 78
+      },
+      "mate_features": 182,
+      "name": "SubAsm_08_Portal_Rail3",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 9,
+      "components": 4,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 35,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 9
+      },
+      "mate_features": 9,
+      "name": "SubAsm_01_MainSpan",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 0,
+      "warnings": 0
+    },
+    {
+      "addmate5": 21,
+      "components": 8,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 51,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 21
+      },
+      "mate_features": 21,
+      "name": "V5-B08",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 0,
+      "warnings": 0
+    },
+    {
+      "addmate5": 24,
+      "components": 25,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 71,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Lock": 24
+      },
+      "mate_features": 24,
+      "name": "SubAsm_Ref_Bridge_And_Rails",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 32,
+      "warnings": 0
+    },
+    {
+      "addmate5": 3,
+      "components": 2,
+      "engineering_release": false,
+      "errors": 0,
+      "features": 27,
+      "fixed": 1,
+      "force_rebuild3": true,
+      "mate_counts": {
+        "Coincident": 3
+      },
+      "mate_features": 3,
+      "name": "V5-B08_BridgeScene",
+      "needs_rebuild_after": 0,
+      "open_warning_mask": 0,
+      "warnings": 0
+    }
+  ],
+  "case_id": "V5-B08",
+  "cold_needs_rebuild_after_nonzero": 0,
+  "cold_rebuild_errors": 0,
+  "cold_rebuild_warnings": 0,
+  "cold_reopen_modules_checked": 24,
+  "cut_and_purchased_kg": 14156.5533977191,
+  "engineering_release": false,
+  "external_inventory_sha256": "f25f23d7f3094013fd197641cd643393b65a79ae0c654cdb936f627a2f931814",
+  "files_by_extension": {
+    ".bmp": 33,
+    ".csv": 3,
+    ".dxf": 422,
+    ".json": 3,
+    ".pdf": 207,
+    ".png": 8,
+    ".sldasm": 24,
+    ".sldmat": 1,
+    ".sldprt": 273,
+    ".step": 3,
+    ".svg": 207,
+    ".zip": 2
+  },
+  "front_rerender_4b": {
+    "active_solidworks_after": 0,
+    "assembly_rebuilt": false,
+    "case_id": "V5-B08",
+    "connection_columns": {
+      "P02197": 211,
+      "P02198": 145
+    },
+    "crop_xyxy_inclusive": [
+      140,
+      700,
+      220,
+      760
+    ],
+    "documents_saved": 0,
+    "engineering_release": false,
+    "evidence": "evidence/V5_B08/front_rerender_4b.json",
+    "evidence_sha256": "68f246a1e774122238780d5ce67c7d77fad73f04c54ea2120515ede118125d26",
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "four_connected_rows_inclusive": [
+      713,
+      760
+    ],
+    "issue": "FAIL-03",
+    "max_abs_replay_channel_difference": 0,
+    "method": "6 x 6 uniform area average",
+    "native_grid_px": [
+      23040,
+      12960
+    ],
+    "native_sessions": [
+      17416,
+      30424,
+      19980
+    ],
+    "needs_rebuild_on_open": [
+      true,
+      true
+    ],
+    "output_px": [
+      3840,
+      2160
+    ],
+    "png_sha256": {
+      "renders/v5_b08_02_elev_front.png": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+      "renders/v5_b08_08_bridge_front.png": "79859a7b9a0afb61fcca60e5abb6009d7b1c12286ff037000440778ba5cb6cf3"
+    },
+    "read_only": true,
+    "rgb_pixels_independently_verified": 16588800,
+    "samples_per_pixel": 36,
+    "scale_per_axis": 6,
+    "source": "SolidWorks 2018 SP0 native orthographic tiles",
+    "status": "PASS_LOCAL_PIXEL_REVIEW",
+    "unchanged_camera": true,
+    "verified_utc": "2027-01-02T12:03:01.848573+00:00",
+    "white_gap_rows_after": [],
+    "white_gap_rows_before": [
+      716,
+      717,
+      718,
+      719
+    ]
+  },
+  "full_scan_pairs": 0,
+  "graph_and_manifest_match": true,
+  "manufacturing_properties": {
+    "empty_required_fields": 0,
+    "engineering_release": false,
+    "legacy_v4_numbering": 273,
+    "required_nonempty": [
+      "PartNo",
+      "MaterialGrade",
+      "SectionSpec",
+      "CutAnglesDeg",
+      "CoatingSpec",
+      "WeldGrade",
+      "FastenerGrade",
+      "ToleranceSpec",
+      "NormClauseIds",
+      "BOM"
+    ],
+    "templates": 273,
+    "templates_by_material": {
+      "EPDM": 1,
+      "Q355B": 268,
+      "reference": 4
+    },
+    "unique_part_numbers": 273
+  },
+  "matched_shop_ids": 2492,
+  "max_reference_distance_drift_mm": 1.4292709238361567e-09,
+  "max_relative_template_volume_error": 6.460786350359626e-09,
+  "max_semantic_dimension_error_mm": 3.3505784813314676e-09,
+  "native_inventory_entries_verified": 297,
+  "open_mask_histogram": {
+    "0": 3,
+    "32": 21
+  },
+  "reference_bom_excluded": 25,
+  "sw_vehicle_and_scene_cold_open_masks": [
+    0,
+    0
+  ],
+  "validated_pngs": 8
+}

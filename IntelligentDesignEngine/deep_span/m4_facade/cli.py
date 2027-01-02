@@ -223,7 +223,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("command", nargs="?", choices=(
         "parse-dxf", "import-pdf", "parse-pdf", "analyze-envelope", "design-universal", "steering",
         "steer-design", "steer_design", "evolution-panel", "export-delivery", "adjudicate-norms",
-        "verify-replay", "cad-manifest", "submodel-extract", "cad-support", "build-sw-dual", "run-submodel"))
+        "verify-replay", "cad-manifest", "submodel-extract", "cad-support", "build-sw-dual", "run-submodel",
+        "v5-design", "v5-negotiate"))
     parser.add_argument("--confirm-live-cad", action="store_true", default=None)
     parser.add_argument("--confirm-live-solver", action="store_true", default=None)
     parser.add_argument("--span-m", type=float)
@@ -236,6 +237,19 @@ def build_parser() -> argparse.ArgumentParser:
         "inland / industrial / coastal, Chinese equivalents, or ISO 12944 "
         "C2, C3, C4, C5, C5-M, C5-I, C5M, C5I, CX (case-insensitive)"))
     parser.add_argument("--query")
+    parser.add_argument("--beam-type", "--girder-type", help="V5 section family, e.g. box or deep_box")
+    parser.add_argument("--obstacles-3d", "--obstacles-json", type=_read_json,
+                        help="Array of ObstacleBox3D records in survey coordinates (mm)")
+    parser.add_argument("--intent", "--intent-preset", "--preset",
+                        help="balanced / lightweight / economy_efficiency / high_wind_reserve, or --weights JSON")
+    parser.add_argument("--rounds", type=int, help="V5 edit budget, excluding the measured baseline")
+    parser.add_argument("--instruction", "--message", "--prompt", help="Natural language V5 change request")
+    parser.add_argument("--messages", type=_read_json, help="Ordered owner turns as a JSON array")
+    parser.add_argument("--scenario", "--case-id", help="Optional registered negotiation scenario N01–N08")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline-mock", action="store_true", default=None,
+                      help="Offline language proposals with real local geometry and mechanics (default)")
+    mode.add_argument("--live-llm", action="store_true", default=None, help="Opt in to guarded language proposals")
     parser.add_argument("--owner-overrides", help="JSON object containing owner limits")
     parser.add_argument("--manufacturing-dir", "--manufacturing-pack-dir", dest="manufacturing_dir")
     parser.add_argument("--factory-inputs", help="JSON object containing supplementary proof or connection data")
@@ -337,7 +351,7 @@ def _dispatch(args):
     # Isolate third-party console output from the UTF-8 JSON channel.
     with contextlib.redirect_stdout(io.StringIO()):
         result = UnifiedChiefFacade().execute(command, {**raw, **options})
-    if command != "adjudicate-norms":
+    if command not in ("adjudicate-norms", "v5-design", "v5-negotiate"):
         failed = result.get("verified") is False or result.get("decision_status") == "UNRECOGNIZED_CLAUSES"
         result = dict(result, status="FAIL" if failed else "PASS")
     from .contracts import require_research_only, _to_plain
@@ -374,7 +388,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(canonical_json(result) + "\n")
     # A blocked request is a successful adjudication. Its signed domain status
     # must reach the desktop caller unchanged, including its conflict list.
-    return 0 if result.get("status") == "PASS" or result.get("schema") == "V4-NORM-CONTRACT-1" else 1
+    return 0 if result.get("status") == "PASS" or result.get("schema") in (
+        "V4-NORM-CONTRACT-1", "M4-V52-DESIGN-1", "M4-V52-NEGOTIATE-1") else 1
 
 
 if __name__ == "__main__":

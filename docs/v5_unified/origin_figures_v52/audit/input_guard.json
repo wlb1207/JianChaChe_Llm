@@ -1,0 +1,127 @@
+{
+  "engineering_release": false,
+  "before": {
+    "branch": "feature-intelligent-design-v3",
+    "head": "f9c77b33a152c00d4bccdb11259d867340a357b1",
+    "modified_tracked_files": 17,
+    "tracked_edits_fingerprint": "c0900120e85da96468541e19782b237a2e33ff4e9fda0f0b43a88df3850cb98f",
+    "sealed": {
+      "files": 1371,
+      "byte_count": 211192325,
+      "fingerprint": "d49262e7202ccb77c9776e2964eed36eb5d0949a83bc5677d444053f1e92bc93"
+    },
+    "subsets": {
+      "origin_figures": {
+        "files": 92,
+        "byte_count": 12507434,
+        "fingerprint": "91a102e6691f2b4908863094f8b5a9231287636768191b7fdd1125a4ae211a2d"
+      },
+      "v52_live": {
+        "files": 46,
+        "byte_count": 37731500,
+        "fingerprint": "19621632b109fa50a98ffc715e5df1f3460cc8c657c6fb7d9de978b37a0710c5",
+        "verified_source_digests": 45
+      },
+      "v52_native_cae": {
+        "files": 257,
+        "byte_count": 53241680,
+        "fingerprint": "efb7ce993c72436b8f05b0ab131d70c2bb3dd10e5fb7c0b80ad8f6689eff8619",
+        "verified_source_digests": 256
+      },
+      "v52_native_cad": {
+        "files": 770,
+        "byte_count": 52768048,
+        "fingerprint": "833b863ade70cec95fbb4b1544fed704d04e6a25d1effdd942d853c81931d46f",
+        "verified_source_digests": 769
+      },
+      "evolution15_v51": {
+        "files": 9,
+        "byte_count": 13340217,
+        "fingerprint": "190d3fb2007337696d92f3db00fc8d0988516f4b779e51141ee6699cbccce707"
+      }
+    },
+    "repository_locks": {
+      "files": 17,
+      "byte_count": 7364,
+      "fingerprint": "e42ccebb6dc28bdad5857bae23048d936a8daa3a601385ab22efc5edf8066d00"
+    },
+    "ledgers": {
+      "files": 51,
+      "byte_count": 29489995,
+      "fingerprint": "f525aafb1779c6714e93998d8d1b4bc234918c1dff036425b7cad87a10af63d1"
+    }
+  },
+  "process_baseline": {
+    "sampled_at": "2027-01-02T20:09:58+08:00",
+    "sources": [
+      "Get-Process",
+      "Win32_Process",
+      "tasklist.exe"
+    ],
+    "total_entries": 0,
+    "active_entries": 0,
+    "active_pids": [],
+    "processes": [],
+    "engineering_pids": []
+  },
+  "scope": "docs/v5_unified except this output folder and all regular repository lock files without following directory reparse points",
+  "identity_fields": [
+    "relative path",
+    "bytes",
+    "last write time ns",
+    "sha256"
+  ],
+  "after": {
+    "branch": "feature-intelligent-design-v3",
+    "head": "f9c77b33a152c00d4bccdb11259d867340a357b1",
+    "modified_tracked_files": 17,
+    "tracked_edits_fingerprint": "c0900120e85da96468541e19782b237a2e33ff4e9fda0f0b43a88df3850cb98f",
+    "sealed": {
+      "files": 1371,
+      "byte_count": 211192325,
+      "fingerprint": "d49262e7202ccb77c9776e2964eed36eb5d0949a83bc5677d444053f1e92bc93"
+    },
+    "subsets": {
+      "origin_figures": {
+        "files": 92,
+        "byte_count": 12507434,
+        "fingerprint": "91a102e6691f2b4908863094f8b5a9231287636768191b7fdd1125a4ae211a2d"
+      },
+      "v52_live": {
+        "files": 46,
+        "byte_count": 37731500,
+        "fingerprint": "19621632b109fa50a98ffc715e5df1f3460cc8c657c6fb7d9de978b37a0710c5",
+        "verified_source_digests": 45
+      },
+      "v52_native_cae": {
+        "files": 257,
+        "byte_count": 53241680,
+        "fingerprint": "efb7ce993c72436b8f05b0ab131d70c2bb3dd10e5fb7c0b80ad8f6689eff8619",
+        "verified_source_digests": 256
+      },
+      "v52_native_cad": {
+        "files": 770,
+        "byte_count": 52768048,
+        "fingerprint": "833b863ade70cec95fbb4b1544fed704d04e6a25d1effdd942d853c81931d46f",
+        "verified_source_digests": 769
+      },
+      "evolution15_v51": {
+        "files": 9,
+        "byte_count": 13340217,
+        "fingerprint": "190d3fb2007337696d92f3db00fc8d0988516f4b779e51141ee6699cbccce707"
+      }
+    },
+    "repository_locks": {
+      "files": 17,
+      "byte_count": 7364,
+      "fingerprint": "e42ccebb6dc28bdad5857bae23048d936a8daa3a601385ab22efc5edf8066d00"
+    },
+    "ledgers": {
+      "files": 51,
+      "byte_count": 29489995,
+      "fingerprint": "f525aafb1779c6714e93998d8d1b4bc234918c1dff036425b7cad87a10af63d1"
+    }
+  },
+  "unchanged": true,
+  "changed_locks": 0
+}

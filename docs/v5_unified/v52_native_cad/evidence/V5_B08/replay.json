@@ -1,0 +1,125 @@
+{
+  "analysis_input_sha256": "cd0ea6806a7b82b9b19c23e0e467eb6318f924895625ad94e47ac380e5a484e8",
+  "assembly_documents": 24,
+  "case_id": "V5-B08",
+  "compiler_mass_kg": 14156.553398,
+  "contract_sha256": "9c046547b36d00aa18a621decf92c877932ed958d865cb6d97c72581eeac756e",
+  "cut_list_sha256": "e0778a292ddca9ba299a47c8f2839617c0d09f9e267d278e6ef27c086d9e0997",
+  "design_id": "V5-B08",
+  "engineering_release": false,
+  "framing_mode": "fish_belly",
+  "gate_journals": {
+    "P02207": {
+      "center_mm": [
+        -21208.0,
+        5635.0,
+        -413.0
+      ],
+      "local_hole_mm": [
+        0.0,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 0.0,
+      "part_file": "PRT_gate_bearing_lug_plate_3195661823.SLDPRT",
+      "pin_id": "P02203"
+    },
+    "P02208": {
+      "center_mm": [
+        -21208.0,
+        5765.0,
+        -413.0
+      ],
+      "local_hole_mm": [
+        0.0,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 0.0,
+      "part_file": "PRT_gate_bearing_lug_plate_3195661823.SLDPRT",
+      "pin_id": "P02203"
+    },
+    "P02509": {
+      "center_mm": [
+        20702.0,
+        4932.0,
+        -413.0
+      ],
+      "local_hole_mm": [
+        0.0,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 0.0,
+      "part_file": "PRT_gate_bearing_lug_plate_3195661823.SLDPRT",
+      "pin_id": "P02505"
+    },
+    "P02510": {
+      "center_mm": [
+        20702.0,
+        5062.0,
+        -413.0
+      ],
+      "local_hole_mm": [
+        0.0,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 0.0,
+      "part_file": "PRT_gate_bearing_lug_plate_3195661823.SLDPRT",
+      "pin_id": "P02505"
+    }
+  },
+  "identical_graph_and_compiler_seal": true,
+  "identical_vehicle_parts_mates_and_poses": true,
+  "normative_status": "PASS",
+  "obstacles": [],
+  "occt_input_sha256": "33162cc76a3dc324f289c9d0bfed9541c40b3c18190d69eebb1a955ce87aaabc",
+  "original_flat_ir_entries": 2492,
+  "package_sha256": "d9ca720f45612fe370a36bbd2bb93107e1fa76f876d277f711b0e8ccaa49c913",
+  "physics_sha256": "74046fc109c025b3d06802ccf2106dc162287488d1def2fd00af0c9f48ee619b",
+  "rails_mm": [
+    -10502.0,
+    0.0,
+    10502.0
+  ],
+  "reference_counts": {
+    "HN200 rail": 3,
+    "concrete": 1,
+    "hanger sole": 9,
+    "parapet base": 1,
+    "running strip": 6,
+    "sound barrier post": 3,
+    "sound screen": 2
+  },
+  "reference_datum_radius_mm": 2.0,
+  "reference_instances": 25,
+  "reference_sha256": "2cff07a32cdf4a18ab3c1341ed425862b1896ad859404594a5ca925ee1bc4b03",
+  "reference_templates": 7,
+  "relocated_manifest_sha256": "72d21ce2e318db9350df07b6bf1ec0868ad5110a0a00e3b95176879b28f9b134",
+  "scene_assembly": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+  "selection_file_sha256": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+  "selection_json_pointer": "/candidates/0/compatible_fallback/level3_graph",
+  "selection_sha256": "f115adf01fb25dbddc1e58e76b79d3d20d659efcf3efd5a6fdcb65100d8295f7",
+  "source_version": "V5.1",
+  "span_mm": 40050.0,
+  "stage3a_mass_kg": 14156.55339788392,
+  "stage3a_source_sha256": "bdbaac1a1399ac901be39e94774b55d370a278369806bd6a45487019654d5cc5",
+  "stock_sha256": "6a9721be450057a9663dc048339a9c4cd2beec75db7f4051d40613bfde8989a0",
+  "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae",
+  "sw_manifest_sha256": "61403d4b3341441cc7740b2aa841686c992dd11879ec0756c16748e937f7170f",
+  "units": "MMGS",
+  "v5_mass_kg": 14156.553397727956,
+  "vehicle_assembly": "@CAD/V5_B08/V5-B08.SLDASM",
+  "vehicle_instances": 2492,
+  "vehicle_templates": 266,
+  "web_topology": [
+    "warren",
+    "warren",
+    "warren"
+  ]
+}

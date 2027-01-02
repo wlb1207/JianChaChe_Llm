@@ -1,0 +1,20 @@
+﻿case_id,frame_name,file,review,scope,primary,mode,width,height,minimum_frame_margin_px,sha256,engineering_release
+V5-B08,01_iso_full,renders/v5_b08_01_iso_full.png,含桥等轴测。三处门架、两端塔和桥梁轮廓完整，桥体半透明。,scene,all,4,3840,2160,118,9329a8acb1d8f97684c0e852bbe859b47c0c35aa005a07d875eb4656744e560d,false
+V5-B08,02_elev_front,renders/v5_b08_02_elev_front.png,纯车正立面。左右塔、水平中段与两侧变高斜段均在画内，可辨连续 Warren 腹杆。,vehicle,all,4,3840,2160,134,9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f,false
+V5-B08,03_lower_joint,renders/v5_b08_03_lower_joint.png,鱼腹段右侧下弦折点。可见斜弦、平弦及双侧拼接板。按图保留根部增深 0 mm。,scene,P00643,4,3840,2160,0,90470671b76d312fe7ab6e1301827cd06bf9e3ba2268d9440858c3c526e46f6a,false
+V5-B08,04_portal_stays,renders/v5_b08_04_portal_stays.png,桥下门架。青色空间斜撑与上弦、行走横梁和轨端件同框。,scene,P01910,4,3840,2160,0,f49388c0503fc98cd711c678579f97720d361f7344f3a814c252e95421c70a17,false
+V5-B08,05_underside,renders/v5_b08_05_underside.png,桥底斜仰视。可见三处吊挂关系、底平面支撑及两侧坡段。,scene,all,4,3840,2160,79,5ec581ffb9a0ac3ff35d141167f531c13f748305621d26184c166feaf35efa8b,false
+V5-B08,06_taper,renders/v5_b08_06_taper.png,变高段上下弦与梯步。可同时定位上弦和下弦的转折，以及相邻门架。,scene,P00646,4,3840,2160,0,c9ef2b09deeb03bdf2ac39ffba6fc72f3e581f7d843318353cf0e2ce6b4f5932,false
+V5-B08,07_wheel_safety,renders/v5_b08_07_wheel_safety.png,行走轮组俯视特写。纯车视角可见轮缘、钩夹、驱动包络和端部支架，轨道属于参考子装。,vehicle,P01867,5,3840,2160,0,8c963bff0f73717004d3d8cf863a72ef1a4279fdd4448eb1f501c34c9892bbcd,false
+V5-B08,08_bridge_front,renders/v5_b08_08_bridge_front.png,含桥正立面。与第 02 图同向，可对照梁底、三处支承和外侧斜段。,scene,all,4,3840,2160,134,79859a7b9a0afb61fcca60e5abb6009d7b1c12286ff037000440778ba5cb6cf3,false
+V5-B07,01_iso_full,renders/v5_b07_01_iso_full.png,含桥和电缆槽等轴测。两端塔及三轨位置完整，橙色参考体位于右塔外侧。,scene,all,4,3840,2160,126,f0e30284108731e6581d18fc3cdbe4f148a8af3709cc9024a70b0710a071216b,false
+V5-B07,02_elev_front,renders/v5_b07_02_elev_front.png,纯车正立面。可辨左侧坡脚的青色双 X 短段及两侧灰蓝色 Warren 腹杆。,vehicle,all,4,3840,2160,135,905dbb9661ac2030df076c31d0971badc3134976d7c3ada17bb98012efd4b211,false
+V5-B07,03_mixed_joint,renders/v5_b07_03_mixed_joint.png,Warren 与 X 形腹杆的两处过渡。坡脚、两格 X、主跨斜杆和上下弦拼接板位于同一正投影。,scene,P00054,4,3840,2160,0,bfe741f56a99e449cee8c147e32b317f6b2ebb11c81d53c91a440a711d581a52,false
+V5-B07,04_cable_gap,renders/v5_b07_04_cable_gap.png,右塔三维净空特写。右塔柱和橙色电缆槽之间留有清晰白带，可见槽体厚度及其相对位置。,scene,OBS01,5,3840,2160,0,e21aa63e862e5bcd103e4888da7679e4c390694e4cf7e69523021dca6ff14d31,false
+V5-B07,05_wheel_safety,renders/v5_b07_05_wheel_safety.png,行走轮组俯视特写。纯车视角可见轮缘、钩夹、螺栓、驱动包络与斜撑。,vehicle,P01735,4,3840,2160,0,2d1e088426c6832df003893b35ecd420a74f1fb3eef23d9df0ec0265a0ab8822,false
+V5-B07,06_cable_front,renders/v5_b07_06_cable_front.png,净空正投影。右塔柱与槽体相对两面平行，适合沿 X 方向标注静态实测尺寸。,scene,OBS01,5,3840,2160,0,7db36ba3b24d44522719dae8bb016e43ae39b5044dedcfc5d49fb1285c818bda,false
+V5-B07,07_crossing,renders/v5_b07_07_crossing.png,交叉拼接节点。青色贯通杆、分段斜杆和连接板在交点处可辨。,vehicle,P00049,5,3840,2160,0,2e08eb45c414444493982435852edeaa268fc136fb34b202db7b6f7995525bb5,false
+V5-B07,08_bridge_front,renders/v5_b07_08_bridge_front.png,含桥正立面。电缆槽与梁下既有管道分开显示，三处门架和两侧塔均在画内。,scene,all,4,3840,2160,133,2eb442e3a1e9a1c0bacc4b7cc85f79c0a0f2bc992370a2d4c0728de11f5949c9,false
+V5-B07,09_underside,renders/v5_b07_09_underside.png,桥底斜仰视。三处门架、主跨底部支撑、左侧混合腹杆与右塔槽体同框。,scene,all,4,3840,2160,86,cb8f5b9a199e542569c9da7b7b424ea543dcb98872d7e07b6a869f94fc410aea,false
+V5-B07,10_portal_stays,renders/v5_b07_10_portal_stays.png,桥下门架。轮轨、轨端件及青色空间斜撑的连接位置可辨。,scene,P01786,4,3840,2160,0,6be141da146ce81ba2ebc77708778671e58fc96a6c45552eec16a749d51b46d4,false
+V5-B07,11_cable_tower,renders/v5_b07_11_cable_tower.png,右塔与坡段定位。可辨上、下层平台之间的塔柱、回栏、梯道及电缆槽相对位置。,scene,OBS01,4,3840,2160,0,60e3820acbe44590a3d36a5be9d6f83d90f66d97e86c586e5d27180173fade02,false

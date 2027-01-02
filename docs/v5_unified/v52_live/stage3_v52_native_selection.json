@@ -1,0 +1,3915 @@
+{
+  "schema": "V52-NATIVE-SELECTION-1",
+  "stage": 3,
+  "version": "V5.2",
+  "candidate_count": 2,
+  "candidates": [
+    {
+      "case_id": "V5-B08",
+      "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3",
+      "physics_sha256": "ef8027cd9a0cefcc8b105938a0c0a16dd705badcb705d97e1c68327525eb8c8a",
+      "analysis_input_sha256": "4af9323e9a42841d337c0ea909c0c0858880b42b69a3ddcd661a657171df4603",
+      "units": "mm-N-MPa-tonne-s",
+      "nodes": 758,
+      "beam_elements": 1110,
+      "states": 216,
+      "apdl_sha256": "fc9ffe1d2676ef127ebf149c01004bf98a669b7622fe7769e20eb5c30eb2134e",
+      "bytes": 46616314,
+      "solve_statements": 652,
+      "loads": {
+        "static": 216,
+        "modal": 2,
+        "buckling": 216,
+        "blocks": 434,
+        "max_nodal_abs_n_or_nmm": 7.223308005870024e-10,
+        "passed": true,
+        "engineering_release": false
+      },
+      "executed": false,
+      "native_fea_verified": false,
+      "engineering_release": false,
+      "framing_mode": "fish_belly",
+      "web_topology": [
+        "warren",
+        "k_brace",
+        "k_brace"
+      ],
+      "level3_graph": {
+        "name": "V5-B08",
+        "bridge": {
+          "span": 40050.0,
+          "bottom": 25330,
+          "height": 4422,
+          "offset": -253,
+          "barriers": [
+            1103,
+            0
+          ],
+          "slope": 2.6,
+          "work_pa": 225,
+          "park_pa": 800,
+          "wheel_kn": 22,
+          "web_top": 34714,
+          "obstacles": [
+            [
+              [
+                -20278.0,
+                4422.0
+              ],
+              [
+                -20178.0,
+                4422.0
+              ],
+              [
+                -20178.0,
+                5525.0
+              ],
+              [
+                -20278.0,
+                5525.0
+              ]
+            ]
+          ]
+        },
+        "rails": {
+          "positions": [
+            -10502.0,
+            0.0,
+            10502.0
+          ],
+          "kn_mm": 80,
+          "error": 0.4
+        },
+        "operating_load_kn": 19,
+        "rated_capacity_kn": 19,
+        "portal": {
+          "width": 340,
+          "depth": 90,
+          "wall": 12,
+          "offset": 0,
+          "style": "RHS"
+        },
+        "access": {
+          "pitch_min": 240,
+          "pitch_max": 270,
+          "rise_min": 140,
+          "rise_max": 195,
+          "landing_gap": 2040,
+          "fabrication_mm": 6,
+          "body": [
+            200,
+            1800,
+            500
+          ]
+        },
+        "arms": [
+          null,
+          null
+        ],
+        "towers": [
+          null,
+          null
+        ],
+        "root": [
+          140,
+          80,
+          6
+        ],
+        "mid": [
+          120,
+          80,
+          6
+        ],
+        "outer": [
+          100,
+          80,
+          4
+        ],
+        "tie": [
+          80,
+          80,
+          6
+        ],
+        "web": [
+          50,
+          80,
+          8
+        ],
+        "leg": [
+          100,
+          80,
+          6
+        ],
+        "depth": 1900,
+        "ballast": 0,
+        "sway_bays": 12,
+        "bottom": "landing",
+        "diaphragm": 10,
+        "doubler": 0,
+        "zones": [
+          [
+            "portal",
+            "Q355B"
+          ],
+          [
+            "root_truss",
+            "Q460C"
+          ],
+          [
+            "mid_truss",
+            "Q355B"
+          ],
+          [
+            "outer_truss",
+            "Q355B"
+          ],
+          [
+            "end_tower",
+            "Q355B"
+          ],
+          [
+            "deck_walkway",
+            "Q355B"
+          ],
+          [
+            "ballast_cradle",
+            "Q355B"
+          ]
+        ],
+        "selectors": [],
+        "materials": [],
+        "joints": [
+          [
+            "Q355B",
+            "Q460C",
+            "WPS match weaker parent",
+            0,
+            0,
+            0,
+            231.1
+          ]
+        ],
+        "framing_mode": "fish_belly",
+        "root_depth_delta_mm": 550,
+        "portal_stays": "spatial_xz",
+        "stay_section": [
+          79,
+          59,
+          5
+        ],
+        "web_topology": [
+          "warren",
+          "k_brace",
+          "k_brace"
+        ],
+        "sway_zones": [
+          "root",
+          "mid",
+          "outer"
+        ],
+        "bottom_zones": [],
+        "interface_lock": true,
+        "interface_override_reason": "",
+        "clash_clear_tower": true,
+        "tower_width_mm": 1500.0,
+        "boarding_flap": false,
+        "sway_section": [],
+        "x_web_section": [
+          50,
+          40,
+          4
+        ],
+        "ramp_pitch_mm": 1500.0,
+        "tower_wall_mm": 4
+      },
+      "obstacles": [],
+      "norm_contract_sha256": "9c046547b36d00aa18a621decf92c877932ed958d865cb6d97c72581eeac756e",
+      "native_cad_verified": false,
+      "native_occt_verified": false,
+      "sw_ir": {
+        "status": "PASS",
+        "errors": [],
+        "unique_parts": 326,
+        "instances": 2652,
+        "mass_kg": 16674.341843,
+        "manifest_sha256": "ed27dfa65862c502e0c1d263844761021227eebd7f1574a38a635361c975ab5e",
+        "cut_list_sha256": "865216daafb0f7ab4f6f477d12af9da18610a58b83ffffd1bd8fcd25edf99ed6",
+        "engineering_release": false
+      },
+      "native_input_gate": "BLOCKED_UNVERIFIED_FRAME_GRADE",
+      "native_input_check_passed": false,
+      "native_input_rejection": {
+        "check": "mechanics_audit._check_frame_materials",
+        "reason": "unverified frame grade",
+        "exception": "ValueError",
+        "restricted_to": "Q355B",
+        "out_of_scope_grade": "Q460C",
+        "zone": "root_truss",
+        "engineering_release": false
+      },
+      "non_authorizing_diagnostics": {
+        "registry_vs_material_cards": {
+          "Q355B": {
+            "beams": 654,
+            "n_cards": 59,
+            "E_MPa": 206000.0,
+            "nu": 0.28,
+            "rho_t_mm3": 7.849999999999999e-09
+          },
+          "Q460C": {
+            "beams": 456,
+            "n_cards": 18,
+            "E_MPa": 206000.0,
+            "nu": 0.28,
+            "rho_t_mm3": 7.849999999999999e-09
+          }
+        },
+        "matching_beam_assignments": 1110,
+        "load_blocks": {
+          "static": 216,
+          "modal": 2,
+          "buckling": 216,
+          "blocks": 434,
+          "max_nodal_abs_n_or_nmm": 7.223308005870024e-10,
+          "passed": true,
+          "engineering_release": false
+        },
+        "scope": "材料分配、弹性参数、密度及载荷逐项读回。现行材料白名单校验失败，禁止据此诊断跳过校验。未提交求解。",
+        "engineering_release": false
+      },
+      "stage3_condition": "保留根部 Q460C。须先独立核验该材料的设计参数、焊接与连接条件并完成材料验收，再重新执行原生输入校验。不可直接提交当前输入。",
+      "native_submission_authorized": false,
+      "loaded_clearance": {
+        "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3",
+        "physics_sha256": "ef8027cd9a0cefcc8b105938a0c0a16dd705badcb705d97e1c68327525eb8c8a",
+        "analysis_input_sha256": "4af9323e9a42841d337c0ea909c0c0858880b42b69a3ddcd661a657171df4603",
+        "case_id": "V5-B08",
+        "design_id": "V5-B08",
+        "field_source": "m2_core.mechanics.analyze",
+        "case_ids": [
+          "0/D",
+          "0/RATED",
+          "0/PATCH",
+          "0/BRAKE-1D",
+          "0/BRAKE-1",
+          "0/ASYNC-1D",
+          "0/ASYNC-1",
+          "0/BRAKE+1D",
+          "0/BRAKE+1",
+          "0/ASYNC+1D",
+          "0/ASYNC+1",
+          "0/DW-1S-1",
+          "0/LC2LW-1S-1",
+          "0/LC2RW-1S-1",
+          "0/LC3W-1S-1",
+          "0/LC4W-1S-1",
+          "0/LC5W-1S-1",
+          "0/LC6LW-1S-1",
+          "0/LC6RW-1S-1",
+          "0/DW-1S+1",
+          "0/LC2LW-1S+1",
+          "0/LC2RW-1S+1",
+          "0/LC3W-1S+1",
+          "0/LC4W-1S+1",
+          "0/LC5W-1S+1",
+          "0/LC6LW-1S+1",
+          "0/LC6RW-1S+1",
+          "0/DW+1S-1",
+          "0/LC2LW+1S-1",
+          "0/LC2RW+1S-1",
+          "0/LC3W+1S-1",
+          "0/LC4W+1S-1",
+          "0/LC5W+1S-1",
+          "0/LC6LW+1S-1",
+          "0/LC6RW+1S-1",
+          "0/DW+1S+1",
+          "0/LC2LW+1S+1",
+          "0/LC2RW+1S+1",
+          "0/LC3W+1S+1",
+          "0/LC4W+1S+1",
+          "0/LC5W+1S+1",
+          "0/LC6LW+1S+1",
+          "0/LC6RW+1S+1",
+          "0/105RATED",
+          "0/105BRAKE-1",
+          "0/105ASYNC-1",
+          "0/105BRAKE+1",
+          "0/105ASYNC+1",
+          "0/105LC2LW-1S-1",
+          "0/105LC2RW-1S-1",
+          "0/105LC3W-1S-1",
+          "0/105LC4W-1S-1",
+          "0/105LC6LW-1S-1",
+          "0/105LC6RW-1S-1",
+          "0/105LC2LW-1S+1",
+          "0/105LC2RW-1S+1",
+          "0/105LC3W-1S+1",
+          "0/105LC4W-1S+1",
+          "0/105LC6LW-1S+1",
+          "0/105LC6RW-1S+1",
+          "0/105LC2LW+1S-1",
+          "0/105LC2RW+1S-1",
+          "0/105LC3W+1S-1",
+          "0/105LC4W+1S-1",
+          "0/105LC6LW+1S-1",
+          "0/105LC6RW+1S-1",
+          "0/105LC2LW+1S+1",
+          "0/105LC2RW+1S+1",
+          "0/105LC3W+1S+1",
+          "0/105LC4W+1S+1",
+          "0/105LC6LW+1S+1",
+          "0/105LC6RW+1S+1",
+          "0.4/D",
+          "0.4/RATED",
+          "0.4/PATCH",
+          "0.4/BRAKE-1D",
+          "0.4/BRAKE-1",
+          "0.4/ASYNC-1D",
+          "0.4/ASYNC-1",
+          "0.4/BRAKE+1D",
+          "0.4/BRAKE+1",
+          "0.4/ASYNC+1D",
+          "0.4/ASYNC+1",
+          "0.4/DW-1S-1",
+          "0.4/LC2LW-1S-1",
+          "0.4/LC2RW-1S-1",
+          "0.4/LC3W-1S-1",
+          "0.4/LC4W-1S-1",
+          "0.4/LC5W-1S-1",
+          "0.4/LC6LW-1S-1",
+          "0.4/LC6RW-1S-1",
+          "0.4/DW-1S+1",
+          "0.4/LC2LW-1S+1",
+          "0.4/LC2RW-1S+1",
+          "0.4/LC3W-1S+1",
+          "0.4/LC4W-1S+1",
+          "0.4/LC5W-1S+1",
+          "0.4/LC6LW-1S+1",
+          "0.4/LC6RW-1S+1",
+          "0.4/DW+1S-1",
+          "0.4/LC2LW+1S-1",
+          "0.4/LC2RW+1S-1",
+          "0.4/LC3W+1S-1",
+          "0.4/LC4W+1S-1",
+          "0.4/LC5W+1S-1",
+          "0.4/LC6LW+1S-1",
+          "0.4/LC6RW+1S-1",
+          "0.4/DW+1S+1",
+          "0.4/LC2LW+1S+1",
+          "0.4/LC2RW+1S+1",
+          "0.4/LC3W+1S+1",
+          "0.4/LC4W+1S+1",
+          "0.4/LC5W+1S+1",
+          "0.4/LC6LW+1S+1",
+          "0.4/LC6RW+1S+1",
+          "0.4/105RATED",
+          "0.4/105BRAKE-1",
+          "0.4/105ASYNC-1",
+          "0.4/105BRAKE+1",
+          "0.4/105ASYNC+1",
+          "0.4/105LC2LW-1S-1",
+          "0.4/105LC2RW-1S-1",
+          "0.4/105LC3W-1S-1",
+          "0.4/105LC4W-1S-1",
+          "0.4/105LC6LW-1S-1",
+          "0.4/105LC6RW-1S-1",
+          "0.4/105LC2LW-1S+1",
+          "0.4/105LC2RW-1S+1",
+          "0.4/105LC3W-1S+1",
+          "0.4/105LC4W-1S+1",
+          "0.4/105LC6LW-1S+1",
+          "0.4/105LC6RW-1S+1",
+          "0.4/105LC2LW+1S-1",
+          "0.4/105LC2RW+1S-1",
+          "0.4/105LC3W+1S-1",
+          "0.4/105LC4W+1S-1",
+          "0.4/105LC6LW+1S-1",
+          "0.4/105LC6RW+1S-1",
+          "0.4/105LC2LW+1S+1",
+          "0.4/105LC2RW+1S+1",
+          "0.4/105LC3W+1S+1",
+          "0.4/105LC4W+1S+1",
+          "0.4/105LC6LW+1S+1",
+          "0.4/105LC6RW+1S+1",
+          "-0.4/D",
+          "-0.4/RATED",
+          "-0.4/PATCH",
+          "-0.4/BRAKE-1D",
+          "-0.4/BRAKE-1",
+          "-0.4/ASYNC-1D",
+          "-0.4/ASYNC-1",
+          "-0.4/BRAKE+1D",
+          "-0.4/BRAKE+1",
+          "-0.4/ASYNC+1D",
+          "-0.4/ASYNC+1",
+          "-0.4/DW-1S-1",
+          "-0.4/LC2LW-1S-1",
+          "-0.4/LC2RW-1S-1",
+          "-0.4/LC3W-1S-1",
+          "-0.4/LC4W-1S-1",
+          "-0.4/LC5W-1S-1",
+          "-0.4/LC6LW-1S-1",
+          "-0.4/LC6RW-1S-1",
+          "-0.4/DW-1S+1",
+          "-0.4/LC2LW-1S+1",
+          "-0.4/LC2RW-1S+1",
+          "-0.4/LC3W-1S+1",
+          "-0.4/LC4W-1S+1",
+          "-0.4/LC5W-1S+1",
+          "-0.4/LC6LW-1S+1",
+          "-0.4/LC6RW-1S+1",
+          "-0.4/DW+1S-1",
+          "-0.4/LC2LW+1S-1",
+          "-0.4/LC2RW+1S-1",
+          "-0.4/LC3W+1S-1",
+          "-0.4/LC4W+1S-1",
+          "-0.4/LC5W+1S-1",
+          "-0.4/LC6LW+1S-1",
+          "-0.4/LC6RW+1S-1",
+          "-0.4/DW+1S+1",
+          "-0.4/LC2LW+1S+1",
+          "-0.4/LC2RW+1S+1",
+          "-0.4/LC3W+1S+1",
+          "-0.4/LC4W+1S+1",
+          "-0.4/LC5W+1S+1",
+          "-0.4/LC6LW+1S+1",
+          "-0.4/LC6RW+1S+1",
+          "-0.4/105RATED",
+          "-0.4/105BRAKE-1",
+          "-0.4/105ASYNC-1",
+          "-0.4/105BRAKE+1",
+          "-0.4/105ASYNC+1",
+          "-0.4/105LC2LW-1S-1",
+          "-0.4/105LC2RW-1S-1",
+          "-0.4/105LC3W-1S-1",
+          "-0.4/105LC4W-1S-1",
+          "-0.4/105LC6LW-1S-1",
+          "-0.4/105LC6RW-1S-1",
+          "-0.4/105LC2LW-1S+1",
+          "-0.4/105LC2RW-1S+1",
+          "-0.4/105LC3W-1S+1",
+          "-0.4/105LC4W-1S+1",
+          "-0.4/105LC6LW-1S+1",
+          "-0.4/105LC6RW-1S+1",
+          "-0.4/105LC2LW+1S-1",
+          "-0.4/105LC2RW+1S-1",
+          "-0.4/105LC3W+1S-1",
+          "-0.4/105LC4W+1S-1",
+          "-0.4/105LC6LW+1S-1",
+          "-0.4/105LC6RW+1S-1",
+          "-0.4/105LC2LW+1S+1",
+          "-0.4/105LC2RW+1S+1",
+          "-0.4/105LC3W+1S+1",
+          "-0.4/105LC4W+1S+1",
+          "-0.4/105LC6LW+1S+1",
+          "-0.4/105LC6RW+1S+1"
+        ],
+        "states": 216,
+        "design_static_states": 216,
+        "all_static_design_cases_covered": true,
+        "max_abs_translation_mm": [
+          27.3371743476417,
+          34.81568482379811,
+          58.99378519713056
+        ],
+        "dynamic_travel_sweep_covered": false,
+        "engineering_release": false,
+        "evaluated": false,
+        "per_obstacle": [],
+        "all_clear": null,
+        "violating_zones": [],
+        "min_loaded_clearance_mm": null,
+        "min_margin_mm": null,
+        "scope": "Fixed survey pose, unloaded and listed static states only. No continuous travel sweep.",
+        "method": "Minimum over convex stock pieces of static support gap minus peak inward motion. Loaded witness points are at the controlling bound case, not the bound itself."
+      },
+      "candidate_id": "V52-STAGE3-V5-B08",
+      "source_version": "V5.2",
+      "selection_type": "v52_arm_winner",
+      "target": "fish_belly",
+      "arm": "Standardized_NoMemory_LLM",
+      "selected_slot": 5,
+      "graph_json_pointer": "/candidates/0/level3_graph",
+      "graph_source": "stage3_v52_native_selection.json#/candidates/0/level3_graph",
+      "graph_type": "Level3Graph",
+      "graph_summary": {
+        "framing_mode": "fish_belly",
+        "web_topology": [
+          "warren",
+          "k_brace",
+          "k_brace"
+        ],
+        "portal_stays": "spatial_xz",
+        "depth": 1900,
+        "tower_width_mm": 1500.0,
+        "root_depth_delta_mm": 550,
+        "stay_section": [
+          79,
+          59,
+          5
+        ],
+        "root": [
+          140,
+          80,
+          6
+        ],
+        "mid": [
+          120,
+          80,
+          6
+        ],
+        "outer": [
+          100,
+          80,
+          4
+        ],
+        "leg": [
+          100,
+          80,
+          6
+        ],
+        "tie": [
+          80,
+          80,
+          6
+        ],
+        "web": [
+          50,
+          80,
+          8
+        ],
+        "materials": {
+          "portal": "Q355B",
+          "root_truss": "Q460C",
+          "mid_truss": "Q355B",
+          "outer_truss": "Q355B",
+          "end_tower": "Q355B",
+          "deck_walkway": "Q355B",
+          "ballast_cradle": "Q355B"
+        },
+        "span_mm": 40050.0,
+        "rails_mm": [
+          -10502.0,
+          0.0,
+          10502.0
+        ],
+        "spring_kn_mm": 80,
+        "obstacles_3d": []
+      },
+      "source": {
+        "path": "v52_evolution15/v5_evolution_results.json",
+        "sha256_lf": "2086f920d2b20f62327fb4338f7a7b48a977f38af096b108fa6a5dbc7714bdf2",
+        "decision_ledger_sha256": "15902cacd6772d07d40b9f298b71387eb4b12f38f3e507b483c8699c91d15a2b",
+        "physics_ledger_sha256": "10d5f65440f12172d2eaab0f501a4a03c697f60e511edd8b15945b86f5a78972",
+        "measurement_id": "b43462660238e3dbb80ce84ead62a4368639c39b9ed76ee5e10a0cbfc868a41d",
+        "trial_index_zero_based": 45,
+        "selected_slot": 5,
+        "arm": "Standardized_NoMemory_LLM",
+        "lineage": [
+          {
+            "slot": 1,
+            "parent_slot": null,
+            "loop": "BASELINE",
+            "program_sha256": null,
+            "edits": {},
+            "structural_graph_sha256": "f073bb57571a1ad607baa8cbb8994aea86577b091d65d566e783a2f7a5bb278f"
+          },
+          {
+            "slot": 3,
+            "parent_slot": 1,
+            "loop": "Standardized_NoMemory_LLM",
+            "program_sha256": "1d247a2b3f3cdb1d2e71b93b3a14610ca8bbc5865c5397dc59ec94c4d74335ad",
+            "edits": {
+              "framing_mode": "fish_belly",
+              "root_depth_delta_mm": 550,
+              "root_truss": "Q460C",
+              "mid": [
+                120,
+                80,
+                6
+              ],
+              "kn_mm": 80,
+              "portal_width": 340,
+              "sway_bays": 12,
+              "sway_zones": [
+                "root",
+                "mid",
+                "outer"
+              ]
+            },
+            "structural_graph_sha256": "fae4534042b1f546cd4022dd312241e91090163cf5820f75dc6befbc7f06e806"
+          },
+          {
+            "slot": 4,
+            "parent_slot": 3,
+            "loop": "Standardized_NoMemory_LLM",
+            "program_sha256": "e028ae37ec7cc4557e94aa5cf07d50839bba5cccaf5f9a09ee6f89d1f220d2be",
+            "edits": {
+              "portal_stays": "spatial_xz",
+              "stay_section": [
+                79,
+                59,
+                5
+              ],
+              "web": [
+                50,
+                80,
+                8
+              ],
+              "tie": [
+                80,
+                80,
+                6
+              ],
+              "root": [
+                140,
+                80,
+                6
+              ],
+              "diaphragm": 10,
+              "web_topology": [
+                "warren",
+                "x_brace",
+                "x_brace"
+              ]
+            },
+            "structural_graph_sha256": "f020184395c800ff05c1f508ef1da3ca504bca9f23f68499d62fe446db82ce6a"
+          },
+          {
+            "slot": 5,
+            "parent_slot": 4,
+            "loop": "Standardized_NoMemory_LLM",
+            "program_sha256": "d47f1b91b9c06563e48bcc286567548270270f6cce8c1f547fed60452ecd1f09",
+            "edits": {
+              "web_topology": [
+                "warren",
+                "k_brace",
+                "k_brace"
+              ]
+            },
+            "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3"
+          }
+        ],
+        "graph_json_pointer": "/trials/45/selected_graph",
+        "metrics_json_pointer": "/trials/45/trace/4/metrics_after",
+        "trace_json_pointer": "/trials/45/trace",
+        "initial_json_pointer": "/surveys/11/initial_scheme",
+        "survey_json_pointer": "/surveys/11",
+        "cohort_status": "complete",
+        "mock_llm": false,
+        "engineering_release": false,
+        "decision_journal": "v52_evolution15/v5_evolution.jsonl",
+        "journal_sha256_lf": "d6acca67682800d999d8fd729d4b13bce1e7e3f17d1b103a08ce37722b93b30e",
+        "trial_record_seq": 304,
+        "trial_record_sha256": "eb22e8b1848d1988bf0e35a53cbaa677ffff80870abbf45826be92e503de1dc4",
+        "trial_line_one_based": 305
+      },
+      "reconstruction": "Read level3_graph directly or replay applied_ops along parent_slot from the initial scheme, verify every structural hash.",
+      "survey_index": 11,
+      "envelope": {
+        "name": "V5-B08",
+        "span_m": 40.05,
+        "rails": 3,
+        "section_kind": "polyline",
+        "polyline": [
+          [
+            -12918.0,
+            0.0
+          ],
+          [
+            12412.0,
+            0.0
+          ],
+          [
+            13585.0,
+            605.73
+          ],
+          [
+            14758.0,
+            1469.6399999999999
+          ],
+          [
+            15931.0,
+            2591.73
+          ],
+          [
+            17104.0,
+            3972.0
+          ],
+          [
+            19772.0,
+            4172.0
+          ],
+          [
+            19772.0,
+            4422.0
+          ],
+          [
+            -20278.0,
+            4422.0
+          ],
+          [
+            -20278.0,
+            4172.0
+          ],
+          [
+            -17610.0,
+            3972.0
+          ],
+          [
+            -16437.0,
+            2591.73
+          ],
+          [
+            -15264.0,
+            1469.6399999999999
+          ],
+          [
+            -14091.0,
+            605.73
+          ]
+        ],
+        "obstacles": [
+          [
+            [
+              -20278.0,
+              4422.0
+            ],
+            [
+              -20178.0,
+              4422.0
+            ],
+            [
+              -20178.0,
+              5525.0
+            ],
+            [
+              -20278.0,
+              5525.0
+            ]
+          ]
+        ],
+        "interface_lock": true,
+        "access": [
+          500.0,
+          1800.0,
+          320.0
+        ],
+        "bounds": {
+          "xmin_mm": -20278.0,
+          "xmax_mm": 19772.0,
+          "ymin_mm": 0.0,
+          "ymax_mm": 5525.0
+        },
+        "rail_seats_mm": [
+          -10502.0,
+          0.0,
+          10502.0
+        ],
+        "tower_bounds_mm": {
+          "min": 1950.0,
+          "max": 7475.0
+        },
+        "cantilever_bounds_mm": {
+          "min": 570.0,
+          "max": 19890.0
+        },
+        "vertical_clearance_mm": {
+          "min": 1800.0,
+          "max": 5525.0
+        },
+        "support_domain": {
+          "vehicle_family": "single_layer_non_telescopic_rail_vehicle",
+          "span_range_m": [
+            15.0,
+            50.0
+          ],
+          "rails_supported": [
+            2,
+            3,
+            4
+          ],
+          "section_inputs": [
+            "box",
+            "五肋T梁",
+            "双箱阶梯底",
+            "closed_2d_polyline_plus_obstacles"
+          ]
+        },
+        "clearance_boundary": {
+          "profile_polygon": [
+            [
+              -12918.0,
+              0.0
+            ],
+            [
+              12412.0,
+              0.0
+            ],
+            [
+              13585.0,
+              605.73
+            ],
+            [
+              14758.0,
+              1469.6399999999999
+            ],
+            [
+              15931.0,
+              2591.73
+            ],
+            [
+              17104.0,
+              3972.0
+            ],
+            [
+              19772.0,
+              4172.0
+            ],
+            [
+              19772.0,
+              4422.0
+            ],
+            [
+              -20278.0,
+              4422.0
+            ],
+            [
+              -20278.0,
+              4172.0
+            ],
+            [
+              -17610.0,
+              3972.0
+            ],
+            [
+              -16437.0,
+              2591.73
+            ],
+            [
+              -15264.0,
+              1469.6399999999999
+            ],
+            [
+              -14091.0,
+              605.73
+            ]
+          ],
+          "obstacle_clearance_polygons": [
+            [
+              [
+                -21418.0,
+                3282.0
+              ],
+              [
+                -19038.0,
+                3282.0
+              ],
+              [
+                -19038.0,
+                6665.0
+              ],
+              [
+                -21418.0,
+                6665.0
+              ]
+            ]
+          ],
+          "clearance_mm": 1140.0,
+          "bounds_mm": {
+            "xmin": -21418.0,
+            "xmax": 20912.0,
+            "ymin": -1140.0,
+            "ymax": 6665.0
+          },
+          "derived_from": [
+            "polyline",
+            "obstacles",
+            "access"
+          ]
+        },
+        "accessible_region": {
+          "polygon": [
+            [
+              -11778.0,
+              1800.0
+            ],
+            [
+              11272.0,
+              1800.0
+            ],
+            [
+              11272.0,
+              5525.0
+            ],
+            [
+              -11778.0,
+              5525.0
+            ]
+          ],
+          "rail_seat_interval_mm": [
+            -11778.0,
+            11272.0
+          ],
+          "vertical_interval_mm": [
+            1800.0,
+            5525.0
+          ],
+          "derived_from": [
+            "polyline",
+            "rail_seats_mm",
+            "access"
+          ]
+        },
+        "forbidden_region": {
+          "obstacle_clearance_polygons": [
+            [
+              [
+                -21418.0,
+                3282.0
+              ],
+              [
+                -19038.0,
+                3282.0
+              ],
+              [
+                -19038.0,
+                6665.0
+              ],
+              [
+                -21418.0,
+                6665.0
+              ]
+            ]
+          ],
+          "outside_profile_boundary": [
+            [
+              -12918.0,
+              0.0
+            ],
+            [
+              12412.0,
+              0.0
+            ],
+            [
+              13585.0,
+              605.73
+            ],
+            [
+              14758.0,
+              1469.6399999999999
+            ],
+            [
+              15931.0,
+              2591.73
+            ],
+            [
+              17104.0,
+              3972.0
+            ],
+            [
+              19772.0,
+              4172.0
+            ],
+            [
+              19772.0,
+              4422.0
+            ],
+            [
+              -20278.0,
+              4422.0
+            ],
+            [
+              -20278.0,
+              4172.0
+            ],
+            [
+              -17610.0,
+              3972.0
+            ],
+            [
+              -16437.0,
+              2591.73
+            ],
+            [
+              -15264.0,
+              1469.6399999999999
+            ],
+            [
+              -14091.0,
+              605.73
+            ]
+          ],
+          "clearance_mm": 1140.0,
+          "derived_from": [
+            "polyline",
+            "obstacles",
+            "access"
+          ]
+        },
+        "vehicle_placement_region": {
+          "polygon": [
+            [
+              -31668.0,
+              0.0
+            ],
+            [
+              31162.0,
+              0.0
+            ],
+            [
+              31162.0,
+              5525.0
+            ],
+            [
+              -31668.0,
+              5525.0
+            ]
+          ],
+          "rail_seats_mm": [
+            -10502.0,
+            0.0,
+            10502.0
+          ],
+          "support_interval_mm": [
+            -12918.0,
+            12412.0
+          ],
+          "vertical_clearance_mm": [
+            1800.0,
+            5525.0
+          ],
+          "interface_lock": true,
+          "derived_from": [
+            "polyline",
+            "rail_seats_mm",
+            "access",
+            "cantilever_bounds_mm"
+          ]
+        },
+        "topologies": [
+          {
+            "name": "uniform_warren",
+            "framing_mode": "uniform",
+            "web_topology": [
+              "warren",
+              "warren",
+              "warren"
+            ],
+            "portal_stays": "none"
+          },
+          {
+            "name": "haunched_warren",
+            "framing_mode": "haunched_root",
+            "web_topology": [
+              "warren",
+              "warren",
+              "warren"
+            ],
+            "portal_stays": "spatial_xz"
+          },
+          {
+            "name": "fishbelly_xbrace",
+            "framing_mode": "fish_belly",
+            "web_topology": [
+              "x_brace",
+              "x_brace",
+              "x_brace"
+            ],
+            "portal_stays": "transverse_x"
+          }
+        ],
+        "envelope_sha256": "4c5acf2576d50e637e4326a2e1b9e41d60e986bc4299063d63841f6b1df9fa53",
+        "walkway_to_soffit_mm": 2180.0,
+        "normative_waivers": [],
+        "norm_contract": null,
+        "engineering_release": false,
+        "schema": "L4-ENVELOPE-1"
+      },
+      "section_edge_zones": [
+        "soffit",
+        "web",
+        "web",
+        "web",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web",
+        "web",
+        "web",
+        "web"
+      ],
+      "survey_sha256": "f9ddbb223e1e5a81a169bdf9a08e6df82bf407c5e8ef9a07e8e93f3979eb3396",
+      "stratum": "deep_fishbelly",
+      "v52_global_champion": {
+        "trial_index": 46,
+        "arm": "V5_OnlineCausal_DualLoop",
+        "slot": 2,
+        "accepted": true,
+        "arm_winner": true,
+        "requested_topology": false,
+        "framing_mode": "uniform",
+        "web_topology": [
+          "warren",
+          "warren",
+          "warren"
+        ],
+        "balanced_loss": -0.16022838871683534,
+        "mass_kg": 13975.71234941082,
+        "measurement_id": "4f68ac8312afa6586429ed296bba99f22b547b9a6810910080e71dbc2245e45b",
+        "structural_graph_sha256": "b6840a2878fc2b821235802292fc8c537231fa192ff14ac90bcc8f0ab695d24f",
+        "physics_sha256": "6cfbbef81cfcf7e069340071b1d32ae7e2a717330dff8ffb07be0fbc3a712ce9"
+      },
+      "v52_arm_winners": [
+        {
+          "trial_index": 46,
+          "arm": "V5_OnlineCausal_DualLoop",
+          "slot": 2,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": false,
+          "framing_mode": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "balanced_loss": -0.16022838871683534,
+          "mass_kg": 13975.71234941082,
+          "measurement_id": "4f68ac8312afa6586429ed296bba99f22b547b9a6810910080e71dbc2245e45b",
+          "structural_graph_sha256": "b6840a2878fc2b821235802292fc8c537231fa192ff14ac90bcc8f0ab695d24f",
+          "physics_sha256": "6cfbbef81cfcf7e069340071b1d32ae7e2a717330dff8ffb07be0fbc3a712ce9"
+        },
+        {
+          "trial_index": 47,
+          "arm": "V52_NeuroSymbolic_Collab",
+          "slot": 5,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": false,
+          "framing_mode": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "balanced_loss": -0.1488434369310319,
+          "mass_kg": 16231.72298136832,
+          "measurement_id": "5fd84a6ccd10e21399dbdeacc51161b4aa35426b326894e8689eff13fc91db37",
+          "structural_graph_sha256": "c108797ee3c9feeab4d9f0d45ad048aeb6de0a7c59045ab3777ad47a76e255a0",
+          "physics_sha256": "ff5298872e4079d15b65da93c3f81eca2903c821b9c2a758034483b2db279afa"
+        },
+        {
+          "trial_index": 42,
+          "arm": "Strong_Rule",
+          "slot": 3,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": false,
+          "framing_mode": "uniform",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "balanced_loss": -0.14829933471800436,
+          "mass_kg": 14704.971530741748,
+          "measurement_id": "381f4b0362029a1abb7419f359a25f9ff4088b7de7731edd85267b17cd21b2ba",
+          "structural_graph_sha256": "bddca101cbd91bd3aebaa146d51fd898f1385813c3746ce96f3cd3429015c7ca",
+          "physics_sha256": "50fec3e2752fb3418c1084193fc1bc3241b3813825804ec3d51752f4c5bf8d9f"
+        },
+        {
+          "trial_index": 45,
+          "arm": "Standardized_NoMemory_LLM",
+          "slot": 5,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": true,
+          "framing_mode": "fish_belly",
+          "web_topology": [
+            "warren",
+            "k_brace",
+            "k_brace"
+          ],
+          "balanced_loss": 0.01979724164255567,
+          "mass_kg": 16674.341843246413,
+          "measurement_id": "b43462660238e3dbb80ce84ead62a4368639c39b9ed76ee5e10a0cbfc868a41d",
+          "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3",
+          "physics_sha256": "ef8027cd9a0cefcc8b105938a0c0a16dd705badcb705d97e1c68327525eb8c8a"
+        }
+      ],
+      "v52_collab_outcome": {
+        "trial_index": 47,
+        "arm": "V52_NeuroSymbolic_Collab",
+        "slot": 5,
+        "accepted": true,
+        "arm_winner": true,
+        "requested_topology": false,
+        "framing_mode": "uniform",
+        "web_topology": [
+          "warren",
+          "warren",
+          "warren"
+        ],
+        "balanced_loss": -0.1488434369310319,
+        "mass_kg": 16231.72298136832,
+        "measurement_id": "5fd84a6ccd10e21399dbdeacc51161b4aa35426b326894e8689eff13fc91db37",
+        "structural_graph_sha256": "c108797ee3c9feeab4d9f0d45ad048aeb6de0a7c59045ab3777ad47a76e255a0",
+        "physics_sha256": "ff5298872e4079d15b65da93c3f81eca2903c821b9c2a758034483b2db279afa"
+      },
+      "v52_feasible_slots": 8,
+      "v52_target_slots": [
+        {
+          "trial_index": 45,
+          "arm": "Standardized_NoMemory_LLM",
+          "slot": 5,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": true,
+          "framing_mode": "fish_belly",
+          "web_topology": [
+            "warren",
+            "k_brace",
+            "k_brace"
+          ],
+          "balanced_loss": 0.01979724164255567,
+          "mass_kg": 16674.341843246413,
+          "measurement_id": "b43462660238e3dbb80ce84ead62a4368639c39b9ed76ee5e10a0cbfc868a41d",
+          "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3",
+          "physics_sha256": "ef8027cd9a0cefcc8b105938a0c0a16dd705badcb705d97e1c68327525eb8c8a"
+        }
+      ],
+      "v52_failed_loaded_checks": [],
+      "predicted_metrics": {
+        "acc_y": 0.7455067811343349,
+        "acc_z": 2.4552325598641738,
+        "bolt_spacing_passed": true,
+        "bridge_id": "V5-B08",
+        "bridge_mm3": 0.0,
+        "buckling_lambda": 12.2074776629097,
+        "cad_error_count": 0,
+        "cad_manifest_sha256": "39d10fca345e58d4b0b72f16a76edd1da2c891fd2b73caa26f513ea780c76b58",
+        "cad_preflight_ok": true,
+        "clash_count": 0,
+        "clash_pair": "none",
+        "clearance_reserve_mm": 15.013936343266323,
+        "clearance_states": 217,
+        "corrosion_env": "inland",
+        "cost_rmb": 510491.8467496621,
+        "dfm_passed": true,
+        "diagnosis": {
+          "broadband_y_ratio": 0.12425113018905581,
+          "broadband_z_ratio": 0.409205426644029,
+          "buckling_ratio": 0.1802174094231045,
+          "clash_pair": "none",
+          "deflection_ratio": 0.6318129834826607,
+          "dominant_failure_mode": "feasible",
+          "engineering_release": false,
+          "failure_regime": "parametric",
+          "governing_freq_hz": 3.1339999999999995,
+          "mse_subsystem_weights": {
+            "deck_walkway": 0.04682523288133924,
+            "mid_outer_chord": 0.21826649789191316,
+            "portal_legs": 0.19574693802930898,
+            "portal_stays": 0.05687103124605228,
+            "root_chord": 0.19175937973107332,
+            "splice_joints": 0.004736893052342578,
+            "web_diagonals": 0.2857940271679704
+          },
+          "stress_ratio": 0.8422755142437541,
+          "uq_fragility": 0.0
+        },
+        "disturbance_risk": 0.8422755142437541,
+        "engineering_release": false,
+        "envelope_sha256": "4c5acf2576d50e637e4326a2e1b9e41d60e986bc4299063d63841f6b1df9fa53",
+        "f1_walk_hz": 0.5297015058701348,
+        "fab_hours": 622.0334251268866,
+        "failures": [],
+        "flags": {
+          "clash_guard": true,
+          "deck_plate": true,
+          "dfm": true,
+          "full_kg": true,
+          "interface_lock": true,
+          "loaded_clearance": true,
+          "portal": true,
+          "resolved_band": true,
+          "stability": true
+        },
+        "hard_floor_passed": true,
+        "hard_gates_passed": true,
+        "hotspot": "outer_truss",
+        "intent_baseline": {
+          "clearance_reserve_mm": 15.024120583148033,
+          "cost_rmb": 290405.31074870646,
+          "fab_hours": 548.362156780528,
+          "mass_kg": 11962.635815126088,
+          "safety_reserve": -0.9999998333333333
+        },
+        "intent_utility": 0.01979724164255567,
+        "internal_mm3": 0.0,
+        "k_105": 7.3415847600424025,
+        "k_nom": 7.693511200666608,
+        "k_park": 47.550901135919915,
+        "kg_method": "full_dof_signed_kg",
+        "kg_state": "-0.4/105LC6LW+1S+1",
+        "lambda_cr": 12.2074776629097,
+        "last_mode_hz": 12.092995486661305,
+        "live_arm_ratio": 0.6318129834826607,
+        "live_bay_ratio": 0.04786615161500968,
+        "mass_kg": 16674.341843246413,
+        "min_obstacle_clearance_mm": null,
+        "minimum_eigenvalue": 0.2140421272848571,
+        "mse_6zone_pct": {
+          "deck_walkway": 4.682523288133924,
+          "mid_outer_chord": 21.826649789191315,
+          "portal_legs": 19.5746938029309,
+          "portal_stays": 5.687103124605228,
+          "root_chord": 19.17593797310733,
+          "splice_joints": 0.4736893052342578,
+          "web_diagonals": 28.57940271679704
+        },
+        "norm_checked": 29,
+        "norm_contract_sha256": "9c046547b36d00aa18a621decf92c877932ed958d865cb6d97c72581eeac756e",
+        "norm_packs": 18,
+        "norm_status": "UNVERIFIED",
+        "norm_unverified": 28,
+        "norms_passed": true,
+        "obstacle_audit": {
+          "all_clear": true,
+          "engineering_release": false,
+          "evaluated": true,
+          "min_clearance_mm": 0.0,
+          "min_margin_mm": null,
+          "passed": true,
+          "per_obstacle": [],
+          "violating_zones": []
+        },
+        "obstacle_margin_mm": null,
+        "obstacle_passed": true,
+        "peak_1pct": {
+          "Y": {
+            "acc": 0.7470001588030987,
+            "damping_pct": 1.0,
+            "drive": 3.3,
+            "hz": 4.318944107747327,
+            "mode": 6,
+            "side": "left"
+          },
+          "Z": {
+            "acc": 4.851724683239968,
+            "damping_pct": 1.0,
+            "drive": 3.13575,
+            "hz": 3.1363072627104,
+            "mode": 4,
+            "side": "left"
+          }
+        },
+        "peak_2pct": {
+          "Y": {
+            "acc": 0.7455067811343349,
+            "damping_pct": 2.0,
+            "drive": 3.3,
+            "hz": 4.318944107747327,
+            "mode": 6,
+            "side": "left"
+          },
+          "Z": {
+            "acc": 2.4552325598641738,
+            "damping_pct": 2.0,
+            "drive": 3.1339999999999995,
+            "hz": 3.1363072627104,
+            "mode": 4,
+            "side": "left"
+          }
+        },
+        "peak_util": 0.7580479628193787,
+        "physical_passed": true,
+        "physics_sha256": "ef8027cd9a0cefcc8b105938a0c0a16dd705badcb705d97e1c68327525eb8c8a",
+        "rail_count": 3,
+        "rail_kn": 10.19824144861144,
+        "ratios": {
+          "FRF_Y": 0.12425113018905581,
+          "FRF_Z": 0.409205426644029,
+          "arm": 0.6318129834826607,
+          "bay": 0.04786615161500968,
+          "buckling": 0.1802174094231045,
+          "overload": 0.204315559790845,
+          "overturn": 0.19496949583566367,
+          "park": 0.0262876195853153,
+          "rail": 0.588336727487163,
+          "seat": 0.0,
+          "strength": 0.8422755142437541,
+          "stress": 0.7007395368302336,
+          "walking_floor": 0.5285995922175964,
+          "wheel": 0.796165563897011
+        },
+        "safety_reserve": 0.18725996789525623,
+        "seat_kn": 5.090699790564726,
+        "segments_mm": [
+          10360.0,
+          9506.15763546798,
+          11604.384236453201,
+          12379.458128078819
+        ],
+        "span_mm": 40050.0,
+        "states": 216,
+        "stress_mpa": 175.1848842075584,
+        "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3",
+        "structure_min_mm": 165.01393634326632,
+        "transport_max_mm": 12379.458128078819,
+        "truck_min_mm": 50.0,
+        "unique_part_families": 326,
+        "unverified_keys": [
+          "bolt_coating_required",
+          "bolt_grade_exclusive_min",
+          "button_box_ip_min",
+          "coating_dft_um",
+          "control_cabinet_ip_min",
+          "dynamic_cycles",
+          "dynamic_load_factor",
+          "emergency_recovery_required",
+          "estop_required_each_station",
+          "fatigue_fillet_grade_max",
+          "fillet_min_mm",
+          "guard_horizontal_load_n_per_m",
+          "hanger_pullout_safety_factor_min",
+          "highway_transport_height_max_mm",
+          "highway_transport_width_max_mm",
+          "independent_brake_required",
+          "m20_10_9s_pretension_kn",
+          "motor_ip_min",
+          "no_residual_deformation",
+          "park_wind_m_s",
+          "point_load_min_kn",
+          "rail_brake_required",
+          "static_hold_minutes",
+          "static_load_factor",
+          "wind_interlock_required",
+          "work_wind_m_s",
+          "zinc_chromate_required",
+          "park_above_site_m_s"
+        ],
+        "v4_verified": true,
+        "violation": 0.0,
+        "wall_ratio": 2.4,
+        "weld_angle_deg": 31.94997144633316,
+        "wheel_kn": 17.51564240573424,
+        "wheel_limit_kn": 22,
+        "analysis_input_sha256": "4af9323e9a42841d337c0ea909c0c0858880b42b69a3ddcd661a657171df4603"
+      },
+      "hard_gates_passed": true,
+      "independent_graph_review_only": true,
+      "compatible_fallback": {
+        "case_id": "V5-B08",
+        "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae",
+        "physics_sha256": "74046fc109c025b3d06802ccf2106dc162287488d1def2fd00af0c9f48ee619b",
+        "analysis_input_sha256": "cd0ea6806a7b82b9b19c23e0e467eb6318f924895625ad94e47ac380e5a484e8",
+        "units": "mm-N-MPa-tonne-s",
+        "nodes": 632,
+        "beam_elements": 884,
+        "states": 216,
+        "apdl_sha256": "35f84427f9eb15a40fe3488d065f66be9cc552670265a6598f5ccb66febe5c78",
+        "bytes": 39256239,
+        "solve_statements": 652,
+        "loads": {
+          "static": 216,
+          "modal": 2,
+          "buckling": 216,
+          "blocks": 434,
+          "max_nodal_abs_n_or_nmm": 3.1523346576785867e-10,
+          "passed": true,
+          "engineering_release": false
+        },
+        "jobname": "frame",
+        "executed": false,
+        "native_fea_verified": false,
+        "engineering_release": false,
+        "framing_mode": "fish_belly",
+        "web_topology": [
+          "warren",
+          "warren",
+          "warren"
+        ],
+        "level3_graph": {
+          "name": "V5-B08",
+          "bridge": {
+            "span": 40050.0,
+            "bottom": 25330,
+            "height": 4422,
+            "offset": -253,
+            "barriers": [
+              1103,
+              0
+            ],
+            "slope": 2.6,
+            "work_pa": 225,
+            "park_pa": 800,
+            "wheel_kn": 22,
+            "web_top": 34714,
+            "obstacles": [
+              [
+                [
+                  -20278.0,
+                  4422.0
+                ],
+                [
+                  -20178.0,
+                  4422.0
+                ],
+                [
+                  -20178.0,
+                  5525.0
+                ],
+                [
+                  -20278.0,
+                  5525.0
+                ]
+              ]
+            ]
+          },
+          "rails": {
+            "positions": [
+              -10502.0,
+              0.0,
+              10502.0
+            ],
+            "kn_mm": 25,
+            "error": 0.4
+          },
+          "operating_load_kn": 19,
+          "rated_capacity_kn": 19,
+          "portal": {
+            "width": 240,
+            "depth": 90,
+            "wall": 12,
+            "offset": 0,
+            "style": "RHS"
+          },
+          "access": {
+            "pitch_min": 240,
+            "pitch_max": 270,
+            "rise_min": 140,
+            "rise_max": 195,
+            "landing_gap": 2040,
+            "fabrication_mm": 6,
+            "body": [
+              200,
+              1800,
+              500
+            ]
+          },
+          "arms": [
+            null,
+            null
+          ],
+          "towers": [
+            null,
+            null
+          ],
+          "root": [
+            160,
+            80,
+            10
+          ],
+          "mid": [
+            140,
+            80,
+            10
+          ],
+          "outer": [
+            100,
+            80,
+            4
+          ],
+          "tie": [
+            60,
+            50,
+            4
+          ],
+          "web": [
+            50,
+            80,
+            4
+          ],
+          "leg": [
+            100,
+            80,
+            6
+          ],
+          "depth": 1900,
+          "ballast": 0,
+          "sway_bays": 0,
+          "bottom": "landing",
+          "diaphragm": 0,
+          "doubler": 0,
+          "zones": [
+            [
+              "portal",
+              "Q355B"
+            ],
+            [
+              "root_truss",
+              "Q355B"
+            ],
+            [
+              "mid_truss",
+              "Q355B"
+            ],
+            [
+              "outer_truss",
+              "Q355B"
+            ],
+            [
+              "end_tower",
+              "Q355B"
+            ],
+            [
+              "deck_walkway",
+              "Q355B"
+            ],
+            [
+              "ballast_cradle",
+              "Q355B"
+            ]
+          ],
+          "selectors": [],
+          "materials": [],
+          "joints": [],
+          "framing_mode": "fish_belly",
+          "root_depth_delta_mm": 0.0,
+          "portal_stays": "spatial_xz",
+          "stay_section": [
+            79,
+            59,
+            5
+          ],
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "sway_zones": [],
+          "bottom_zones": [],
+          "interface_lock": true,
+          "interface_override_reason": "",
+          "clash_clear_tower": true,
+          "tower_width_mm": 1500.0,
+          "boarding_flap": false,
+          "sway_section": [],
+          "x_web_section": [
+            50,
+            40,
+            4
+          ],
+          "ramp_pitch_mm": 1250,
+          "tower_wall_mm": 4
+        },
+        "obstacles": [],
+        "norm_contract_sha256": "9c046547b36d00aa18a621decf92c877932ed958d865cb6d97c72581eeac756e",
+        "native_cad_verified": false,
+        "native_occt_verified": false,
+        "sw_ir": {
+          "status": "PASS",
+          "errors": [],
+          "unique_parts": 266,
+          "instances": 2492,
+          "mass_kg": 14156.553398,
+          "manifest_sha256": "61403d4b3341441cc7740b2aa841686c992dd11879ec0756c16748e937f7170f",
+          "cut_list_sha256": "e0778a292ddca9ba299a47c8f2839617c0d09f9e267d278e6ef27c086d9e0997",
+          "engineering_release": false
+        },
+        "loaded_clearance": {
+          "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae",
+          "physics_sha256": "74046fc109c025b3d06802ccf2106dc162287488d1def2fd00af0c9f48ee619b",
+          "analysis_input_sha256": "cd0ea6806a7b82b9b19c23e0e467eb6318f924895625ad94e47ac380e5a484e8",
+          "case_id": "V5-B08",
+          "design_id": "V5-B08",
+          "field_source": "m2_core.mechanics.analyze",
+          "case_ids": [
+            "0/D",
+            "0/RATED",
+            "0/PATCH",
+            "0/BRAKE-1D",
+            "0/BRAKE-1",
+            "0/ASYNC-1D",
+            "0/ASYNC-1",
+            "0/BRAKE+1D",
+            "0/BRAKE+1",
+            "0/ASYNC+1D",
+            "0/ASYNC+1",
+            "0/DW-1S-1",
+            "0/LC2LW-1S-1",
+            "0/LC2RW-1S-1",
+            "0/LC3W-1S-1",
+            "0/LC4W-1S-1",
+            "0/LC5W-1S-1",
+            "0/LC6LW-1S-1",
+            "0/LC6RW-1S-1",
+            "0/DW-1S+1",
+            "0/LC2LW-1S+1",
+            "0/LC2RW-1S+1",
+            "0/LC3W-1S+1",
+            "0/LC4W-1S+1",
+            "0/LC5W-1S+1",
+            "0/LC6LW-1S+1",
+            "0/LC6RW-1S+1",
+            "0/DW+1S-1",
+            "0/LC2LW+1S-1",
+            "0/LC2RW+1S-1",
+            "0/LC3W+1S-1",
+            "0/LC4W+1S-1",
+            "0/LC5W+1S-1",
+            "0/LC6LW+1S-1",
+            "0/LC6RW+1S-1",
+            "0/DW+1S+1",
+            "0/LC2LW+1S+1",
+            "0/LC2RW+1S+1",
+            "0/LC3W+1S+1",
+            "0/LC4W+1S+1",
+            "0/LC5W+1S+1",
+            "0/LC6LW+1S+1",
+            "0/LC6RW+1S+1",
+            "0/105RATED",
+            "0/105BRAKE-1",
+            "0/105ASYNC-1",
+            "0/105BRAKE+1",
+            "0/105ASYNC+1",
+            "0/105LC2LW-1S-1",
+            "0/105LC2RW-1S-1",
+            "0/105LC3W-1S-1",
+            "0/105LC4W-1S-1",
+            "0/105LC6LW-1S-1",
+            "0/105LC6RW-1S-1",
+            "0/105LC2LW-1S+1",
+            "0/105LC2RW-1S+1",
+            "0/105LC3W-1S+1",
+            "0/105LC4W-1S+1",
+            "0/105LC6LW-1S+1",
+            "0/105LC6RW-1S+1",
+            "0/105LC2LW+1S-1",
+            "0/105LC2RW+1S-1",
+            "0/105LC3W+1S-1",
+            "0/105LC4W+1S-1",
+            "0/105LC6LW+1S-1",
+            "0/105LC6RW+1S-1",
+            "0/105LC2LW+1S+1",
+            "0/105LC2RW+1S+1",
+            "0/105LC3W+1S+1",
+            "0/105LC4W+1S+1",
+            "0/105LC6LW+1S+1",
+            "0/105LC6RW+1S+1",
+            "0.4/D",
+            "0.4/RATED",
+            "0.4/PATCH",
+            "0.4/BRAKE-1D",
+            "0.4/BRAKE-1",
+            "0.4/ASYNC-1D",
+            "0.4/ASYNC-1",
+            "0.4/BRAKE+1D",
+            "0.4/BRAKE+1",
+            "0.4/ASYNC+1D",
+            "0.4/ASYNC+1",
+            "0.4/DW-1S-1",
+            "0.4/LC2LW-1S-1",
+            "0.4/LC2RW-1S-1",
+            "0.4/LC3W-1S-1",
+            "0.4/LC4W-1S-1",
+            "0.4/LC5W-1S-1",
+            "0.4/LC6LW-1S-1",
+            "0.4/LC6RW-1S-1",
+            "0.4/DW-1S+1",
+            "0.4/LC2LW-1S+1",
+            "0.4/LC2RW-1S+1",
+            "0.4/LC3W-1S+1",
+            "0.4/LC4W-1S+1",
+            "0.4/LC5W-1S+1",
+            "0.4/LC6LW-1S+1",
+            "0.4/LC6RW-1S+1",
+            "0.4/DW+1S-1",
+            "0.4/LC2LW+1S-1",
+            "0.4/LC2RW+1S-1",
+            "0.4/LC3W+1S-1",
+            "0.4/LC4W+1S-1",
+            "0.4/LC5W+1S-1",
+            "0.4/LC6LW+1S-1",
+            "0.4/LC6RW+1S-1",
+            "0.4/DW+1S+1",
+            "0.4/LC2LW+1S+1",
+            "0.4/LC2RW+1S+1",
+            "0.4/LC3W+1S+1",
+            "0.4/LC4W+1S+1",
+            "0.4/LC5W+1S+1",
+            "0.4/LC6LW+1S+1",
+            "0.4/LC6RW+1S+1",
+            "0.4/105RATED",
+            "0.4/105BRAKE-1",
+            "0.4/105ASYNC-1",
+            "0.4/105BRAKE+1",
+            "0.4/105ASYNC+1",
+            "0.4/105LC2LW-1S-1",
+            "0.4/105LC2RW-1S-1",
+            "0.4/105LC3W-1S-1",
+            "0.4/105LC4W-1S-1",
+            "0.4/105LC6LW-1S-1",
+            "0.4/105LC6RW-1S-1",
+            "0.4/105LC2LW-1S+1",
+            "0.4/105LC2RW-1S+1",
+            "0.4/105LC3W-1S+1",
+            "0.4/105LC4W-1S+1",
+            "0.4/105LC6LW-1S+1",
+            "0.4/105LC6RW-1S+1",
+            "0.4/105LC2LW+1S-1",
+            "0.4/105LC2RW+1S-1",
+            "0.4/105LC3W+1S-1",
+            "0.4/105LC4W+1S-1",
+            "0.4/105LC6LW+1S-1",
+            "0.4/105LC6RW+1S-1",
+            "0.4/105LC2LW+1S+1",
+            "0.4/105LC2RW+1S+1",
+            "0.4/105LC3W+1S+1",
+            "0.4/105LC4W+1S+1",
+            "0.4/105LC6LW+1S+1",
+            "0.4/105LC6RW+1S+1",
+            "-0.4/D",
+            "-0.4/RATED",
+            "-0.4/PATCH",
+            "-0.4/BRAKE-1D",
+            "-0.4/BRAKE-1",
+            "-0.4/ASYNC-1D",
+            "-0.4/ASYNC-1",
+            "-0.4/BRAKE+1D",
+            "-0.4/BRAKE+1",
+            "-0.4/ASYNC+1D",
+            "-0.4/ASYNC+1",
+            "-0.4/DW-1S-1",
+            "-0.4/LC2LW-1S-1",
+            "-0.4/LC2RW-1S-1",
+            "-0.4/LC3W-1S-1",
+            "-0.4/LC4W-1S-1",
+            "-0.4/LC5W-1S-1",
+            "-0.4/LC6LW-1S-1",
+            "-0.4/LC6RW-1S-1",
+            "-0.4/DW-1S+1",
+            "-0.4/LC2LW-1S+1",
+            "-0.4/LC2RW-1S+1",
+            "-0.4/LC3W-1S+1",
+            "-0.4/LC4W-1S+1",
+            "-0.4/LC5W-1S+1",
+            "-0.4/LC6LW-1S+1",
+            "-0.4/LC6RW-1S+1",
+            "-0.4/DW+1S-1",
+            "-0.4/LC2LW+1S-1",
+            "-0.4/LC2RW+1S-1",
+            "-0.4/LC3W+1S-1",
+            "-0.4/LC4W+1S-1",
+            "-0.4/LC5W+1S-1",
+            "-0.4/LC6LW+1S-1",
+            "-0.4/LC6RW+1S-1",
+            "-0.4/DW+1S+1",
+            "-0.4/LC2LW+1S+1",
+            "-0.4/LC2RW+1S+1",
+            "-0.4/LC3W+1S+1",
+            "-0.4/LC4W+1S+1",
+            "-0.4/LC5W+1S+1",
+            "-0.4/LC6LW+1S+1",
+            "-0.4/LC6RW+1S+1",
+            "-0.4/105RATED",
+            "-0.4/105BRAKE-1",
+            "-0.4/105ASYNC-1",
+            "-0.4/105BRAKE+1",
+            "-0.4/105ASYNC+1",
+            "-0.4/105LC2LW-1S-1",
+            "-0.4/105LC2RW-1S-1",
+            "-0.4/105LC3W-1S-1",
+            "-0.4/105LC4W-1S-1",
+            "-0.4/105LC6LW-1S-1",
+            "-0.4/105LC6RW-1S-1",
+            "-0.4/105LC2LW-1S+1",
+            "-0.4/105LC2RW-1S+1",
+            "-0.4/105LC3W-1S+1",
+            "-0.4/105LC4W-1S+1",
+            "-0.4/105LC6LW-1S+1",
+            "-0.4/105LC6RW-1S+1",
+            "-0.4/105LC2LW+1S-1",
+            "-0.4/105LC2RW+1S-1",
+            "-0.4/105LC3W+1S-1",
+            "-0.4/105LC4W+1S-1",
+            "-0.4/105LC6LW+1S-1",
+            "-0.4/105LC6RW+1S-1",
+            "-0.4/105LC2LW+1S+1",
+            "-0.4/105LC2RW+1S+1",
+            "-0.4/105LC3W+1S+1",
+            "-0.4/105LC4W+1S+1",
+            "-0.4/105LC6LW+1S+1",
+            "-0.4/105LC6RW+1S+1"
+          ],
+          "states": 216,
+          "design_static_states": 216,
+          "all_static_design_cases_covered": true,
+          "max_abs_translation_mm": [
+            28.04917482370261,
+            42.06590303015982,
+            122.0673941061653
+          ],
+          "dynamic_travel_sweep_covered": false,
+          "engineering_release": false,
+          "evaluated": false,
+          "per_obstacle": [],
+          "all_clear": null,
+          "violating_zones": [],
+          "min_loaded_clearance_mm": null,
+          "min_margin_mm": null,
+          "scope": "Fixed survey pose, unloaded and listed static states only. No continuous travel sweep.",
+          "method": "Minimum over convex stock pieces of static support gap minus peak inward motion. Loaded witness points are at the controlling bound case, not the bound itself."
+        },
+        "historical_graph_recheck": {
+          "fixed_design": true,
+          "mode": "local_physics_only",
+          "http_attempts": 0,
+          "included_in_ablation": false,
+          "numerical_sha256": "58e188bbc2a0370179576e4b7ceae30e7bf4597d79d709bc706aab3d3301e9b2",
+          "original_mass_kg": 14156.553397727956,
+          "original_lambda": 7.408863760770661,
+          "original_v4_verified": true,
+          "original_gates": true,
+          "engineering_release": false
+        },
+        "source": {
+          "path": "../evolution15_v51/v5_evolution_results.json",
+          "sha256_lf": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001",
+          "trial_index_zero_based": 47,
+          "selected_slot": 4,
+          "arm": "V5_OnlineCausal_DualLoop",
+          "lineage": [
+            {
+              "slot": 1,
+              "parent_slot": null,
+              "loop": "BASELINE",
+              "program_sha256": null,
+              "edits": {},
+              "structural_graph_sha256": "f073bb57571a1ad607baa8cbb8994aea86577b091d65d566e783a2f7a5bb278f"
+            },
+            {
+              "slot": 2,
+              "parent_slot": 1,
+              "loop": "OUTER_LOOP_LLM_CAUSAL",
+              "program_sha256": "9efd23a09134fc3bdb0c668513a0af283bf3aa4bc2caecf0ba1ef4895bffcd5b",
+              "edits": {
+                "kn_mm": 10,
+                "framing_mode": "fish_belly",
+                "ramp_pitch_mm": 1250,
+                "root": [
+                  160,
+                  80,
+                  10
+                ]
+              },
+              "structural_graph_sha256": "ae7e140458eeb7e3ee75ad43a322707a659108e12042497b125fbd03603232a0"
+            },
+            {
+              "slot": 3,
+              "parent_slot": 2,
+              "loop": "OUTER_LOOP_LLM_CAUSAL",
+              "program_sha256": "40257f8750263562db50a6212e0641d8362eea3b240c7c806b40a5cb798d2ef9",
+              "edits": {
+                "kn_mm": 25,
+                "portal_stays": "spatial_xz",
+                "mid": [
+                  140,
+                  80,
+                  10
+                ]
+              },
+              "structural_graph_sha256": "196ae213e6ea885f7ed0fe096f03398cd665b61cf7f936a7215cf4d273bd431d"
+            },
+            {
+              "slot": 4,
+              "parent_slot": 3,
+              "loop": "OUTER_LOOP_LLM_CAUSAL",
+              "program_sha256": "302affa43c6f1bcb53c704028cffc840cbe0c88e48118253c45c160bb168a8df",
+              "edits": {
+                "stay_section": [
+                  79,
+                  59,
+                  5
+                ]
+              },
+              "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae"
+            }
+          ],
+          "cohort_status": "budget_exhausted",
+          "mock_llm": false,
+          "survey_sha256": "f9ddbb223e1e5a81a169bdf9a08e6df82bf407c5e8ef9a07e8e93f3979eb3396",
+          "section_edge_zones": [
+            "soffit",
+            "web",
+            "web",
+            "web",
+            "web",
+            "wing_soffit",
+            "skip",
+            "skip",
+            "skip",
+            "wing_soffit",
+            "web",
+            "web",
+            "web",
+            "web"
+          ],
+          "engineering_release": false,
+          "decision_ledger_sha256": "d38e1aed074ed6dbf92829bef41be8f8b066f2c5bf92a80465e5a8e743379bcd",
+          "graph_json_pointer": null,
+          "initial_json_pointer": "/surveys/11/initial_scheme",
+          "survey_json_pointer": "/surveys/11",
+          "trace_json_pointer": "/trials/47/trace",
+          "metrics_json_pointer": "/trials/47/trace/3/metrics_after",
+          "decision_journal": "../evolution15_v51/v5_evolution.jsonl",
+          "journal_sha256_lf": "e8f65233962c34988293ae2868492625e4c2dfcbc02925db9af3afaae1956089",
+          "trial_record_seq": 276,
+          "trial_record_sha256": "e0b83be3711ddda26cb1b6e7b80a23236633ef6dd46400f1f169135e561f1c01",
+          "trial_line_one_based": 277
+        },
+        "predicted_metrics": {
+          "bridge_id": "V5-B08",
+          "span_mm": 40050.0,
+          "physics_sha256": "74046fc109c025b3d06802ccf2106dc162287488d1def2fd00af0c9f48ee619b",
+          "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae",
+          "envelope_sha256": "4c5acf2576d50e637e4326a2e1b9e41d60e986bc4299063d63841f6b1df9fa53",
+          "states": 216,
+          "kg_method": "full_dof_signed_kg",
+          "clearance_states": 217,
+          "peak_1pct": {
+            "Y": {
+              "acc": 1.2400461793563733,
+              "damping_pct": 1.0,
+              "drive": 3.3,
+              "hz": 3.974652058579663,
+              "mode": 8,
+              "side": "left"
+            },
+            "Z": {
+              "acc": 5.994610081278818,
+              "damping_pct": 1.0,
+              "drive": 2.5431046361744825,
+              "hz": 2.5431046361744825,
+              "mode": 5,
+              "side": "left"
+            }
+          },
+          "peak_2pct": {
+            "Y": {
+              "acc": 1.2349150946960032,
+              "damping_pct": 2.0,
+              "drive": 3.3,
+              "hz": 3.974652058579663,
+              "mode": 8,
+              "side": "left"
+            },
+            "Z": {
+              "acc": 3.0212695806694816,
+              "damping_pct": 2.0,
+              "drive": 2.5432499999999996,
+              "hz": 2.5431046361744825,
+              "mode": 5,
+              "side": "left"
+            }
+          },
+          "ratios": {
+            "FRF_Y": 0.20581918244933387,
+            "FRF_Z": 0.5035449301115803,
+            "arm": 0.7847749354819681,
+            "bay": 0.12986695803159323,
+            "buckling": 0.2969416189900567,
+            "overload": 0.24393517608958792,
+            "overturn": 0.23277780281393415,
+            "park": 0.031479859086678316,
+            "rail": 0.2405632022950477,
+            "seat": 0.0,
+            "strength": 0.8070145167146324,
+            "stress": 0.6714037973259055,
+            "walking_floor": 0.7817312954547403,
+            "wheel": 0.6634380020125848
+          },
+          "flags": {
+            "clash_guard": true,
+            "deck_plate": true,
+            "dfm": true,
+            "full_kg": true,
+            "interface_lock": true,
+            "loaded_clearance": true,
+            "portal": true,
+            "resolved_band": true,
+            "stability": true
+          },
+          "diagnosis": {
+            "broadband_y_ratio": 0.20581918244933387,
+            "broadband_z_ratio": 0.5035449301115803,
+            "buckling_ratio": 0.2969416189900567,
+            "clash_pair": "none",
+            "deflection_ratio": 0.7847749354819681,
+            "dominant_failure_mode": "feasible",
+            "engineering_release": false,
+            "failure_regime": "parametric",
+            "governing_freq_hz": 2.5432499999999996,
+            "mse_subsystem_weights": {
+              "deck_walkway": 0.04153486971759088,
+              "mid_outer_chord": 0.2531363001969326,
+              "portal_legs": 0.21122366198503342,
+              "portal_stays": 0.026292942176425815,
+              "root_chord": 0.08513970830349818,
+              "splice_joints": 0.0041224746109943524,
+              "web_diagonals": 0.3785500430095248
+            },
+            "stress_ratio": 0.8070145167146324,
+            "uq_fragility": 0.0
+          },
+          "mse_6zone_pct": {
+            "deck_walkway": 4.153486971759087,
+            "mid_outer_chord": 25.31363001969326,
+            "portal_legs": 21.122366198503343,
+            "portal_stays": 2.6292942176425815,
+            "root_chord": 8.513970830349818,
+            "splice_joints": 0.4122474610994352,
+            "web_diagonals": 37.85500430095248
+          },
+          "structure_min_mm": 165.02412058314803,
+          "truck_min_mm": 50.0,
+          "weld_angle_deg": 31.94997144633316,
+          "wall_ratio": 2.5,
+          "wheel_limit_kn": 22,
+          "k_nom": 6.443913388077609,
+          "k_105": 6.149174645681721,
+          "k_park": 39.7079286968275,
+          "kg_state": "-0.4/105LC6LW+1S+1",
+          "clash_pair": "none",
+          "clash_count": 0,
+          "internal_mm3": 0.0,
+          "bridge_mm3": 0.0,
+          "minimum_eigenvalue": 0.10663823910159623,
+          "last_mode_hz": 9.965419577880038,
+          "segments_mm": [
+            10360.0,
+            9506.15763546798,
+            11604.384236453201,
+            12379.458128078819
+          ],
+          "hotspot": "outer_truss",
+          "engineering_release": false,
+          "acc_z": 3.0212695806694816,
+          "acc_y": 1.2349150946960032,
+          "f1_walk_hz": 0.3581793406865225,
+          "rail_kn": 24.941470444183214,
+          "seat_kn": 12.467816436175111,
+          "live_arm_ratio": 0.7847749354819681,
+          "live_bay_ratio": 0.12986695803159323,
+          "peak_util": 0.7263130650431692,
+          "stress_mpa": 167.8509493314764,
+          "lambda_cr": 7.408863760770661,
+          "mass_kg": 14156.553397727956,
+          "wheel_kn": 14.595636044276867,
+          "cost_rmb": 302666.9856287064,
+          "fab_hours": 562.1499164720153,
+          "unique_part_families": 266,
+          "transport_max_mm": 12379.458128078819,
+          "norm_contract_sha256": "9c046547b36d00aa18a621decf92c877932ed958d865cb6d97c72581eeac756e",
+          "norm_packs": 18,
+          "corrosion_env": "inland",
+          "norms_passed": true,
+          "cad_preflight_ok": true,
+          "cad_error_count": 0,
+          "bolt_spacing_passed": true,
+          "norm_status": "UNVERIFIED",
+          "norm_checked": 29,
+          "norm_unverified": 28,
+          "unverified_keys": [
+            "bolt_coating_required",
+            "bolt_grade_exclusive_min",
+            "button_box_ip_min",
+            "coating_dft_um",
+            "control_cabinet_ip_min",
+            "dynamic_cycles",
+            "dynamic_load_factor",
+            "emergency_recovery_required",
+            "estop_required_each_station",
+            "fatigue_fillet_grade_max",
+            "fillet_min_mm",
+            "guard_horizontal_load_n_per_m",
+            "hanger_pullout_safety_factor_min",
+            "highway_transport_height_max_mm",
+            "highway_transport_width_max_mm",
+            "independent_brake_required",
+            "m20_10_9s_pretension_kn",
+            "motor_ip_min",
+            "no_residual_deformation",
+            "park_wind_m_s",
+            "point_load_min_kn",
+            "rail_brake_required",
+            "static_hold_minutes",
+            "static_load_factor",
+            "wind_interlock_required",
+            "work_wind_m_s",
+            "zinc_chromate_required",
+            "park_above_site_m_s"
+          ],
+          "cad_manifest_sha256": "1554c12e60da1e636f6d85d07783e2b7d547984d2548c835edfe1e0d624141a4",
+          "obstacle_audit": {
+            "all_clear": true,
+            "min_clearance_mm": 0.0,
+            "min_margin_mm": null,
+            "per_obstacle": [],
+            "violating_zones": [],
+            "evaluated": true,
+            "engineering_release": false,
+            "passed": true
+          },
+          "disturbance_risk": 0.8070145167146324,
+          "buckling_lambda": 7.408863760770661,
+          "safety_reserve": 0.23913508281240614,
+          "clearance_reserve_mm": 15.024120583148033,
+          "obstacle_margin_mm": null,
+          "obstacle_passed": true,
+          "min_obstacle_clearance_mm": null,
+          "dfm_passed": true,
+          "hard_floor_passed": true,
+          "physical_passed": true,
+          "failures": [],
+          "rail_count": 3,
+          "v4_verified": true,
+          "hard_gates_passed": true,
+          "violation": 0.0,
+          "intent_utility": -0.19767425087801524,
+          "analysis_input_sha256": "cd0ea6806a7b82b9b19c23e0e467eb6318f924895625ad94e47ac380e5a484e8"
+        },
+        "hard_gates_passed": true,
+        "graph_json_pointer": "/candidates/0/compatible_fallback/level3_graph",
+        "source_version": "V5.1",
+        "selection_type": "v51_separate_compatible_fallback",
+        "native_input_gate": "PASS",
+        "native_input_check_passed": true,
+        "native_submission_authorized": false,
+        "same_as_online_selection": false,
+        "included_in_v52_ablation": false,
+        "reason": "独立历史鱼腹图，沿用原始材料与原父槽链。仅供现有材料校验范围内的几何与输入验证，不替代本轮模型结果。",
+        "graph_summary": {
+          "framing_mode": "fish_belly",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "portal_stays": "spatial_xz",
+          "depth": 1900,
+          "tower_width_mm": 1500.0,
+          "root_depth_delta_mm": 0.0,
+          "stay_section": [
+            79,
+            59,
+            5
+          ],
+          "root": [
+            160,
+            80,
+            10
+          ],
+          "mid": [
+            140,
+            80,
+            10
+          ],
+          "outer": [
+            100,
+            80,
+            4
+          ],
+          "leg": [
+            100,
+            80,
+            6
+          ],
+          "tie": [
+            60,
+            50,
+            4
+          ],
+          "web": [
+            50,
+            80,
+            4
+          ],
+          "materials": {
+            "portal": "Q355B",
+            "root_truss": "Q355B",
+            "mid_truss": "Q355B",
+            "outer_truss": "Q355B",
+            "end_tower": "Q355B",
+            "deck_walkway": "Q355B",
+            "ballast_cradle": "Q355B"
+          },
+          "span_mm": 40050.0,
+          "rails_mm": [
+            -10502.0,
+            0.0,
+            10502.0
+          ],
+          "spring_kn_mm": 25,
+          "obstacles_3d": []
+        },
+        "graph_type": "Level3Graph",
+        "graph_source": "stage3_v52_native_selection.json#/candidates/0/compatible_fallback/level3_graph",
+        "arm": "V5_OnlineCausal_DualLoop",
+        "selected_slot": 4,
+        "survey_sha256": "f9ddbb223e1e5a81a169bdf9a08e6df82bf407c5e8ef9a07e8e93f3979eb3396",
+        "selection_sha256": "f115adf01fb25dbddc1e58e76b79d3d20d659efcf3efd5a6fdcb65100d8295f7"
+      },
+      "selection_sha256": "c0e686b83ce1f8dfe3a77cd6a231ce750a757167012fac4bf3eff23b6201babf"
+    },
+    {
+      "case_id": "V5-B07",
+      "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+      "physics_sha256": "728b75585e3f2676be060f6a0460212cdbff1117607fd702264bf726e29d9882",
+      "analysis_input_sha256": "e97d7de93343eb0e01a8bd01a8d05a6bea0ca19b9fdd305e9ce086307bf28370",
+      "units": "mm-N-MPa-tonne-s",
+      "nodes": 554,
+      "beam_elements": 773,
+      "states": 216,
+      "apdl_sha256": "100540d1671349cc23bf6400035a2c8a49590b097288e5054d3fe68f9f11a833",
+      "bytes": 34430314,
+      "solve_statements": 652,
+      "loads": {
+        "static": 216,
+        "modal": 2,
+        "buckling": 216,
+        "blocks": 434,
+        "max_nodal_abs_n_or_nmm": 6.072611254921867e-10,
+        "passed": true,
+        "engineering_release": false
+      },
+      "jobname": "frame",
+      "executed": false,
+      "native_fea_verified": false,
+      "engineering_release": false,
+      "framing_mode": "uniform",
+      "web_topology": [
+        "warren",
+        "x_brace",
+        "warren"
+      ],
+      "level3_graph": {
+        "name": "V5-B07",
+        "bridge": {
+          "span": 37450.0,
+          "bottom": 22990,
+          "height": 3762,
+          "offset": -361,
+          "barriers": [
+            735,
+            0
+          ],
+          "slope": 1.3,
+          "work_pa": 365,
+          "park_pa": 800,
+          "wheel_kn": 22,
+          "web_top": 31942,
+          "obstacles": [
+            [
+              [
+                16810.5,
+                3177.0
+              ],
+              [
+                17100.5,
+                3177.0
+              ],
+              [
+                17100.5,
+                3292.0
+              ],
+              [
+                16810.5,
+                3292.0
+              ]
+            ],
+            [
+              [
+                -19086.0,
+                3762.0
+              ],
+              [
+                -18986.0,
+                3762.0
+              ],
+              [
+                -18986.0,
+                4497.0
+              ],
+              [
+                -19086.0,
+                4497.0
+              ]
+            ]
+          ]
+        },
+        "rails": {
+          "positions": [
+            -9184.0,
+            0.0,
+            9184.0
+          ],
+          "kn_mm": 10,
+          "error": 0.4
+        },
+        "operating_load_kn": 18,
+        "rated_capacity_kn": 18,
+        "portal": {
+          "width": 340,
+          "depth": 90,
+          "wall": 12,
+          "offset": 0,
+          "style": "RHS"
+        },
+        "access": {
+          "pitch_min": 240,
+          "pitch_max": 270,
+          "rise_min": 140,
+          "rise_max": 195,
+          "landing_gap": 2040,
+          "fabrication_mm": 6,
+          "body": [
+            200,
+            1800,
+            500
+          ]
+        },
+        "arms": [
+          null,
+          null
+        ],
+        "towers": [
+          null,
+          null
+        ],
+        "root": [
+          140,
+          80,
+          5
+        ],
+        "mid": [
+          100,
+          80,
+          5
+        ],
+        "outer": [
+          100,
+          80,
+          4
+        ],
+        "tie": [
+          60,
+          50,
+          4
+        ],
+        "web": [
+          50,
+          80,
+          4
+        ],
+        "leg": [
+          140,
+          80,
+          10
+        ],
+        "depth": 1900,
+        "ballast": 0,
+        "sway_bays": 0,
+        "bottom": "landing",
+        "diaphragm": 0,
+        "doubler": 0,
+        "zones": [
+          [
+            "portal",
+            "Q355B"
+          ],
+          [
+            "root_truss",
+            "Q355B"
+          ],
+          [
+            "mid_truss",
+            "Q355B"
+          ],
+          [
+            "outer_truss",
+            "Q355B"
+          ],
+          [
+            "end_tower",
+            "Q355B"
+          ],
+          [
+            "deck_walkway",
+            "Q355B"
+          ],
+          [
+            "ballast_cradle",
+            "Q355B"
+          ]
+        ],
+        "selectors": [],
+        "materials": [],
+        "joints": [],
+        "framing_mode": "uniform",
+        "root_depth_delta_mm": 0.0,
+        "portal_stays": "transverse_x",
+        "stay_section": [
+          80,
+          80,
+          6
+        ],
+        "web_topology": [
+          "warren",
+          "x_brace",
+          "warren"
+        ],
+        "sway_zones": [],
+        "bottom_zones": [],
+        "interface_lock": true,
+        "interface_override_reason": "",
+        "clash_clear_tower": true,
+        "tower_width_mm": 1200,
+        "boarding_flap": false,
+        "sway_section": [],
+        "x_web_section": [
+          50,
+          40,
+          4
+        ],
+        "ramp_pitch_mm": 1500,
+        "tower_wall_mm": 4
+      },
+      "obstacles": [
+        {
+          "name": "V5-B07-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 20164.0,
+          "x_max_mm": 20384.0,
+          "y_min_mm": 2502,
+          "y_max_mm": 2822,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ],
+      "norm_contract_sha256": "f2f302842d0a445b08019f9ea8990846198325e8349e342a5c6ab0433f8af967",
+      "native_cad_verified": false,
+      "native_occt_verified": false,
+      "sw_ir": {
+        "status": "PASS",
+        "errors": [],
+        "unique_parts": 256,
+        "instances": 2348,
+        "mass_kg": 11525.846376,
+        "manifest_sha256": "13f892c01a2b31ea64aa7395c96497e526daaa9c091ef22ba5e6d1e1822e50d0",
+        "cut_list_sha256": "5099dee75ae4a34831851b2cae6b63befff107abc0563b617663bdc2cb07d27d",
+        "engineering_release": false
+      },
+      "loaded_clearance": {
+        "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+        "physics_sha256": "728b75585e3f2676be060f6a0460212cdbff1117607fd702264bf726e29d9882",
+        "analysis_input_sha256": "e97d7de93343eb0e01a8bd01a8d05a6bea0ca19b9fdd305e9ce086307bf28370",
+        "case_id": "V5-B07",
+        "design_id": "V5-B07",
+        "field_source": "m2_core.mechanics.analyze",
+        "case_ids": [
+          "0/D",
+          "0/RATED",
+          "0/PATCH",
+          "0/BRAKE-1D",
+          "0/BRAKE-1",
+          "0/ASYNC-1D",
+          "0/ASYNC-1",
+          "0/BRAKE+1D",
+          "0/BRAKE+1",
+          "0/ASYNC+1D",
+          "0/ASYNC+1",
+          "0/DW-1S-1",
+          "0/LC2LW-1S-1",
+          "0/LC2RW-1S-1",
+          "0/LC3W-1S-1",
+          "0/LC4W-1S-1",
+          "0/LC5W-1S-1",
+          "0/LC6LW-1S-1",
+          "0/LC6RW-1S-1",
+          "0/DW-1S+1",
+          "0/LC2LW-1S+1",
+          "0/LC2RW-1S+1",
+          "0/LC3W-1S+1",
+          "0/LC4W-1S+1",
+          "0/LC5W-1S+1",
+          "0/LC6LW-1S+1",
+          "0/LC6RW-1S+1",
+          "0/DW+1S-1",
+          "0/LC2LW+1S-1",
+          "0/LC2RW+1S-1",
+          "0/LC3W+1S-1",
+          "0/LC4W+1S-1",
+          "0/LC5W+1S-1",
+          "0/LC6LW+1S-1",
+          "0/LC6RW+1S-1",
+          "0/DW+1S+1",
+          "0/LC2LW+1S+1",
+          "0/LC2RW+1S+1",
+          "0/LC3W+1S+1",
+          "0/LC4W+1S+1",
+          "0/LC5W+1S+1",
+          "0/LC6LW+1S+1",
+          "0/LC6RW+1S+1",
+          "0/105RATED",
+          "0/105BRAKE-1",
+          "0/105ASYNC-1",
+          "0/105BRAKE+1",
+          "0/105ASYNC+1",
+          "0/105LC2LW-1S-1",
+          "0/105LC2RW-1S-1",
+          "0/105LC3W-1S-1",
+          "0/105LC4W-1S-1",
+          "0/105LC6LW-1S-1",
+          "0/105LC6RW-1S-1",
+          "0/105LC2LW-1S+1",
+          "0/105LC2RW-1S+1",
+          "0/105LC3W-1S+1",
+          "0/105LC4W-1S+1",
+          "0/105LC6LW-1S+1",
+          "0/105LC6RW-1S+1",
+          "0/105LC2LW+1S-1",
+          "0/105LC2RW+1S-1",
+          "0/105LC3W+1S-1",
+          "0/105LC4W+1S-1",
+          "0/105LC6LW+1S-1",
+          "0/105LC6RW+1S-1",
+          "0/105LC2LW+1S+1",
+          "0/105LC2RW+1S+1",
+          "0/105LC3W+1S+1",
+          "0/105LC4W+1S+1",
+          "0/105LC6LW+1S+1",
+          "0/105LC6RW+1S+1",
+          "0.4/D",
+          "0.4/RATED",
+          "0.4/PATCH",
+          "0.4/BRAKE-1D",
+          "0.4/BRAKE-1",
+          "0.4/ASYNC-1D",
+          "0.4/ASYNC-1",
+          "0.4/BRAKE+1D",
+          "0.4/BRAKE+1",
+          "0.4/ASYNC+1D",
+          "0.4/ASYNC+1",
+          "0.4/DW-1S-1",
+          "0.4/LC2LW-1S-1",
+          "0.4/LC2RW-1S-1",
+          "0.4/LC3W-1S-1",
+          "0.4/LC4W-1S-1",
+          "0.4/LC5W-1S-1",
+          "0.4/LC6LW-1S-1",
+          "0.4/LC6RW-1S-1",
+          "0.4/DW-1S+1",
+          "0.4/LC2LW-1S+1",
+          "0.4/LC2RW-1S+1",
+          "0.4/LC3W-1S+1",
+          "0.4/LC4W-1S+1",
+          "0.4/LC5W-1S+1",
+          "0.4/LC6LW-1S+1",
+          "0.4/LC6RW-1S+1",
+          "0.4/DW+1S-1",
+          "0.4/LC2LW+1S-1",
+          "0.4/LC2RW+1S-1",
+          "0.4/LC3W+1S-1",
+          "0.4/LC4W+1S-1",
+          "0.4/LC5W+1S-1",
+          "0.4/LC6LW+1S-1",
+          "0.4/LC6RW+1S-1",
+          "0.4/DW+1S+1",
+          "0.4/LC2LW+1S+1",
+          "0.4/LC2RW+1S+1",
+          "0.4/LC3W+1S+1",
+          "0.4/LC4W+1S+1",
+          "0.4/LC5W+1S+1",
+          "0.4/LC6LW+1S+1",
+          "0.4/LC6RW+1S+1",
+          "0.4/105RATED",
+          "0.4/105BRAKE-1",
+          "0.4/105ASYNC-1",
+          "0.4/105BRAKE+1",
+          "0.4/105ASYNC+1",
+          "0.4/105LC2LW-1S-1",
+          "0.4/105LC2RW-1S-1",
+          "0.4/105LC3W-1S-1",
+          "0.4/105LC4W-1S-1",
+          "0.4/105LC6LW-1S-1",
+          "0.4/105LC6RW-1S-1",
+          "0.4/105LC2LW-1S+1",
+          "0.4/105LC2RW-1S+1",
+          "0.4/105LC3W-1S+1",
+          "0.4/105LC4W-1S+1",
+          "0.4/105LC6LW-1S+1",
+          "0.4/105LC6RW-1S+1",
+          "0.4/105LC2LW+1S-1",
+          "0.4/105LC2RW+1S-1",
+          "0.4/105LC3W+1S-1",
+          "0.4/105LC4W+1S-1",
+          "0.4/105LC6LW+1S-1",
+          "0.4/105LC6RW+1S-1",
+          "0.4/105LC2LW+1S+1",
+          "0.4/105LC2RW+1S+1",
+          "0.4/105LC3W+1S+1",
+          "0.4/105LC4W+1S+1",
+          "0.4/105LC6LW+1S+1",
+          "0.4/105LC6RW+1S+1",
+          "-0.4/D",
+          "-0.4/RATED",
+          "-0.4/PATCH",
+          "-0.4/BRAKE-1D",
+          "-0.4/BRAKE-1",
+          "-0.4/ASYNC-1D",
+          "-0.4/ASYNC-1",
+          "-0.4/BRAKE+1D",
+          "-0.4/BRAKE+1",
+          "-0.4/ASYNC+1D",
+          "-0.4/ASYNC+1",
+          "-0.4/DW-1S-1",
+          "-0.4/LC2LW-1S-1",
+          "-0.4/LC2RW-1S-1",
+          "-0.4/LC3W-1S-1",
+          "-0.4/LC4W-1S-1",
+          "-0.4/LC5W-1S-1",
+          "-0.4/LC6LW-1S-1",
+          "-0.4/LC6RW-1S-1",
+          "-0.4/DW-1S+1",
+          "-0.4/LC2LW-1S+1",
+          "-0.4/LC2RW-1S+1",
+          "-0.4/LC3W-1S+1",
+          "-0.4/LC4W-1S+1",
+          "-0.4/LC5W-1S+1",
+          "-0.4/LC6LW-1S+1",
+          "-0.4/LC6RW-1S+1",
+          "-0.4/DW+1S-1",
+          "-0.4/LC2LW+1S-1",
+          "-0.4/LC2RW+1S-1",
+          "-0.4/LC3W+1S-1",
+          "-0.4/LC4W+1S-1",
+          "-0.4/LC5W+1S-1",
+          "-0.4/LC6LW+1S-1",
+          "-0.4/LC6RW+1S-1",
+          "-0.4/DW+1S+1",
+          "-0.4/LC2LW+1S+1",
+          "-0.4/LC2RW+1S+1",
+          "-0.4/LC3W+1S+1",
+          "-0.4/LC4W+1S+1",
+          "-0.4/LC5W+1S+1",
+          "-0.4/LC6LW+1S+1",
+          "-0.4/LC6RW+1S+1",
+          "-0.4/105RATED",
+          "-0.4/105BRAKE-1",
+          "-0.4/105ASYNC-1",
+          "-0.4/105BRAKE+1",
+          "-0.4/105ASYNC+1",
+          "-0.4/105LC2LW-1S-1",
+          "-0.4/105LC2RW-1S-1",
+          "-0.4/105LC3W-1S-1",
+          "-0.4/105LC4W-1S-1",
+          "-0.4/105LC6LW-1S-1",
+          "-0.4/105LC6RW-1S-1",
+          "-0.4/105LC2LW-1S+1",
+          "-0.4/105LC2RW-1S+1",
+          "-0.4/105LC3W-1S+1",
+          "-0.4/105LC4W-1S+1",
+          "-0.4/105LC6LW-1S+1",
+          "-0.4/105LC6RW-1S+1",
+          "-0.4/105LC2LW+1S-1",
+          "-0.4/105LC2RW+1S-1",
+          "-0.4/105LC3W+1S-1",
+          "-0.4/105LC4W+1S-1",
+          "-0.4/105LC6LW+1S-1",
+          "-0.4/105LC6RW+1S-1",
+          "-0.4/105LC2LW+1S+1",
+          "-0.4/105LC2RW+1S+1",
+          "-0.4/105LC3W+1S+1",
+          "-0.4/105LC4W+1S+1",
+          "-0.4/105LC6LW+1S+1",
+          "-0.4/105LC6RW+1S+1"
+        ],
+        "states": 216,
+        "design_static_states": 216,
+        "all_static_design_cases_covered": true,
+        "max_abs_translation_mm": [
+          27.993711610908626,
+          53.306272510424584,
+          105.87804860252399
+        ],
+        "dynamic_travel_sweep_covered": false,
+        "engineering_release": false,
+        "evaluated": true,
+        "per_obstacle": [
+          {
+            "controlling_part_id": "P02110",
+            "controlling_part_kind": "tower post",
+            "member_point_mm": [
+              19964.0,
+              2613.6461916461917,
+              656.3157894736842
+            ],
+            "obstacle_point_mm": [
+              20164.0,
+              2613.6461916461917,
+              656.3157894736842
+            ],
+            "controlling_static_clearance_mm": 200.0,
+            "worst_case_id": "-0.4/105LC6RW+1S+1",
+            "normal_to_obstacle": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "max_deflection_toward_obstacle_mm": 18.239108035263918,
+            "signed_peak_mm": 18.239108035263918,
+            "loaded_clearance_mm": 181.7608919647361,
+            "static_contact": false,
+            "witness_clearance_mm": 183.55114526227217,
+            "loaded_member_point_mm": [
+              19980.45008331123,
+              2822.67157325505,
+              643.1007433902301
+            ],
+            "loaded_obstacle_point_mm": [
+              20164.0,
+              2822.0,
+              643.1007433902304
+            ],
+            "name": "V5-B07-cable",
+            "zone": "right_tower_under",
+            "static_clearance_mm": 200.0,
+            "static_nearest": {
+              "name": "V5-B07-cable",
+              "zone": "right_tower_under",
+              "clearance_mm": 200.0,
+              "clearance_margin_mm": 60.0,
+              "margin_mm": 140.0,
+              "intersects": false,
+              "passed": true,
+              "nearest_part_id": "P02110",
+              "nearest_part_kind": "tower post",
+              "nearest_part_zone": "end_tower",
+              "member_point_mm": [
+                19964.0,
+                2613.6461916461917,
+                656.3157894736842
+              ],
+              "obstacle_point_mm": [
+                20164.0,
+                2613.6461916461917,
+                656.3157894736842
+              ],
+              "engineering_release": false
+            },
+            "clearance_margin_mm": 60.0,
+            "margin_mm": 121.76089196473609,
+            "margin_to_60_mm": 121.76089196473609,
+            "passed": true,
+            "engineering_release": false
+          }
+        ],
+        "all_clear": true,
+        "violating_zones": [],
+        "min_loaded_clearance_mm": 181.7608919647361,
+        "min_margin_mm": 121.76089196473609,
+        "scope": "Fixed survey pose, unloaded and listed static states only. No continuous travel sweep.",
+        "method": "Minimum over convex stock pieces of static support gap minus peak inward motion. Loaded witness points are at the controlling bound case, not the bound itself."
+      },
+      "historical_graph_recheck": {
+        "fixed_design": true,
+        "mode": "local_physics_only",
+        "http_attempts": 0,
+        "included_in_ablation": false,
+        "numerical_sha256": "5501843cc603ed5041e9992178a880875d288c33dbee4f440e5c8819be758945",
+        "original_mass_kg": 11525.846376171112,
+        "original_lambda": 6.1571487657911765,
+        "original_v4_verified": true,
+        "original_gates": true,
+        "engineering_release": false
+      },
+      "candidate_id": "V52-STAGE3-V5-B07",
+      "source_version": "V5.1",
+      "selection_type": "v51_verified_fallback",
+      "target": "multiple web topologies and surveyed 3D obstacle",
+      "arm": "V5_OnlineCausal_DualLoop",
+      "selected_slot": 4,
+      "graph_json_pointer": "/candidates/1/level3_graph",
+      "graph_source": "stage3_v52_native_selection.json#/candidates/1/level3_graph",
+      "graph_type": "Level3Graph",
+      "graph_summary": {
+        "framing_mode": "uniform",
+        "web_topology": [
+          "warren",
+          "x_brace",
+          "warren"
+        ],
+        "portal_stays": "transverse_x",
+        "depth": 1900,
+        "tower_width_mm": 1200,
+        "root_depth_delta_mm": 0.0,
+        "stay_section": [
+          80,
+          80,
+          6
+        ],
+        "root": [
+          140,
+          80,
+          5
+        ],
+        "mid": [
+          100,
+          80,
+          5
+        ],
+        "outer": [
+          100,
+          80,
+          4
+        ],
+        "leg": [
+          140,
+          80,
+          10
+        ],
+        "tie": [
+          60,
+          50,
+          4
+        ],
+        "web": [
+          50,
+          80,
+          4
+        ],
+        "materials": {
+          "portal": "Q355B",
+          "root_truss": "Q355B",
+          "mid_truss": "Q355B",
+          "outer_truss": "Q355B",
+          "end_tower": "Q355B",
+          "deck_walkway": "Q355B",
+          "ballast_cradle": "Q355B"
+        },
+        "span_mm": 37450.0,
+        "rails_mm": [
+          -9184.0,
+          0.0,
+          9184.0
+        ],
+        "spring_kn_mm": 10,
+        "obstacles_3d": [
+          {
+            "name": "V5-B07-cable",
+            "zone": "right_tower_under",
+            "x_min_mm": 20164.0,
+            "x_max_mm": 20384.0,
+            "y_min_mm": 2502,
+            "y_max_mm": 2822,
+            "z_min_mm": 610.0,
+            "z_max_mm": 720.0,
+            "clearance_margin_mm": 60.0
+          }
+        ]
+      },
+      "source": {
+        "path": "../evolution15_v51/v5_evolution_results.json",
+        "sha256_lf": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001",
+        "trial_index_zero_based": 41,
+        "selected_slot": 4,
+        "arm": "V5_OnlineCausal_DualLoop",
+        "lineage": [
+          {
+            "slot": 1,
+            "parent_slot": null,
+            "loop": "BASELINE",
+            "program_sha256": null,
+            "edits": {},
+            "structural_graph_sha256": "e4e62590480c8ad9f6b312e0683b78a7903f56a724c6f4e8030faf58cd8f0703"
+          },
+          {
+            "slot": 2,
+            "parent_slot": 1,
+            "loop": "OUTER_LOOP_LLM_CAUSAL",
+            "program_sha256": "2e52e85f4916d56e4dc14c696e8d13771bdeaaa306fb2c7bd559b7ce857837dd",
+            "edits": {
+              "tower_width_mm": 1200,
+              "kn_mm": 10,
+              "ramp_pitch_mm": 1250
+            },
+            "structural_graph_sha256": "0ecc465f59cd3f2bf241f51dd8e78174adaf28fd0edf3eb803a3c00a0f66287f"
+          },
+          {
+            "slot": 3,
+            "parent_slot": 2,
+            "loop": "OUTER_LOOP_LLM_CAUSAL",
+            "program_sha256": "b151cca26a5a0f225c06f61792a9bbd02772532499cec90bd6f0760c1550fe3f",
+            "edits": {
+              "portal_stays": "transverse_x",
+              "web_topology": [
+                "warren",
+                "x_brace",
+                "warren"
+              ],
+              "mid": [
+                100,
+                80,
+                5
+              ]
+            },
+            "structural_graph_sha256": "2cd4411a2f3a4d65ecf7a2fbb859571411fd7b4fe1845c66d1fe8ecca3baf5f9"
+          },
+          {
+            "slot": 4,
+            "parent_slot": 3,
+            "loop": "OUTER_LOOP_LLM_CAUSAL",
+            "program_sha256": "67171899c3a4bc4fac8557083ca2b0f74a187d4ac9e04d3eb52458c59992a285",
+            "edits": {
+              "leg": [
+                140,
+                80,
+                10
+              ],
+              "root": [
+                140,
+                80,
+                5
+              ],
+              "portal_width": 340,
+              "ramp_pitch_mm": 1500
+            },
+            "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9"
+          }
+        ],
+        "cohort_status": "budget_exhausted",
+        "mock_llm": false,
+        "survey_sha256": "5b8d92e34b2be5ecbcb7900727449138f3fbdf0451cd5655901b00f25169ac20",
+        "section_edge_zones": [
+          "soffit",
+          "web",
+          "wing_soffit",
+          "skip",
+          "skip",
+          "skip",
+          "wing_soffit",
+          "web"
+        ],
+        "engineering_release": false,
+        "decision_ledger_sha256": "d38e1aed074ed6dbf92829bef41be8f8b066f2c5bf92a80465e5a8e743379bcd",
+        "graph_json_pointer": null,
+        "initial_json_pointer": "/surveys/10/initial_scheme",
+        "survey_json_pointer": "/surveys/10",
+        "trace_json_pointer": "/trials/41/trace",
+        "metrics_json_pointer": "/trials/41/trace/3/metrics_after",
+        "decision_journal": "../evolution15_v51/v5_evolution.jsonl",
+        "journal_sha256_lf": "e8f65233962c34988293ae2868492625e4c2dfcbc02925db9af3afaae1956089",
+        "trial_record_seq": 242,
+        "trial_record_sha256": "efa6826009ee5dccf652ea41b0c211693cc00f957a8d3cf99663eaf975f5aa35",
+        "trial_line_one_based": 243
+      },
+      "reconstruction": "Read level3_graph directly or replay applied_ops along parent_slot from the initial scheme, verify every structural hash.",
+      "survey_index": 10,
+      "envelope": {
+        "name": "V5-B07",
+        "span_m": 37.45,
+        "rails": 3,
+        "section_kind": "polyline",
+        "polyline": [
+          [
+            -11856.0,
+            0.0
+          ],
+          [
+            11134.0,
+            0.0
+          ],
+          [
+            15547.0,
+            3312.0
+          ],
+          [
+            18364.0,
+            3480.5
+          ],
+          [
+            18364.0,
+            3762.0
+          ],
+          [
+            -19086.0,
+            3762.0
+          ],
+          [
+            -19086.0,
+            3512.0
+          ],
+          [
+            -16332.0,
+            3312.0
+          ]
+        ],
+        "obstacles": [
+          [
+            [
+              16810.5,
+              3177.0
+            ],
+            [
+              17100.5,
+              3177.0
+            ],
+            [
+              17100.5,
+              3292.0
+            ],
+            [
+              16810.5,
+              3292.0
+            ]
+          ],
+          [
+            [
+              -19086.0,
+              3762.0
+            ],
+            [
+              -18986.0,
+              3762.0
+            ],
+            [
+              -18986.0,
+              4497.0
+            ],
+            [
+              -19086.0,
+              4497.0
+            ]
+          ]
+        ],
+        "interface_lock": true,
+        "access": [
+          500.0,
+          1800.0,
+          320.0
+        ],
+        "bounds": {
+          "xmin_mm": -19086.0,
+          "xmax_mm": 18364.0,
+          "ymin_mm": 0.0,
+          "ymax_mm": 4497.0
+        },
+        "rail_seats_mm": [
+          -9184.0,
+          0.0,
+          9184.0
+        ],
+        "tower_bounds_mm": {
+          "min": 1950.0,
+          "max": 6447.0
+        },
+        "cantilever_bounds_mm": {
+          "min": 570.0,
+          "max": 18590.0
+        },
+        "vertical_clearance_mm": {
+          "min": 1800.0,
+          "max": 4497.0
+        },
+        "support_domain": {
+          "vehicle_family": "single_layer_non_telescopic_rail_vehicle",
+          "span_range_m": [
+            15.0,
+            50.0
+          ],
+          "rails_supported": [
+            2,
+            3,
+            4
+          ],
+          "section_inputs": [
+            "box",
+            "五肋T梁",
+            "双箱阶梯底",
+            "closed_2d_polyline_plus_obstacles"
+          ]
+        },
+        "clearance_boundary": {
+          "profile_polygon": [
+            [
+              -11856.0,
+              0.0
+            ],
+            [
+              11134.0,
+              0.0
+            ],
+            [
+              15547.0,
+              3312.0
+            ],
+            [
+              18364.0,
+              3480.5
+            ],
+            [
+              18364.0,
+              3762.0
+            ],
+            [
+              -19086.0,
+              3762.0
+            ],
+            [
+              -19086.0,
+              3512.0
+            ],
+            [
+              -16332.0,
+              3312.0
+            ]
+          ],
+          "obstacle_clearance_polygons": [
+            [
+              [
+                15670.5,
+                2037.0
+              ],
+              [
+                18240.5,
+                2037.0
+              ],
+              [
+                18240.5,
+                4432.0
+              ],
+              [
+                15670.5,
+                4432.0
+              ]
+            ],
+            [
+              [
+                -20226.0,
+                2622.0
+              ],
+              [
+                -17846.0,
+                2622.0
+              ],
+              [
+                -17846.0,
+                5637.0
+              ],
+              [
+                -20226.0,
+                5637.0
+              ]
+            ]
+          ],
+          "clearance_mm": 1140.0,
+          "bounds_mm": {
+            "xmin": -20226.0,
+            "xmax": 19504.0,
+            "ymin": -1140.0,
+            "ymax": 5637.0
+          },
+          "derived_from": [
+            "polyline",
+            "obstacles",
+            "access"
+          ]
+        },
+        "accessible_region": {
+          "polygon": [
+            [
+              -10716.0,
+              1800.0
+            ],
+            [
+              9994.0,
+              1800.0
+            ],
+            [
+              9994.0,
+              4497.0
+            ],
+            [
+              -10716.0,
+              4497.0
+            ]
+          ],
+          "rail_seat_interval_mm": [
+            -10716.0,
+            9994.0
+          ],
+          "vertical_interval_mm": [
+            1800.0,
+            4497.0
+          ],
+          "derived_from": [
+            "polyline",
+            "rail_seats_mm",
+            "access"
+          ]
+        },
+        "forbidden_region": {
+          "obstacle_clearance_polygons": [
+            [
+              [
+                15670.5,
+                2037.0
+              ],
+              [
+                18240.5,
+                2037.0
+              ],
+              [
+                18240.5,
+                4432.0
+              ],
+              [
+                15670.5,
+                4432.0
+              ]
+            ],
+            [
+              [
+                -20226.0,
+                2622.0
+              ],
+              [
+                -17846.0,
+                2622.0
+              ],
+              [
+                -17846.0,
+                5637.0
+              ],
+              [
+                -20226.0,
+                5637.0
+              ]
+            ]
+          ],
+          "outside_profile_boundary": [
+            [
+              -11856.0,
+              0.0
+            ],
+            [
+              11134.0,
+              0.0
+            ],
+            [
+              15547.0,
+              3312.0
+            ],
+            [
+              18364.0,
+              3480.5
+            ],
+            [
+              18364.0,
+              3762.0
+            ],
+            [
+              -19086.0,
+              3762.0
+            ],
+            [
+              -19086.0,
+              3512.0
+            ],
+            [
+              -16332.0,
+              3312.0
+            ]
+          ],
+          "clearance_mm": 1140.0,
+          "derived_from": [
+            "polyline",
+            "obstacles",
+            "access"
+          ]
+        },
+        "vehicle_placement_region": {
+          "polygon": [
+            [
+              -29306.0,
+              0.0
+            ],
+            [
+              28584.0,
+              0.0
+            ],
+            [
+              28584.0,
+              4497.0
+            ],
+            [
+              -29306.0,
+              4497.0
+            ]
+          ],
+          "rail_seats_mm": [
+            -9184.0,
+            0.0,
+            9184.0
+          ],
+          "support_interval_mm": [
+            -11856.0,
+            11134.0
+          ],
+          "vertical_clearance_mm": [
+            1800.0,
+            4497.0
+          ],
+          "interface_lock": true,
+          "derived_from": [
+            "polyline",
+            "rail_seats_mm",
+            "access",
+            "cantilever_bounds_mm"
+          ]
+        },
+        "topologies": [
+          {
+            "name": "uniform_warren",
+            "framing_mode": "uniform",
+            "web_topology": [
+              "warren",
+              "warren",
+              "warren"
+            ],
+            "portal_stays": "none"
+          },
+          {
+            "name": "haunched_warren",
+            "framing_mode": "haunched_root",
+            "web_topology": [
+              "warren",
+              "warren",
+              "warren"
+            ],
+            "portal_stays": "spatial_xz"
+          },
+          {
+            "name": "fishbelly_xbrace",
+            "framing_mode": "fish_belly",
+            "web_topology": [
+              "x_brace",
+              "x_brace",
+              "x_brace"
+            ],
+            "portal_stays": "transverse_x"
+          }
+        ],
+        "envelope_sha256": "3e37803f196900a93235104324b4c64f93e92f6acc12fb3461175f299407a21e",
+        "walkway_to_soffit_mm": 2180.0,
+        "normative_waivers": [],
+        "norm_contract": null,
+        "engineering_release": false,
+        "schema": "L4-ENVELOPE-1"
+      },
+      "section_edge_zones": [
+        "soffit",
+        "web",
+        "wing_soffit",
+        "skip",
+        "skip",
+        "skip",
+        "wing_soffit",
+        "web"
+      ],
+      "survey_sha256": "5b8d92e34b2be5ecbcb7900727449138f3fbdf0451cd5655901b00f25169ac20",
+      "stratum": "obstacle_duct",
+      "v52_global_champion": {
+        "trial_index": 40,
+        "arm": "V5_OnlineCausal_DualLoop",
+        "slot": 6,
+        "accepted": true,
+        "arm_winner": true,
+        "requested_topology": false,
+        "framing_mode": "uniform",
+        "web_topology": [
+          "warren",
+          "warren",
+          "warren"
+        ],
+        "balanced_loss": -1.021863497855462,
+        "mass_kg": 13030.2300487492,
+        "measurement_id": "4b9c4ad864dabf93cc22bef6566677b70f4b109de33d59a420c242aa0dacd9d2",
+        "structural_graph_sha256": "0b651c9ffb87c309d0f12a4d59d5fa156fff4bba2d6135941b14b0ce9dd0756c",
+        "physics_sha256": "81b2c3a126f36b94d7cf5ba8b282eca738aafa0556dd98f53a330668ed9994ac"
+      },
+      "v52_arm_winners": [
+        {
+          "trial_index": 40,
+          "arm": "V5_OnlineCausal_DualLoop",
+          "slot": 6,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": false,
+          "framing_mode": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "balanced_loss": -1.021863497855462,
+          "mass_kg": 13030.2300487492,
+          "measurement_id": "4b9c4ad864dabf93cc22bef6566677b70f4b109de33d59a420c242aa0dacd9d2",
+          "structural_graph_sha256": "0b651c9ffb87c309d0f12a4d59d5fa156fff4bba2d6135941b14b0ce9dd0756c",
+          "physics_sha256": "81b2c3a126f36b94d7cf5ba8b282eca738aafa0556dd98f53a330668ed9994ac"
+        },
+        {
+          "trial_index": 36,
+          "arm": "Strong_Rule",
+          "slot": 2,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": false,
+          "framing_mode": "uniform",
+          "web_topology": [
+            "x_brace",
+            "x_brace",
+            "x_brace"
+          ],
+          "balanced_loss": -0.8363209653693235,
+          "mass_kg": 12241.328685355746,
+          "measurement_id": "a6c6a0b4b9c48e2c62fae6de137ebfacfa91bd15a60a319240fb03ccf290d0d1",
+          "structural_graph_sha256": "18e207d59c53d66f82541142474aac3587d56523ef51a8b6394a9cc38379705d",
+          "physics_sha256": "14933febce8cbf569df6cfbe26f8fc8461c7dad630488e798ac477b114be690b"
+        },
+        {
+          "trial_index": 41,
+          "arm": "V52_NeuroSymbolic_Collab",
+          "slot": 4,
+          "accepted": true,
+          "arm_winner": true,
+          "requested_topology": false,
+          "framing_mode": "uniform",
+          "web_topology": [
+            "warren",
+            "warren",
+            "warren"
+          ],
+          "balanced_loss": -0.8319127382877677,
+          "mass_kg": 13149.772574805722,
+          "measurement_id": "7ff291790d60493dd8210086751ebcd0ddaf00229f46e79b915518347fae40d9",
+          "structural_graph_sha256": "9cf7e506e4d1c281b1810705a7cf7f9379ae72d65a2e76b44383a0e385620342",
+          "physics_sha256": "d0768d787500f8df2a2cc80c27b8ff7794f55cc2f91877ca6c2b4d72ca84020e"
+        }
+      ],
+      "v52_collab_outcome": {
+        "trial_index": 41,
+        "arm": "V52_NeuroSymbolic_Collab",
+        "slot": 4,
+        "accepted": true,
+        "arm_winner": true,
+        "requested_topology": false,
+        "framing_mode": "uniform",
+        "web_topology": [
+          "warren",
+          "warren",
+          "warren"
+        ],
+        "balanced_loss": -0.8319127382877677,
+        "mass_kg": 13149.772574805722,
+        "measurement_id": "7ff291790d60493dd8210086751ebcd0ddaf00229f46e79b915518347fae40d9",
+        "structural_graph_sha256": "9cf7e506e4d1c281b1810705a7cf7f9379ae72d65a2e76b44383a0e385620342",
+        "physics_sha256": "d0768d787500f8df2a2cc80c27b8ff7794f55cc2f91877ca6c2b4d72ca84020e"
+      },
+      "v52_feasible_slots": 7,
+      "v52_target_slots": [],
+      "v52_failed_loaded_checks": [],
+      "predicted_metrics": {
+        "bridge_id": "V5-B07",
+        "span_mm": 37450.0,
+        "physics_sha256": "728b75585e3f2676be060f6a0460212cdbff1117607fd702264bf726e29d9882",
+        "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+        "envelope_sha256": "3e37803f196900a93235104324b4c64f93e92f6acc12fb3461175f299407a21e",
+        "states": 216,
+        "kg_method": "full_dof_signed_kg",
+        "clearance_states": 217,
+        "peak_1pct": {
+          "Y": {
+            "acc": 5.900119087014934,
+            "damping_pct": 1.0,
+            "drive": 3.3,
+            "hz": 3.4332635778099863,
+            "mode": 7,
+            "side": "left"
+          },
+          "Z": {
+            "acc": 5.578342780270183,
+            "damping_pct": 1.0,
+            "drive": 3.2319999999999998,
+            "hz": 3.232709320667663,
+            "mode": 6,
+            "side": "right"
+          }
+        },
+        "peak_2pct": {
+          "Y": {
+            "acc": 5.43885915823042,
+            "damping_pct": 2.0,
+            "drive": 3.3,
+            "hz": 3.4332635778099863,
+            "mode": 7,
+            "side": "left"
+          },
+          "Z": {
+            "acc": 2.8353543539269737,
+            "damping_pct": 2.0,
+            "drive": 3.2299999999999995,
+            "hz": 3.232709320667663,
+            "mode": 6,
+            "side": "right"
+          }
+        },
+        "ratios": {
+          "FRF_Y": 0.9064765263717366,
+          "FRF_Z": 0.47255905898782896,
+          "arm": 0.9952044222391803,
+          "bay": 0.3169169237811161,
+          "buckling": 0.3573082417990442,
+          "overload": 0.3271747659890552,
+          "overturn": 0.3122857605927386,
+          "park": 0.02914067154334734,
+          "rail": 0.286246326677326,
+          "seat": 0.0,
+          "strength": 0.9145582947021047,
+          "stress": 0.760875918860363,
+          "walking_floor": 0.9865125741837977,
+          "wheel": 0.5829430894369444
+        },
+        "flags": {
+          "clash_guard": true,
+          "deck_plate": true,
+          "dfm": true,
+          "full_kg": true,
+          "interface_lock": true,
+          "loaded_clearance": true,
+          "portal": true,
+          "resolved_band": true,
+          "stability": true
+        },
+        "diagnosis": {
+          "broadband_y_ratio": 0.9064765263717366,
+          "broadband_z_ratio": 0.47255905898782896,
+          "buckling_ratio": 0.3573082417990442,
+          "clash_pair": "none",
+          "deflection_ratio": 0.9952044222391803,
+          "dominant_failure_mode": "feasible",
+          "engineering_release": false,
+          "failure_regime": "parametric",
+          "governing_freq_hz": 3.3,
+          "mse_subsystem_weights": {
+            "deck_walkway": 2.7839896628968716e-05,
+            "mid_outer_chord": 0.18246509958778842,
+            "portal_legs": 0.4379542525473072,
+            "portal_stays": 0.007210111513704538,
+            "root_chord": 0.23053151603834773,
+            "splice_joints": 0.005307205374230479,
+            "web_diagonals": 0.13650397504199274
+          },
+          "stress_ratio": 0.9145582947021047,
+          "uq_fragility": 0.0
+        },
+        "mse_6zone_pct": {
+          "deck_walkway": 0.0027839896628968717,
+          "mid_outer_chord": 18.24650995877884,
+          "portal_legs": 43.795425254730716,
+          "portal_stays": 0.7210111513704538,
+          "root_chord": 23.053151603834774,
+          "splice_joints": 0.5307205374230479,
+          "web_diagonals": 13.650397504199274
+        },
+        "structure_min_mm": 260.0,
+        "truck_min_mm": 50.0,
+        "weld_angle_deg": 30.57089785514291,
+        "wall_ratio": 1.6666666666666667,
+        "wheel_limit_kn": 22,
+        "k_nom": 4.803292974847469,
+        "k_105": 4.584705655601137,
+        "k_park": 42.89537384684494,
+        "kg_state": "-0.4/105LC6LW+1S+1",
+        "clash_pair": "none",
+        "clash_count": 0,
+        "internal_mm3": 0.0,
+        "bridge_mm3": 0.0,
+        "minimum_eigenvalue": 0.11247293473691966,
+        "last_mode_hz": 9.485327109896824,
+        "segments_mm": [
+          9930.0,
+          8395.869565217392,
+          9995.652173913044,
+          12328.478260869564
+        ],
+        "hotspot": "root_truss",
+        "engineering_release": false,
+        "acc_z": 2.8353543539269737,
+        "acc_y": 5.43885915823042,
+        "f1_walk_hz": 0.38519529293825505,
+        "rail_kn": 20.96096767300549,
+        "seat_kn": 10.358232665998953,
+        "live_arm_ratio": 0.9952044222391803,
+        "live_bay_ratio": 0.3169169237811161,
+        "peak_util": 0.8231024652318942,
+        "stress_mpa": 190.21897971509074,
+        "lambda_cr": 6.1571487657911765,
+        "mass_kg": 11525.846376171112,
+        "wheel_kn": 12.824747967612776,
+        "cost_rmb": 289631.98952654644,
+        "fab_hours": 515.6291093589591,
+        "unique_part_families": 256,
+        "transport_max_mm": 12328.478260869564,
+        "norm_contract_sha256": "f2f302842d0a445b08019f9ea8990846198325e8349e342a5c6ab0433f8af967",
+        "norm_packs": 18,
+        "corrosion_env": "inland",
+        "norms_passed": true,
+        "cad_preflight_ok": true,
+        "cad_error_count": 0,
+        "bolt_spacing_passed": true,
+        "norm_status": "UNVERIFIED",
+        "norm_checked": 29,
+        "norm_unverified": 28,
+        "unverified_keys": [
+          "bolt_coating_required",
+          "bolt_grade_exclusive_min",
+          "button_box_ip_min",
+          "coating_dft_um",
+          "control_cabinet_ip_min",
+          "dynamic_cycles",
+          "dynamic_load_factor",
+          "emergency_recovery_required",
+          "estop_required_each_station",
+          "fatigue_fillet_grade_max",
+          "fillet_min_mm",
+          "guard_horizontal_load_n_per_m",
+          "hanger_pullout_safety_factor_min",
+          "highway_transport_height_max_mm",
+          "highway_transport_width_max_mm",
+          "independent_brake_required",
+          "m20_10_9s_pretension_kn",
+          "motor_ip_min",
+          "no_residual_deformation",
+          "park_wind_m_s",
+          "point_load_min_kn",
+          "rail_brake_required",
+          "static_hold_minutes",
+          "static_load_factor",
+          "wind_interlock_required",
+          "work_wind_m_s",
+          "zinc_chromate_required",
+          "park_above_site_m_s"
+        ],
+        "cad_manifest_sha256": "bec1674d9eadc7073e29e514e4fcd692be7b7c3591588e86b4fb0f788d0d3207",
+        "obstacle_audit": {
+          "all_clear": true,
+          "min_clearance_mm": 200.0,
+          "min_margin_mm": 140.0,
+          "per_obstacle": [
+            {
+              "name": "V5-B07-cable",
+              "zone": "right_tower_under",
+              "clearance_mm": 200.0,
+              "clearance_margin_mm": 60.0,
+              "margin_mm": 140.0,
+              "intersects": false,
+              "passed": true,
+              "nearest_part_id": "P02110",
+              "nearest_part_kind": "tower post",
+              "nearest_part_zone": "end_tower",
+              "member_point_mm": [
+                19964.0,
+                2613.6461916461917,
+                656.3157894736842
+              ],
+              "obstacle_point_mm": [
+                20164.0,
+                2613.6461916461917,
+                656.3157894736842
+              ],
+              "engineering_release": false
+            }
+          ],
+          "violating_zones": [],
+          "evaluated": true,
+          "engineering_release": false,
+          "passed": true
+        },
+        "disturbance_risk": 0.9952044222391803,
+        "buckling_lambda": 6.1571487657911765,
+        "safety_reserve": 0.004818686144932638,
+        "clearance_reserve_mm": 140.0,
+        "obstacle_margin_mm": 140.0,
+        "obstacle_passed": true,
+        "min_obstacle_clearance_mm": 200.0,
+        "dfm_passed": true,
+        "hard_floor_passed": true,
+        "physical_passed": true,
+        "failures": [],
+        "rail_count": 3,
+        "v4_verified": true,
+        "hard_gates_passed": true,
+        "violation": 0.0,
+        "intent_utility": -0.860300653112246,
+        "analysis_input_sha256": "e97d7de93343eb0e01a8bd01a8d05a6bea0ca19b9fdd305e9ce086307bf28370"
+      },
+      "hard_gates_passed": true,
+      "native_input_gate": "PASS",
+      "native_input_check_passed": true,
+      "native_submission_authorized": false,
+      "independent_graph_review_only": true,
+      "selection_sha256": "8bbb7c84f3920a93796f721969a72e7637daa6a3573eba24bbc22e665defd3b3"
+    }
+  ],
+  "targets_native": [
+    "ANSYS 18.0",
+    "SolidWorks 2018",
+    "OCCT"
+  ],
+  "criteria": {
+    "targets": {
+      "V5-B08": "fish_belly",
+      "V5-B07": "multiple web topologies and surveyed 3D obstacle"
+    },
+    "priority": [
+      "matching feasible arm winners from this run",
+      "other matching feasible observations from this run",
+      "separately identified verified graph"
+    ],
+    "rank": "minimum balanced utility within tier, tie by registered arm order then slot",
+    "show_unrestricted_champion": true,
+    "require_loaded_clearance": true
+  },
+  "scope": "仅为原生复算、装配回读与独立几何核验选型。清册中的图规范已还原，当前阶段仅作本地物理及输入预检。",
+  "submission_status": "NOT_AUTHORIZED",
+  "current_gate_compatible_graphs": {
+    "V5-B08": "/candidates/0/compatible_fallback/level3_graph",
+    "V5-B07": "/candidates/1/level3_graph"
+  },
+  "paths_relative_to": "this document",
+  "hash_scheme": "SHA-256 of canonical UTF-8 JSON excluding own selection_sha256",
+  "graph_serialization": "Level3Graph asdict JSON, restore_level3_graph, dimensions in mm, H/B/t in section triples",
+  "native_cad_verified": false,
+  "native_fea_verified": false,
+  "native_occt_verified": false,
+  "engineering_release": false,
+  "selection_sha256": "dcd0b9c79030ed7de3cc4f0a849b0a7013b331fc3a42c6e92b639ba08a164bfa"
+}

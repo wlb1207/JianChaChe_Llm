@@ -18,7 +18,7 @@ internal static partial class M4RenderChecks
 {
     internal static async Task RunIsolatedAsync(int stage)
     {
-        if (stage is not (29 or 30)) throw new ArgumentOutOfRangeException(nameof(stage));
+        if (stage is not (29 or 30 or 31)) throw new ArgumentOutOfRangeException(nameof(stage));
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Missing test host.");
         var start = new ProcessStartInfo(executable)
         {
@@ -32,7 +32,8 @@ internal static partial class M4RenderChecks
         start.Environment["JC_M4_OFFLINE"] = stage == 29 ? "1" : "0";
         start.Environment["JC_RAG_ISOLATED_CAD"] = "1";
         start.Environment["JC_DISABLE_WEB_FALLBACK"] = "1";
-        start.Environment.Remove("JC_USER_DATA_ROOT");
+        start.Environment["JC_USER_DATA_ROOT"] = AppPaths.RequireWorkPath(Path.Combine(
+            AppPaths.TempDirectory, $"isolated-stage{stage}-{Guid.NewGuid():N}"));
         using var child = Process.Start(start) ?? throw new InvalidOperationException($"Missing Stage {stage} process.");
         var output = child.StandardOutput.ReadToEndAsync();
         var errors = child.StandardError.ReadToEndAsync();

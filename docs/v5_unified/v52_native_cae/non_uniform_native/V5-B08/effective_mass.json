@@ -1,0 +1,53 @@
+{
+  "modes": {
+    "braking": {
+      "above_85pct": true,
+      "count": 120,
+      "engineering_release": false,
+      "f1_hz": 0.840201182507957,
+      "first_order_at_85pct": {
+        "X": 75,
+        "Y": 21,
+        "Z": 18
+      },
+      "last_hz": 45.56862126123741,
+      "mass_fraction": {
+        "X": 0.897234,
+        "Y": 0.989863,
+        "Z": 0.900687
+      },
+      "max_restrained_displacement": 0.0,
+      "original_order": 12,
+      "original_sum_in_expanded_solution": {
+        "X": 0.013777981076832998,
+        "Y": 0.289575891956961,
+        "Z": 0.842174416599
+      }
+    },
+    "walking": {
+      "above_85pct": true,
+      "count": 120,
+      "engineering_release": false,
+      "f1_hz": 0.34983000115621005,
+      "first_order_at_85pct": {
+        "X": 77,
+        "Y": 22,
+        "Z": 5
+      },
+      "last_hz": 44.53514719772457,
+      "mass_fraction": {
+        "X": 0.897014,
+        "Y": 0.989794,
+        "Z": 0.967613
+      },
+      "max_restrained_displacement": 0.0,
+      "original_order": 36,
+      "original_sum_in_expanded_solution": {
+        "X": 0.3089652161573405,
+        "Y": 0.983029552381144,
+        "Z": 0.9582623026967048
+      }
+    }
+  },
+  "engineering_release": false
+}

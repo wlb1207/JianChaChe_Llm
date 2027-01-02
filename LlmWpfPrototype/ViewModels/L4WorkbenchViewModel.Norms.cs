@@ -236,6 +236,7 @@ public sealed partial class L4WorkbenchViewModel
     private void NormInput(ref string field, string value, [CallerMemberName] string? name = null)
     {
         if (!SetProperty(ref field, value, name)) return;
+        InvalidateV5();
         _operation?.Cancel();
         if (_normRequested && NormContract is null && !HasBundle) return;
         BeginNormReview();

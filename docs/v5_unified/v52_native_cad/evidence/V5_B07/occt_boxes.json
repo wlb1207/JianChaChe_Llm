@@ -1,0 +1,23 @@
+{
+  "boxes": [
+    {
+      "common_calls": 2348,
+      "distance_calls": 2348,
+      "minimum_mm": 200.0,
+      "reference_id": "OBS01",
+      "tied_ids": [
+        "P02110"
+      ],
+      "volume_mm3": 0.0
+    }
+  ],
+  "controls": {
+    "diagonal_3_4_12_mm": 13.0,
+    "known_overlap_mm3": 23.999999999999996,
+    "touch_volume_mm3": 0.0
+  },
+  "details_sha256": "b66c5a2114734957edf015fced8ba93370d4927d9e1ee37cae8d780541949b32",
+  "engineering_release": false,
+  "screened_out": 0,
+  "step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3"
+}

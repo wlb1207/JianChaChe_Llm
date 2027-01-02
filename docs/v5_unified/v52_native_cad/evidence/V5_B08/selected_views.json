@@ -1,0 +1,45 @@
+{
+  "engineering_release": false,
+  "views": [
+    {
+      "key": "scene_iso_right",
+      "name": "01_iso_full",
+      "review": "含桥等轴测。三处门架、两端塔和桥梁轮廓完整，桥体半透明。"
+    },
+    {
+      "key": "vehicle_car_front",
+      "name": "02_elev_front",
+      "review": "纯车正立面。左右塔、水平中段与两侧变高斜段均在画内，可辨连续 Warren 腹杆。"
+    },
+    {
+      "key": "scene_root_close",
+      "name": "03_lower_joint",
+      "review": "鱼腹段右侧下弦折点。可见斜弦、平弦及双侧拼接板。按图保留根部增深 0 mm。"
+    },
+    {
+      "key": "scene_stays_wide",
+      "name": "04_portal_stays",
+      "review": "桥下门架。青色空间斜撑与上弦、行走横梁和轨端件同框。"
+    },
+    {
+      "key": "scene_under",
+      "name": "05_underside",
+      "review": "桥底斜仰视。可见三处吊挂关系、底平面支撑及两侧坡段。"
+    },
+    {
+      "key": "scene_root_graded",
+      "name": "06_taper",
+      "review": "变高段上下弦与梯步。可同时定位上弦和下弦的转折，以及相邻门架。"
+    },
+    {
+      "key": "vehicle_car_rail_end",
+      "name": "07_wheel_safety",
+      "review": "行走轮组俯视特写。纯车视角可见轮缘、钩夹、驱动包络和端部支架，轨道属于参考子装。"
+    },
+    {
+      "key": "scene_front",
+      "name": "08_bridge_front",
+      "review": "含桥正立面。与第 02 图同向，可对照梁底、三处支承和外侧斜段。"
+    }
+  ]
+}

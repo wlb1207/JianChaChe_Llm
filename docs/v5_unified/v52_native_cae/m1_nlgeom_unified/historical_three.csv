@@ -1,0 +1,7 @@
+engineering_release,station_id,scenario,old_pair_available,old_NLGEOM,old_nu,old_q,old_raw,new_NLGEOM,new_nu,new_q,new_raw,new_job
+false,P01065,working,true,OFF,0.28,1.0,0.15880252276334345,ON,0.3,1.0,0.15895454282251284,v52_p01065_working_base
+false,P01065,proof105,true,OFF,0.28,1.0,0.1624939458618524,ON,0.3,1.0,0.16266689682285318,v52_p01065_proof105_base
+false,P01083,working,true,OFF,0.28,1.0,0.0,ON,0.3,1.0,0.0,v52_p01083_working_base
+false,P01083,proof105,false,,,,,ON,0.3,1.0,0.0,v52_p01083_proof105_base
+false,P01101,working,true,OFF,0.28,1.0,0.15899373576305603,ON,0.3,1.0,0.1591410259749291,v52_p01101_working_base
+false,P01101,proof105,true,OFF,0.28,1.0,0.16269375116540893,ON,0.3,1.0,0.16285700831687772,v52_p01101_proof105_base

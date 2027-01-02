@@ -1,0 +1,262 @@
+{
+  "engineering_release": false,
+  "verdict": "PASS",
+  "phase": "4B revision",
+  "next_phase": "4B independent read-only recheck",
+  "revision_qa": {
+    "items_passed": 5,
+    "failed": 0,
+    "warnings": 0,
+    "verdict": "PASS",
+    "new_origin_values": {
+      "P51A": {
+        "ylim": [
+          -6.0,
+          118.0,
+          20.0
+        ],
+        "zero_value": 0.0,
+        "cap_low": 0.0,
+        "cap_high": 20.388330103584863
+      },
+      "P54R": {
+        "ranks": 132,
+        "exact_terminal_rank": 132.0,
+        "terminal_ratio": 0.8518652035636214,
+        "polyline_end": 0.8518652035636214,
+        "solid_tail_from": 120.0,
+        "solid_tail_through": 132.0,
+        "terminal_series_index": 6,
+        "rank_value_mismatches": 0
+      },
+      "P53R": {
+        "slots": [
+          2.757,
+          3.0
+        ],
+        "shared_value": 0.22377012785472394,
+        "label_slot": 2.8785
+      },
+      "B08_native_view_source_sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f"
+    },
+    "independent_pdfium_600dpi_passed": 5,
+    "wilson_clear_px": {
+      "clear_rows_frame": 41,
+      "clear_rows_tick": 18
+    },
+    "last_rank": 132,
+    "terminal_ink_pixels": 2103,
+    "white_gap_rows": 0,
+    "shared_label_error_px": 0.5,
+    "web_marker_clearance_pt": 1.96,
+    "zoom_overview": "audit/build_records/intermediate_views/zoom_review.png",
+    "zoom_proofs": {
+      "01_Wilson_0": {
+        "file": "audit/zoom/01_Wilson_0.png",
+        "crop_xyxy_exclusive": [
+          3670,
+          983,
+          4117,
+          1451
+        ],
+        "magnification": 3,
+        "source": "Fig5_1_V52_Evolution15_FairAblation",
+        "crop_rgb_sha256": "d9ae1169141e871d8faec047a31e4a63ccb6d72d138b8263e614fc0af745dba2",
+        "sha256": "1b124e94db7ab99981e1b3783a9c0aa76d1a8bbd3362f6275ef2f58cb43d37a8",
+        "readback_pixel_identical": true
+      },
+      "01b_PI_GP": {
+        "file": "audit/zoom/01b_PI_GP.png",
+        "crop_xyxy_exclusive": [
+          1649,
+          2219,
+          2031,
+          2520
+        ],
+        "magnification": 2,
+        "source": "Fig5_1_V52_Evolution15_FairAblation",
+        "crop_rgb_sha256": "c4f1efd8755a8961a49ab1edcca80884c5e86cbab81c1625c8b62d42817814f8",
+        "sha256": "3796564b5931e42bd59a55a399bb62a44cdf09e4832cee8e00bee54054f5de5a",
+        "readback_pixel_identical": true
+      },
+      "02_N05_terminal": {
+        "file": "audit/zoom/02_N05_terminal.png",
+        "crop_xyxy_exclusive": [
+          3280,
+          996,
+          4072,
+          1306
+        ],
+        "magnification": 2,
+        "source": "Fig5_4_V52_M1_NLGEOM_BucklingAttr",
+        "crop_rgb_sha256": "bef8229be5f60120bd58f88d4ff9655211bb6b3a50cbcc45f48d48c6e383eda2",
+        "sha256": "83df35c8d9f0899c5010c9f447ed806d14acecc490d7a0ae6307047dd1a3084b",
+        "readback_pixel_identical": true
+      },
+      "03a_B08_source": {
+        "file": "audit/zoom/03a_B08_source.png",
+        "crop_xyxy_exclusive": [
+          140,
+          700,
+          221,
+          761
+        ],
+        "magnification": 12,
+        "source": "v5_b08_02_elev_front.png",
+        "crop_rgb_sha256": "71ec2e5e116a6ec2680864a9b062bce022c1010acc9026f3b70df57318aa756e",
+        "sha256": "e23583180fdb9814be140bc94c234052111433902951572761b2309844e17603",
+        "readback_pixel_identical": true
+      },
+      "03b_B08_print": {
+        "file": "audit/zoom/03b_B08_print.png",
+        "crop_xyxy_exclusive": [
+          401,
+          251,
+          505,
+          329
+        ],
+        "magnification": 10,
+        "source": "Fig5_5_V52_NonUniform_4K_Clearance_Composite",
+        "crop_rgb_sha256": "f3d7d4d9eb99c464a00bb34f09b945e1e6e4feb4c59ec5e885799dc828b6f16e",
+        "sha256": "35a39696dcd6f3e8c4d28630deceed6a81abf94d5dcc82c3083211fee8bba672",
+        "readback_pixel_identical": true
+      },
+      "04_N03_shared": {
+        "file": "audit/zoom/04_N03_shared.png",
+        "crop_xyxy_exclusive": [
+          3013,
+          813,
+          3302,
+          1016
+        ],
+        "magnification": 4,
+        "source": "Fig5_3_V52_OpenNegotiation8",
+        "crop_rgb_sha256": "176570371f2ec863dbf5905c2165fb417b62d946c4b5a80b7a8945dc3f05be97",
+        "sha256": "a22a7b233b8a223cf089f1313669a002ed6d79a0e6df90e09054bef3710aeb39",
+        "readback_pixel_identical": true
+      },
+      "05_B07_web": {
+        "file": "audit/zoom/05_B07_web.png",
+        "crop_xyxy_exclusive": [
+          756,
+          3076,
+          1562,
+          3553
+        ],
+        "magnification": 2,
+        "source": "Fig5_5_V52_NonUniform_4K_Clearance_Composite",
+        "crop_rgb_sha256": "0c77bdcdf23a274fe9cccf579b57b8fa93d08ac36686e72ee3e3b1928e8c7bcf",
+        "sha256": "7b4d1a23c50bf7576c6de59333870611e636181dd32801c1fdc65a156c74a980",
+        "readback_pixel_identical": true
+      }
+    }
+  },
+  "guard": {
+    "sealed_files": 1371,
+    "unchanged": true,
+    "lock_files": 17,
+    "lock_changes": 0,
+    "ledgers": 51,
+    "verified_source_hashes": 1070,
+    "tracked_edits_unchanged": true
+  },
+  "processes": {
+    "live_pid": 15028,
+    "single_private_session": true,
+    "op_exit_returned": true,
+    "new_active_origin": 0,
+    "final_inventory": {
+      "sampled_at": "2027-01-02T20:30:41+08:00",
+      "sources": [
+        "Get-Process",
+        "Win32_Process",
+        "tasklist.exe"
+      ],
+      "total_entries": 0,
+      "active_entries": 0,
+      "active_pids": [],
+      "processes": [],
+      "engineering_pids": []
+    }
+  },
+  "safety": {
+    "files_checked": 184,
+    "staged_records": 112,
+    "vendor_hits": [],
+    "drive_path_hits": [],
+    "spreadsheet_parts": 86,
+    "pdfs": 22,
+    "python_utf8_no_bom": 19,
+    "readme_links": 43,
+    "marker_function": "find_vendor_markers",
+    "module": "IntelligentDesignEngine/deep_span/l4_delivery/schema.py",
+    "module_sha256": "344f9765e98262a993e5c58e5d69d1a9b66ed726be552d780b8904f6b34c2a99",
+    "scope": "Names, text, binary markers, OPJU byte paths, decoded workbook parts, SVG nodes, PNG metadata, PDF strings and metadata."
+  },
+  "workbook_xml": {
+    "tabs": 35,
+    "source_cells": 8547,
+    "formulas": 1188,
+    "links": 101,
+    "content_cells": 9035,
+    "cached_values_match_source": true,
+    "formula_errors": 0,
+    "external_links": 0
+  },
+  "visual_qa": {
+    "main_figures": 5,
+    "pdf_png_pairs": 5,
+    "svg": 6,
+    "targeted_pass": 5,
+    "targeted_fail": 0,
+    "main_plot_frames": 17,
+    "axes_sides": 68,
+    "interior_major_ticks": 342,
+    "readback_geometry_points_or_bars": 133,
+    "nonrendered_zero_height_bars": 2,
+    "exact_interval_shapes": 6,
+    "max_anchor_error_pt": 0.158383,
+    "main_glyphs": 3186,
+    "minimum_font_pt": 6.95,
+    "maximum_font_pt": 10.65,
+    "minimum_page_clearance_pt": 3.476,
+    "aligned_groups": 15,
+    "maximum_shared_edge_or_anchor_error_pt": 0.0,
+    "max_svg_pdf_text_origin_error_pt": 0.073688,
+    "symbol_count": 116,
+    "minimum_symbol_gap_pt": 1.58102,
+    "minimum_symbol_to_text_pt": 1.062775,
+    "checked_scientific_labels": 79,
+    "collisions": 0,
+    "warnings": 0,
+    "palette_violations": 0,
+    "clipping": 0,
+    "wrong_fonts": 0,
+    "broken_borders": 0,
+    "wrong_tick_direction": 0,
+    "dpi": 600,
+    "verdict": "PASS"
+  },
+  "python": "3.12.0",
+  "packages": {
+    "numpy": "2.2.4",
+    "pypdfium2": "5.9.0",
+    "PyMuPDF": "1.27.2.3",
+    "Pillow": "11.2.1",
+    "fonttools": "4.68.0",
+    "matplotlib": "3.11.2"
+  },
+  "origin_packages": {
+    "originpro": "1.1.15",
+    "openpyxl": "3.1.5",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "integrity": {
+    "file": "SHA256SUMS_LF",
+    "algorithm": "SHA-256",
+    "entries": 183,
+    "coverage_pct": 100,
+    "policy": "Raw bytes, UTF-8 LF text, sorted relative paths. Only the checksum file itself is excluded."
+  }
+}

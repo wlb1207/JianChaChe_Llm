@@ -1,0 +1,189 @@
+{
+  "engineering_release": false,
+  "sha256": "7b77e8a5bd4e912e93b5ed0701342338be68c42c4042949e8218080b0be0c7e0",
+  "sheets": [
+    "索引",
+    "来源",
+    "Paired",
+    "Arms",
+    "Holm",
+    "InnerLog",
+    "Inner",
+    "Attribution",
+    "Blind",
+    "Balanced",
+    "FiveAxes",
+    "IntentScores",
+    "GapMin",
+    "Obstacles",
+    "LoadIDs",
+    "Negotiation",
+    "Regret",
+    "Front",
+    "Synthesis",
+    "Turns",
+    "Boundary",
+    "Buckling",
+    "PairedRoots",
+    "Screening",
+    "Stations",
+    "BoltGroups",
+    "Factory",
+    "Sensitivity",
+    "Diagnostics",
+    "Structures",
+    "MaterialGate",
+    "Depth",
+    "Cable",
+    "Views",
+    "Witness"
+  ],
+  "formulas": 1188,
+  "source_cells": 8547,
+  "independent_recalculation": true,
+  "changed_input_test": true,
+  "external_links": 0,
+  "formula_errors": 0,
+  "sheets_to_graphs": {
+    "Paired": [
+      "P51A"
+    ],
+    "Arms": [
+      "P51A"
+    ],
+    "Holm": [
+      "P51A"
+    ],
+    "InnerLog": [
+      "P51B"
+    ],
+    "Inner": [
+      "P51B"
+    ],
+    "Attribution": [
+      "P51C"
+    ],
+    "Blind": [
+      "P52A"
+    ],
+    "Balanced": [
+      "P52A"
+    ],
+    "FiveAxes": [
+      "P52B"
+    ],
+    "IntentScores": [
+      "P52B"
+    ],
+    "GapMin": [
+      "P52C"
+    ],
+    "Obstacles": [
+      "P52C"
+    ],
+    "LoadIDs": [
+      "P52C"
+    ],
+    "Negotiation": [
+      "P53R"
+    ],
+    "Regret": [
+      "P53R"
+    ],
+    "Front": [
+      "P53A"
+    ],
+    "Synthesis": [
+      "P53A"
+    ],
+    "Turns": [
+      "P53B"
+    ],
+    "Boundary": [
+      "P53B"
+    ],
+    "Buckling": [
+      "P54A"
+    ],
+    "PairedRoots": [
+      "P54R"
+    ],
+    "Screening": [
+      "P54R"
+    ],
+    "Stations": [
+      "P54B"
+    ],
+    "BoltGroups": [
+      "P54B",
+      "P54F"
+    ],
+    "Factory": [
+      "P54F"
+    ],
+    "Sensitivity": [
+      "P54C",
+      "P54S"
+    ],
+    "Diagnostics": [
+      "P54C"
+    ],
+    "Structures": [
+      "P55A",
+      "P55B"
+    ],
+    "MaterialGate": [
+      "P55A"
+    ],
+    "Depth": [
+      "P55A"
+    ],
+    "Cable": [
+      "P55B"
+    ],
+    "Views": [
+      "P55A",
+      "P55B"
+    ],
+    "Witness": [
+      "P55B"
+    ]
+  },
+  "table_rows": {
+    "Paired": 90,
+    "Arms": 6,
+    "Holm": 21,
+    "InnerLog": 42,
+    "Inner": 5,
+    "Attribution": 2,
+    "Blind": 15,
+    "Balanced": 6,
+    "FiveAxes": 4,
+    "IntentScores": 4,
+    "GapMin": 7,
+    "Obstacles": 11,
+    "LoadIDs": 216,
+    "Negotiation": 24,
+    "Regret": 6,
+    "Front": 27,
+    "Synthesis": 1,
+    "Turns": 3,
+    "Boundary": 2,
+    "Buckling": 2,
+    "PairedRoots": 348,
+    "Screening": 2,
+    "Stations": 10,
+    "BoltGroups": 20,
+    "Factory": 5,
+    "Sensitivity": 5,
+    "Diagnostics": 3,
+    "Structures": 2,
+    "MaterialGate": 1,
+    "Depth": 12,
+    "Cable": 1,
+    "Views": 4,
+    "Witness": 2
+  },
+  "checked_all_data_cells": true,
+  "formula_cache": "独立复算值，打开时重新计算"
+}

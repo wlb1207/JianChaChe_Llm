@@ -1,0 +1,212 @@
+{
+  "case_id": "V5-B07",
+  "level3_graph": {
+    "name": "V5-B07",
+    "bridge": {
+      "span": 37450.0,
+      "bottom": 22990,
+      "height": 3762,
+      "offset": -361,
+      "barriers": [
+        735,
+        0
+      ],
+      "slope": 1.3,
+      "work_pa": 365,
+      "park_pa": 800,
+      "wheel_kn": 22,
+      "web_top": 31942,
+      "obstacles": [
+        [
+          [
+            16810.5,
+            3177.0
+          ],
+          [
+            17100.5,
+            3177.0
+          ],
+          [
+            17100.5,
+            3292.0
+          ],
+          [
+            16810.5,
+            3292.0
+          ]
+        ],
+        [
+          [
+            -19086.0,
+            3762.0
+          ],
+          [
+            -18986.0,
+            3762.0
+          ],
+          [
+            -18986.0,
+            4497.0
+          ],
+          [
+            -19086.0,
+            4497.0
+          ]
+        ]
+      ]
+    },
+    "rails": {
+      "positions": [
+        -9184.0,
+        0.0,
+        9184.0
+      ],
+      "kn_mm": 10,
+      "error": 0.4
+    },
+    "operating_load_kn": 18,
+    "rated_capacity_kn": 18,
+    "portal": {
+      "width": 340,
+      "depth": 90,
+      "wall": 12,
+      "offset": 0,
+      "style": "RHS"
+    },
+    "access": {
+      "pitch_min": 240,
+      "pitch_max": 270,
+      "rise_min": 140,
+      "rise_max": 195,
+      "landing_gap": 2040,
+      "fabrication_mm": 6,
+      "body": [
+        200,
+        1800,
+        500
+      ]
+    },
+    "arms": [
+      null,
+      null
+    ],
+    "towers": [
+      null,
+      null
+    ],
+    "root": [
+      140,
+      80,
+      5
+    ],
+    "mid": [
+      100,
+      80,
+      5
+    ],
+    "outer": [
+      100,
+      80,
+      4
+    ],
+    "tie": [
+      60,
+      50,
+      4
+    ],
+    "web": [
+      50,
+      80,
+      4
+    ],
+    "leg": [
+      140,
+      80,
+      10
+    ],
+    "depth": 1900,
+    "ballast": 0,
+    "sway_bays": 0,
+    "bottom": "landing",
+    "diaphragm": 0,
+    "doubler": 0,
+    "zones": [
+      [
+        "portal",
+        "Q355B"
+      ],
+      [
+        "root_truss",
+        "Q355B"
+      ],
+      [
+        "mid_truss",
+        "Q355B"
+      ],
+      [
+        "outer_truss",
+        "Q355B"
+      ],
+      [
+        "end_tower",
+        "Q355B"
+      ],
+      [
+        "deck_walkway",
+        "Q355B"
+      ],
+      [
+        "ballast_cradle",
+        "Q355B"
+      ]
+    ],
+    "selectors": [],
+    "materials": [],
+    "joints": [],
+    "framing_mode": "uniform",
+    "root_depth_delta_mm": 0.0,
+    "portal_stays": "transverse_x",
+    "stay_section": [
+      80,
+      80,
+      6
+    ],
+    "web_topology": [
+      "warren",
+      "x_brace",
+      "warren"
+    ],
+    "sway_zones": [],
+    "bottom_zones": [],
+    "interface_lock": true,
+    "interface_override_reason": "",
+    "clash_clear_tower": true,
+    "tower_width_mm": 1200,
+    "boarding_flap": false,
+    "sway_section": [],
+    "x_web_section": [
+      50,
+      40,
+      4
+    ],
+    "ramp_pitch_mm": 1500,
+    "tower_wall_mm": 4
+  },
+  "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+  "units": "mm-N-MPa-tonne-s",
+  "obstacles": [
+    {
+      "name": "V5-B07-cable",
+      "zone": "right_tower_under",
+      "x_min_mm": 20164.0,
+      "x_max_mm": 20384.0,
+      "y_min_mm": 2502,
+      "y_max_mm": 2822,
+      "z_min_mm": 610.0,
+      "z_max_mm": 720.0,
+      "clearance_margin_mm": 60.0
+    }
+  ],
+  "source_json_pointer": "/candidates/1/level3_graph",
+  "engineering_release": false
+}

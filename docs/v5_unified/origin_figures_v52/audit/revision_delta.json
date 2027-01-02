@@ -1,0 +1,171 @@
+{
+  "engineering_release": false,
+  "verdict": "PASS",
+  "figures": {
+    "51": {
+      "prior_png_sha256": "16b415d95bec1af48762922237389f3e252d54b07ef6d6328af16a699e196c55",
+      "revised_png_sha256": "0f07c8dc4f1b26f508db07ddc8f4dc550921ab825c3c8a80e7a0d047a9768eee",
+      "allowed_regions": [
+        {
+          "allowed_window_exclusive": [
+            145,
+            325,
+            4222,
+            1352
+          ],
+          "pixels": 264722,
+          "difference_bbox_inclusive": [
+            178,
+            377,
+            4216,
+            1345
+          ]
+        },
+        {
+          "allowed_window_exclusive": [
+            1730,
+            2345,
+            1951,
+            2420
+          ],
+          "pixels": 3047,
+          "difference_bbox_inclusive": [
+            1741,
+            2364,
+            1936,
+            2408
+          ]
+        }
+      ],
+      "total_different_pixels": 267769,
+      "outside_changed_pixels": 0,
+      "rgb_digest_with_allowed_windows_zeroed": "cb205825ed6b990a767e7124098286ceee1069e0da2031def2f96aaf66e3064a"
+    },
+    "52": {
+      "prior_png_sha256": "fa0ac23e038cbe36559237b3328a9a680ec9bf943158aa387e7f9d4260625fc3",
+      "revised_png_sha256": "fa0ac23e038cbe36559237b3328a9a680ec9bf943158aa387e7f9d4260625fc3",
+      "allowed_regions": [],
+      "total_different_pixels": 0,
+      "outside_changed_pixels": 0,
+      "rgb_digest_with_allowed_windows_zeroed": "eae6ca0985fda7d040d32b07716ff97ce248cd936789252ba9742425fbf3e673"
+    },
+    "53": {
+      "prior_png_sha256": "b2ac89811bdbe0254c2fa38e182250237fc7549b3fb0a68a889f9f4fa2d5e888",
+      "revised_png_sha256": "475042eb792863cf89d5b415929814cfb84edb744bfe78fe5ed0464b79eb3ce4",
+      "allowed_regions": [
+        {
+          "allowed_window_exclusive": [
+            3072,
+            843,
+            3278,
+            920
+          ],
+          "pixels": 3734,
+          "difference_bbox_inclusive": [
+            3078,
+            863,
+            3271,
+            903
+          ]
+        }
+      ],
+      "total_different_pixels": 3734,
+      "outside_changed_pixels": 0,
+      "rgb_digest_with_allowed_windows_zeroed": "974c52122d3ea129ea8275caac5a69c1ec0dfcedbce914ccab026816639efb92"
+    },
+    "54": {
+      "prior_png_sha256": "9f3932b7b687f41ef4611da4d3ed7e549d17e2f2e92a698f8a524e01be34089a",
+      "revised_png_sha256": "25df46bde3ee3243b46f65aa37c4f524045c1c4c4b71909724933757a16bbda0",
+      "allowed_regions": [
+        {
+          "allowed_window_exclusive": [
+            3400,
+            1048,
+            4196,
+            1205
+          ],
+          "pixels": 15609,
+          "difference_bbox_inclusive": [
+            3411,
+            1056,
+            4184,
+            1198
+          ]
+        },
+        {
+          "allowed_window_exclusive": [
+            3708,
+            1220,
+            4020,
+            1297
+          ],
+          "pixels": 3661,
+          "difference_bbox_inclusive": [
+            3722,
+            1232,
+            4008,
+            1287
+          ]
+        }
+      ],
+      "total_different_pixels": 19270,
+      "outside_changed_pixels": 0,
+      "rgb_digest_with_allowed_windows_zeroed": "8de62db0736a0132b3ec2147fa013f1be4a86fff634c4a23a8ffc694ecbfa81e"
+    },
+    "55": {
+      "prior_png_sha256": "218e1e5b54f36f2045aec8d4f8c47632a183eeff92e8faa1dc04361851aa3231",
+      "revised_png_sha256": "23b45d4f8b0a1aedc1f848afa0bcaad51dc4e61af6c38d15f2f7b5a34d7790ec",
+      "allowed_regions": [
+        {
+          "allowed_window_exclusive": [
+            310,
+            170,
+            4010,
+            1085
+          ],
+          "pixels": 142918,
+          "difference_bbox_inclusive": [
+            407,
+            266,
+            3913,
+            986
+          ]
+        },
+        {
+          "allowed_window_exclusive": [
+            790,
+            3080,
+            1535,
+            3170
+          ],
+          "pixels": 8653,
+          "difference_bbox_inclusive": [
+            798,
+            3103,
+            1518,
+            3161
+          ]
+        },
+        {
+          "allowed_window_exclusive": [
+            1065,
+            3180,
+            1254,
+            3310
+          ],
+          "pixels": 2316,
+          "difference_bbox_inclusive": [
+            1077,
+            3189,
+            1240,
+            3301
+          ]
+        }
+      ],
+      "total_different_pixels": 153887,
+      "outside_changed_pixels": 0,
+      "rgb_digest_with_allowed_windows_zeroed": "076523be1f4203027d8339044ea67cdbc5f439bddc267d90c1ea17ae4b53b0e4"
+    }
+  },
+  "units": "600 dpi PNG. Zero-based pixels from upper left. Hash covers RGB outside the approved change regions."
+}

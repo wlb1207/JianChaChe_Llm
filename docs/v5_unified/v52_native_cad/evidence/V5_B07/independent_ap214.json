@@ -1,0 +1,26 @@
+{
+  "cadquery": "2.6.1",
+  "common_tests": 1000,
+  "component_sizes": [
+    2348
+  ],
+  "engineering_release": false,
+  "internal_mm3": 0.0,
+  "kernel": "7.8.1.1.post1",
+  "max_bounds_error_mm": 5.000001692678779e-07,
+  "max_volume_relative_error": 6.460803114727298e-09,
+  "receipts": {
+    "contacts": "8a5ab8406120a6f8e7edeb4853ca95bd982263a2b9e093a9b99bc9881227eb8b",
+    "cut": "b0722ab5b15873dc8a9371136bd4f0a7e3d0ac8747a22930a8d1918acc28640e",
+    "index": "e1a45c0ef17521248f34f372e2efce84630c939dc16ee7f068384d187c1c8879",
+    "occt": "cee7aace1b98ddd14c78441dae428583c4dda8bc560cf413909a0cd6da4a58d8",
+    "parts": "aa840ac3cbaf3d1c55fea2a7099cb1ed067cfb85c3ec1eabef0036f6af7f43cf"
+  },
+  "reference_reference_mm3": 0.0,
+  "reference_solids": 26,
+  "sha256": "a452eff969855120e425b83f84554a49aacb3ce043a0b82f5fb6b5e0751e97c3",
+  "solids": 2374,
+  "step": "@CAD/V5_B07/occt/V5-B07.step",
+  "vehicle_references_mm3": 0.0,
+  "vehicle_solids": 2348
+}

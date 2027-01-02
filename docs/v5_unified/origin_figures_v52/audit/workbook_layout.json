@@ -1,0 +1,326 @@
+{
+  "engineering_release": false,
+  "method": "Saved XLSX cells, column widths and row heights. Windows typeface metrics at 96 dpi. No live Excel rendering.",
+  "sha256": "7b77e8a5bd4e912e93b5ed0701342338be68c42c4042949e8218080b0be0c7e0",
+  "sheets": [
+    {
+      "sheet": "索引",
+      "content_cells": 208,
+      "links": 34,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1087,
+      "rows": 37,
+      "columns": 6
+    },
+    {
+      "sheet": "来源",
+      "content_cells": 111,
+      "links": 1,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1511,
+      "rows": 30,
+      "columns": 4
+    },
+    {
+      "sheet": "Paired",
+      "content_cells": 703,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1242,
+      "rows": 94,
+      "columns": 9
+    },
+    {
+      "sheet": "Arms",
+      "content_cells": 53,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1043,
+      "rows": 10,
+      "columns": 7
+    },
+    {
+      "sheet": "Holm",
+      "content_cells": 174,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1384,
+      "rows": 25,
+      "columns": 8
+    },
+    {
+      "sheet": "InnerLog",
+      "content_cells": 515,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1759,
+      "rows": 46,
+      "columns": 13
+    },
+    {
+      "sheet": "Inner",
+      "content_cells": 34,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 781,
+      "rows": 9,
+      "columns": 5
+    },
+    {
+      "sheet": "Attribution",
+      "content_cells": 33,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1233,
+      "rows": 6,
+      "columns": 10
+    },
+    {
+      "sheet": "Blind",
+      "content_cells": 149,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1714,
+      "rows": 19,
+      "columns": 11
+    },
+    {
+      "sheet": "Balanced",
+      "content_cells": 45,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 931,
+      "rows": 10,
+      "columns": 7
+    },
+    {
+      "sheet": "FiveAxes",
+      "content_cells": 59,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1539,
+      "rows": 8,
+      "columns": 11
+    },
+    {
+      "sheet": "IntentScores",
+      "content_cells": 38,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1062,
+      "rows": 8,
+      "columns": 8
+    },
+    {
+      "sheet": "GapMin",
+      "content_cells": 84,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1660,
+      "rows": 11,
+      "columns": 10
+    },
+    {
+      "sheet": "Obstacles",
+      "content_cells": 124,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1527,
+      "rows": 15,
+      "columns": 10
+    },
+    {
+      "sheet": "LoadIDs",
+      "content_cells": 1740,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1839,
+      "rows": 220,
+      "columns": 8
+    },
+    {
+      "sheet": "Negotiation",
+      "content_cells": 212,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1716,
+      "rows": 28,
+      "columns": 10
+    },
+    {
+      "sheet": "Regret",
+      "content_cells": 32,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 776,
+      "rows": 10,
+      "columns": 4
+    },
+    {
+      "sheet": "Front",
+      "content_cells": 340,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 2181,
+      "rows": 31,
+      "columns": 12
+    },
+    {
+      "sheet": "Synthesis",
+      "content_cells": 20,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1636,
+      "rows": 5,
+      "columns": 8
+    },
+    {
+      "sheet": "Turns",
+      "content_cells": 40,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1256,
+      "rows": 7,
+      "columns": 9
+    },
+    {
+      "sheet": "Boundary",
+      "content_cells": 19,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 942,
+      "rows": 6,
+      "columns": 5
+    },
+    {
+      "sheet": "Buckling",
+      "content_cells": 49,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 2063,
+      "rows": 6,
+      "columns": 15
+    },
+    {
+      "sheet": "PairedRoots",
+      "content_cells": 3494,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1443,
+      "rows": 352,
+      "columns": 10
+    },
+    {
+      "sheet": "Screening",
+      "content_cells": 16,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 776,
+      "rows": 6,
+      "columns": 4
+    },
+    {
+      "sheet": "Stations",
+      "content_cells": 103,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1179,
+      "rows": 14,
+      "columns": 9
+    },
+    {
+      "sheet": "BoltGroups",
+      "content_cells": 151,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1148,
+      "rows": 24,
+      "columns": 7
+    },
+    {
+      "sheet": "Factory",
+      "content_cells": 42,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1113,
+      "rows": 9,
+      "columns": 7
+    },
+    {
+      "sheet": "Sensitivity",
+      "content_cells": 94,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 2147,
+      "rows": 9,
+      "columns": 15
+    },
+    {
+      "sheet": "Diagnostics",
+      "content_cells": 28,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 856,
+      "rows": 7,
+      "columns": 6
+    },
+    {
+      "sheet": "Structures",
+      "content_cells": 46,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 2401,
+      "rows": 6,
+      "columns": 14
+    },
+    {
+      "sheet": "MaterialGate",
+      "content_cells": 20,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1713,
+      "rows": 5,
+      "columns": 8
+    },
+    {
+      "sheet": "Depth",
+      "content_cells": 134,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1345,
+      "rows": 16,
+      "columns": 10
+    },
+    {
+      "sheet": "Cable",
+      "content_cells": 28,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1712,
+      "rows": 5,
+      "columns": 12
+    },
+    {
+      "sheet": "Views",
+      "content_cells": 69,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 2375,
+      "rows": 8,
+      "columns": 13
+    },
+    {
+      "sheet": "Witness",
+      "content_cells": 28,
+      "links": 2,
+      "minimum_font_pt": 11.0,
+      "pixel_width": 1104,
+      "rows": 6,
+      "columns": 8
+    }
+  ],
+  "cell_count": 9035,
+  "internal_links": 101,
+  "overflow_flags": [],
+  "verdict": "PASS"
+}

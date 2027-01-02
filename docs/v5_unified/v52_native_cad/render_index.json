@@ -1,0 +1,1117 @@
+{
+  "axes": "X across bridge, Y up, Z travel. Pixel origin top left.",
+  "count": 19,
+  "display_modes": {
+    "4": "Shaded",
+    "5": "Shaded with edges"
+  },
+  "engineering_release": false,
+  "format": "3840 x 2160 PNG",
+  "items": [
+    {
+      "camera": {
+        "center_mm": [
+          -921.8431124650274,
+          1590.6862249300548,
+          -668.8431124650272
+        ],
+        "display_mode": 4,
+        "eye": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "height_mm": 27361.28732387709,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_01_iso_full.png",
+      "foreground_bounds_px": [
+        658,
+        118,
+        3183,
+        1851
+      ],
+      "format": "PNG",
+      "frame_name": "01_iso_full",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 118,
+      "mode": 4,
+      "native_rgb_sha256": "239db9edbe393b07fbdf5ea6f566d1448b36e330228941444c9d8db813f9077a",
+      "primary": "all",
+      "reference_projection": {},
+      "review": "含桥等轴测。三处门架、两端塔和桥梁轮廓完整，桥体半透明。",
+      "scope": "scene",
+      "sha256": "9329a8acb1d8f97684c0e852bbe859b47c0c35aa005a07d875eb4656744e560d",
+      "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+      "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -253.0,
+          1500.0,
+          0.0
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 26522.17741935484,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_02_elev_front.png",
+      "foreground_bounds_px": [
+        134,
+        713,
+        3705,
+        1446
+      ],
+      "format": "PNG",
+      "frame_name": "02_elev_front",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 134,
+      "mode": 4,
+      "native_rgb_sha256": "34d66b62ae00273272583e0a1ee77f5cba5cefa9451a3e4666048405e7cea595",
+      "native_rgb_stage": "4K after uniform area resolve",
+      "primary": "all",
+      "reference_projection": {},
+      "review": "纯车正立面。左右塔、水平中段与两侧变高斜段均在画内，可辨连续 Warren 腹杆。",
+      "scope": "vehicle",
+      "sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+      "source": "@CAD/V5_B08/V5-B08.SLDASM",
+      "source_bmp": "@CAD/V5_B08/captures/ssaa_4b/car_front.zip#car_front_resolved_4k.bmp",
+      "source_bmp_sha256": "9db0369188533d6230580a15f9a57f943855474d6a1fcf576470819792ec698d",
+      "source_sha256": "b6fe46359d508f723d717bfdfa711f649aa3af489bbbadd08968342c2c45bf51",
+      "supersampling": {
+        "all_pixels_replayed": true,
+        "antialiasing": "area",
+        "archive_sha256": "47ec4d041bfdcba822d4ef78f1f906a29f5c0b1935c9d3843438e05961d44f1f",
+        "evidence": "evidence/V5_B08/front_rerender_4b.json",
+        "frame": "car_front",
+        "grid_px": [
+          23040,
+          12960
+        ],
+        "manual_pixel_edits": false,
+        "native_grid_rgb_sha256": "45c32231b3a0467555d8b5fe80db04260a4e80cd5b31068d3b458fc6fbbd38c3",
+        "native_tile_archive": "@CAD/V5_B08/captures/ssaa_4b/car_front.zip",
+        "samples_per_pixel": 36,
+        "scale_per_axis": 6,
+        "tile_count": 144
+      },
+      "unmodified_native_rgb": false,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          12432,
+          -2751,
+          650
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.53,
+          0.21,
+          1.0
+        ],
+        "height_mm": 1190.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P00643"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_03_lower_joint.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        1557
+      ],
+      "format": "PNG",
+      "frame_name": "03_lower_joint",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "bd0056b0e18c7bc963ee289548080cf3015b22272202e728f2af68df69695223",
+      "primary": "P00643",
+      "reference_projection": {},
+      "review": "鱼腹段右侧下弦折点。可见斜弦、平弦及双侧拼接板。按图保留根部增深 0 mm。",
+      "scope": "scene",
+      "sha256": "90470671b76d312fe7ab6e1301827cd06bf9e3ba2268d9440858c3c526e46f6a",
+      "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+      "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          10511,
+          -744,
+          590
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.72,
+          -0.26,
+          1.0
+        ],
+        "height_mm": 2010.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P01910"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_04_portal_stays.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "04_portal_stays",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "ce47e77d8a462e6a68ed17d3c644477492c3cfc55befe970f1231cdcb49e7bdd",
+      "primary": "P01910",
+      "reference_projection": {},
+      "review": "桥下门架。青色空间斜撑与上弦、行走横梁和轨端件同框。",
+      "scope": "scene",
+      "sha256": "f49388c0503fc98cd711c678579f97720d361f7344f3a814c252e95421c70a17",
+      "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+      "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          241.74377126340156,
+          1004.8175075862116,
+          543.6744739158254
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.91,
+          -0.76,
+          1.0
+        ],
+        "height_mm": 23228.31595678434,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_05_underside.png",
+      "foreground_bounds_px": [
+        369,
+        79,
+        3471,
+        1851
+      ],
+      "format": "PNG",
+      "frame_name": "05_underside",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 79,
+      "mode": 4,
+      "native_rgb_sha256": "c6d68de37b584b554eb23f00edbf91ae7e52bf7074ee0a9afde51c55849a8ef2",
+      "primary": "all",
+      "reference_projection": {},
+      "review": "桥底斜仰视。可见三处吊挂关系、底平面支撑及两侧坡段。",
+      "scope": "scene",
+      "sha256": "5ec581ffb9a0ac3ff35d141167f531c13f748305621d26184c166feaf35efa8b",
+      "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+      "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          13004,
+          -1632,
+          447
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.37,
+          -0.075,
+          1.0
+        ],
+        "height_mm": 3720.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P00646"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_06_taper.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        1970
+      ],
+      "format": "PNG",
+      "frame_name": "06_taper",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "db5934347cab3f6603ff3e940e4b29bff1edd38685e3c4f5edf5ecb2ba7ad298",
+      "primary": "P00646",
+      "reference_projection": {},
+      "review": "变高段上下弦与梯步。可同时定位上弦和下弦的转折，以及相邻门架。",
+      "scope": "scene",
+      "sha256": "c9ef2b09deeb03bdf2ac39ffba6fc72f3e581f7d843318353cf0e2ce6b4f5932",
+      "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+      "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          10514,
+          -208,
+          1445
+        ],
+        "eye": [
+          0.52,
+          0.4,
+          1.0
+        ],
+        "height_mm": 1080.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P01867"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_07_wheel_safety.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "07_wheel_safety",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 5,
+      "native_rgb_sha256": "4c1f18531a6b3582047aee36d099268bb3e48c20e1d8105cf2faf772a9b0f925",
+      "primary": "P01867",
+      "reference_projection": {},
+      "review": "行走轮组俯视特写。纯车视角可见轮缘、钩夹、驱动包络和端部支架，轨道属于参考子装。",
+      "scope": "vehicle",
+      "sha256": "8c963bff0f73717004d3d8cf863a72ef1a4279fdd4448eb1f501c34c9892bbcd",
+      "source": "@CAD/V5_B08/V5-B08.SLDASM",
+      "source_sha256": "b6fe46359d508f723d717bfdfa711f649aa3af489bbbadd08968342c2c45bf51",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -253.0,
+          1500.0,
+          0.0
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 26522.17741935484,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B08",
+      "engineering_release": false,
+      "file": "renders/v5_b08_08_bridge_front.png",
+      "foreground_bounds_px": [
+        134,
+        713,
+        3705,
+        1446
+      ],
+      "format": "PNG",
+      "frame_name": "08_bridge_front",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 134,
+      "mode": 4,
+      "native_rgb_sha256": "c008aa7e00e2e13ac974eed8df761b121c28dcd79614bfedf42348d93bcd1e65",
+      "native_rgb_stage": "4K after uniform area resolve",
+      "primary": "all",
+      "reference_projection": {},
+      "review": "含桥正立面。与第 02 图同向，可对照梁底、三处支承和外侧斜段。",
+      "scope": "scene",
+      "sha256": "79859a7b9a0afb61fcca60e5abb6009d7b1c12286ff037000440778ba5cb6cf3",
+      "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+      "source_bmp": "@CAD/V5_B08/captures/ssaa_4b/front.zip#front_resolved_4k.bmp",
+      "source_bmp_sha256": "95a9d3e9f46d4e56448063566fdf33155ade51954c718b477813d4447e4f4303",
+      "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+      "supersampling": {
+        "all_pixels_replayed": true,
+        "antialiasing": "area",
+        "archive_sha256": "c9ad745c166ec2f2e41cafbbef07d099919ecec1674559a09fc5682210bcc98a",
+        "evidence": "evidence/V5_B08/front_rerender_4b.json",
+        "frame": "front",
+        "grid_px": [
+          23040,
+          12960
+        ],
+        "manual_pixel_edits": false,
+        "native_grid_rgb_sha256": "c396f18d30f02dd4de59c2ed601a9f72194345ad0837cc0be62964fab16c9e3e",
+        "native_tile_archive": "@CAD/V5_B08/captures/ssaa_4b/front.zip",
+        "samples_per_pixel": 36,
+        "scale_per_axis": 6,
+        "tile_count": 144
+      },
+      "unmodified_native_rgb": false,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          401.117001194718,
+          938.2340023894358,
+          -537.1170011947178
+        ],
+        "display_mode": 4,
+        "eye": [
+          -1.0,
+          1.0,
+          1.0
+        ],
+        "height_mm": 24851.17658274163,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_01_iso_full.png",
+      "foreground_bounds_px": [
+        615,
+        126,
+        3226,
+        1880
+      ],
+      "format": "PNG",
+      "frame_name": "01_iso_full",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 126,
+      "mode": 4,
+      "native_rgb_sha256": "30f290725394414af37318ed7efe7492a6df40c07f4c40e69e50407f3b0874cb",
+      "primary": "all",
+      "reference_projection": {
+        "OBS01": {
+          "amber_pixels": 321,
+          "expected_xyxy_px": [
+            3205,
+            277,
+            3226,
+            313
+          ],
+          "pad_px": 9
+        }
+      },
+      "review": "含桥和电缆槽等轴测。两端塔及三轨位置完整，橙色参考体位于右塔外侧。",
+      "scope": "scene",
+      "sha256": "f0e30284108731e6581d18fc3cdbe4f148a8af3709cc9024a70b0710a071216b",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -151.0,
+          988.5,
+          0.0
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 24840.72580645161,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_02_elev_front.png",
+      "foreground_bounds_px": [
+        135,
+        733,
+        3668,
+        1426
+      ],
+      "format": "PNG",
+      "frame_name": "02_elev_front",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 135,
+      "mode": 4,
+      "native_rgb_sha256": "20cf1a8003c94f330b0a871f424385e94d625a44d6e33e39b4f7b70bf36b8604",
+      "primary": "all",
+      "reference_projection": {},
+      "review": "纯车正立面。可辨左侧坡脚的青色双 X 短段及两侧灰蓝色 Warren 腹杆。",
+      "scope": "vehicle",
+      "sha256": "905dbb9661ac2030df076c31d0971badc3134976d7c3ada17bb98012efd4b211",
+      "source": "@CAD/V5_B07/V5-B07.SLDASM",
+      "source_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -11700,
+          -1510,
+          530
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 3610.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P00054"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_03_mixed_joint.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        1968
+      ],
+      "format": "PNG",
+      "frame_name": "03_mixed_joint",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "670c3ccd61d7c06f27b2ec19a12a465c5639cbb3cad67dafdf362e6b991f2e82",
+      "primary": "P00054",
+      "reference_projection": {},
+      "review": "Warren 与 X 形腹杆的两处过渡。坡脚、两格 X、主跨斜杆和上下弦拼接板位于同一正投影。",
+      "scope": "scene",
+      "sha256": "bfe741f56a99e449cee8c147e32b317f6b2ebb11c81d53c91a440a711d581a52",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          20074,
+          2662,
+          640
+        ],
+        "eye": [
+          -0.43,
+          0.17,
+          1.0
+        ],
+        "height_mm": 950.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "OBS01"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_04_cable_gap.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        2641,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "04_cable_gap",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 5,
+      "native_rgb_sha256": "df5ffb70d75f2b479a0c5f2446d530afa23ea2c064065a7c2d22bc3b20e73e0b",
+      "primary": "OBS01",
+      "reference_projection": {
+        "OBS01": {
+          "amber_pixels": 414641,
+          "expected_xyxy_px": [
+            2081,
+            667,
+            2640,
+            1453
+          ],
+          "pad_px": 9
+        }
+      },
+      "review": "右塔三维净空特写。右塔柱和橙色电缆槽之间留有清晰白带，可见槽体厚度及其相对位置。",
+      "scope": "scene",
+      "sha256": "e21aa63e862e5bcd103e4888da7679e4c390694e4cf7e69523021dca6ff14d31",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "static_gap_guide": {
+        "measured_mm": 200.0,
+        "member": "P02110",
+        "member_mm": [
+          19964.0,
+          2502.0,
+          610.0
+        ],
+        "nominal_member_px": [
+          1663.29,
+          1445.01
+        ],
+        "nominal_reference_px": [
+          2081.04,
+          1417.29
+        ],
+        "reference_mm": [
+          20164.0,
+          2502.0,
+          610.0
+        ],
+        "use": "Orthographic guide to the OCCT witnesses. Projection foreshortening and occlusion must be considered. Use model lengths for dimensioning."
+      },
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          9184,
+          -215,
+          962
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.53,
+          0.57,
+          1.0
+        ],
+        "height_mm": 1070.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P01735"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_05_wheel_safety.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "05_wheel_safety",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "ad9500e090180c440b1e53b2a37df4d2b62c54fa05b7d1f18f86374235fa99d9",
+      "primary": "P01735",
+      "reference_projection": {},
+      "review": "行走轮组俯视特写。纯车视角可见轮缘、钩夹、螺栓、驱动包络与斜撑。",
+      "scope": "vehicle",
+      "sha256": "2d1e088426c6832df003893b35ecd420a74f1fb3eef23d9df0ec0265a0ab8822",
+      "source": "@CAD/V5_B07/V5-B07.SLDASM",
+      "source_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          20076,
+          2662,
+          650
+        ],
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 791.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "OBS01"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_06_cable_front.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        2761,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "06_cable_front",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 5,
+      "native_rgb_sha256": "f889ddf1729d47d0a8eade7e7c92322db3f0843e17c82a27193f0d0cf0e05a67",
+      "primary": "OBS01",
+      "reference_projection": {
+        "OBS01": {
+          "amber_pixels": 522652,
+          "expected_xyxy_px": [
+            2160,
+            643,
+            2762,
+            1517
+          ],
+          "pad_px": 9
+        }
+      },
+      "review": "净空正投影。右塔柱与槽体相对两面平行，适合沿 X 方向标注静态实测尺寸。",
+      "scope": "scene",
+      "sha256": "7db36ba3b24d44522719dae8bb016e43ae39b5044dedcfc5d49fb1285c818bda",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "static_gap_guide": {
+        "front_label_guide": {
+          "blank_rectangle_left_top_inclusive_right_bottom_exclusive_px": [
+            1616,
+            700,
+            2160,
+            1401
+          ],
+          "measurement_value_mm": 200.0,
+          "minimum_clear_width_px": 544,
+          "note": "Layout aid in native 4K pixels. Dimension by measured 3D distance. Stroke width affects edge pixels.",
+          "proposed_dimension_axis_y_px": 1080,
+          "proposed_label_center_px": [
+            1887,
+            1025
+          ],
+          "samples": [
+            {
+              "clear_pixels": 544,
+              "left_edge_px": 1615,
+              "right_edge_px": 2160,
+              "row_px": 700
+            },
+            {
+              "clear_pixels": 544,
+              "left_edge_px": 1615,
+              "right_edge_px": 2160,
+              "row_px": 800
+            },
+            {
+              "clear_pixels": 544,
+              "left_edge_px": 1615,
+              "right_edge_px": 2160,
+              "row_px": 940
+            },
+            {
+              "clear_pixels": 544,
+              "left_edge_px": 1615,
+              "right_edge_px": 2160,
+              "row_px": 1080
+            },
+            {
+              "clear_pixels": 544,
+              "left_edge_px": 1615,
+              "right_edge_px": 2160,
+              "row_px": 1200
+            },
+            {
+              "clear_pixels": 544,
+              "left_edge_px": 1615,
+              "right_edge_px": 2160,
+              "row_px": 1400
+            }
+          ],
+          "screen_px_per_mm": 2.7307206068268015,
+          "unlabelled_rgb": true
+        },
+        "measured_mm": 200.0,
+        "member": "P02110",
+        "member_mm": [
+          19964.0,
+          2502.0,
+          610.0
+        ],
+        "nominal_member_px": [
+          1614.16,
+          1516.92
+        ],
+        "nominal_reference_px": [
+          2160.3,
+          1516.92
+        ],
+        "reference_mm": [
+          20164.0,
+          2502.0,
+          610.0
+        ],
+        "use": "Orthographic guide to the OCCT witnesses. Projection foreshortening and occlusion must be considered. Use model lengths for dimensioning."
+      },
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -12366,
+          -1890,
+          650
+        ],
+        "eye": [
+          -0.31,
+          0.22,
+          1.0
+        ],
+        "height_mm": 850.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P00049"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_07_crossing.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "07_crossing",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 5,
+      "native_rgb_sha256": "4ebc979ff9dadd705cee548eca0b606c7ee09737df61579ff9e1276ee64f0e39",
+      "primary": "P00049",
+      "reference_projection": {},
+      "review": "交叉拼接节点。青色贯通杆、分段斜杆和连接板在交点处可辨。",
+      "scope": "vehicle",
+      "sha256": "2e08eb45c414444493982435852edeaa268fc136fb34b202db7b6f7995525bb5",
+      "source": "@CAD/V5_B07/V5-B07.SLDASM",
+      "source_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -151.0,
+          988.5,
+          0.0
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 24840.72580645161,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_08_bridge_front.png",
+      "foreground_bounds_px": [
+        135,
+        733,
+        3706,
+        1426
+      ],
+      "format": "PNG",
+      "frame_name": "08_bridge_front",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 133,
+      "mode": 4,
+      "native_rgb_sha256": "6bf448273a20c36efb75f3cf45d95e36677849c897c6e4145a55e6f8560a28da",
+      "primary": "all",
+      "reference_projection": {
+        "OBS01": {
+          "amber_pixels": 588,
+          "expected_xyxy_px": [
+            3686,
+            920,
+            3706,
+            949
+          ],
+          "pad_px": 9
+        }
+      },
+      "review": "含桥正立面。电缆槽与梁下既有管道分开显示，三处门架和两侧塔均在画内。",
+      "scope": "scene",
+      "sha256": "2eb442e3a1e9a1c0bacc4b7cc85f79c0a0f2bc992370a2d4c0728de11f5949c9",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          -420.3918887148904,
+          997.5070862300789,
+          360.37421630113994
+        ],
+        "display_mode": 4,
+        "eye": [
+          -0.78,
+          -0.69,
+          1.0
+        ],
+        "height_mm": 20598.909909097656,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_09_underside.png",
+      "foreground_bounds_px": [
+        178,
+        86,
+        3663,
+        1883
+      ],
+      "format": "PNG",
+      "frame_name": "09_underside",
+      "full_view": true,
+      "height": 2160,
+      "minimum_frame_margin_px": 86,
+      "mode": 4,
+      "native_rgb_sha256": "c542e987adcd9d9cf6e493edfc46ba5101596dbc5ece76ce4ed6cabced44e57c",
+      "primary": "all",
+      "reference_projection": {
+        "OBS01": {
+          "amber_pixels": 764,
+          "expected_xyxy_px": [
+            3638,
+            1532,
+            3664,
+            1573
+          ],
+          "pad_px": 9
+        }
+      },
+      "review": "桥底斜仰视。三处门架、主跨底部支撑、左侧混合腹杆与右塔槽体同框。",
+      "scope": "scene",
+      "sha256": "cb8f5b9a199e542569c9da7b7b424ea543dcb98872d7e07b6a869f94fc410aea",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          9184,
+          -608,
+          603
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.68,
+          -0.31,
+          1.0
+        ],
+        "height_mm": 1900.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P01786"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_10_portal_stays.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "10_portal_stays",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "aa894696630c5d14f2b79bbddb306835f224f4b7af53b39a0e2f9abd309f8ade",
+      "primary": "P01786",
+      "reference_projection": {},
+      "review": "桥下门架。轮轨、轨端件及青色空间斜撑的连接位置可辨。",
+      "scope": "scene",
+      "sha256": "6be141da146ce81ba2ebc77708778671e58fc96a6c45552eec16a749d51b46d4",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "unmodified_native_rgb": true,
+      "width": 3840
+    },
+    {
+      "camera": {
+        "center_mm": [
+          19590,
+          2549,
+          594
+        ],
+        "display_mode": 4,
+        "eye": [
+          -0.34,
+          0.21,
+          1.0
+        ],
+        "height_mm": 2570.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "OBS01"
+      },
+      "case_id": "V5-B07",
+      "engineering_release": false,
+      "file": "renders/v5_b07_11_cable_tower.png",
+      "foreground_bounds_px": [
+        0,
+        0,
+        2585,
+        2159
+      ],
+      "format": "PNG",
+      "frame_name": "11_cable_tower",
+      "full_view": false,
+      "height": 2160,
+      "minimum_frame_margin_px": 0,
+      "mode": 4,
+      "native_rgb_sha256": "c73f1de10a247a7d44828c61164ce3eb0d276ed079e7bd8a1756435d1e1ef781",
+      "primary": "OBS01",
+      "reference_projection": {
+        "OBS01": {
+          "amber_pixels": 57437,
+          "expected_xyxy_px": [
+            2381,
+            815,
+            2586,
+            1109
+          ],
+          "pad_px": 9
+        }
+      },
+      "review": "右塔与坡段定位。可辨上、下层平台之间的塔柱、回栏、梯道及电缆槽相对位置。",
+      "scope": "scene",
+      "sha256": "60e3820acbe44590a3d36a5be9d6f83d90f66d97e86c586e5d27180173fade02",
+      "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "static_gap_guide": {
+        "measured_mm": 200.0,
+        "member": "P02110",
+        "member_mm": [
+          19964.0,
+          2502.0,
+          610.0
+        ],
+        "nominal_member_px": [
+          2221.93,
+          1101.49
+        ],
+        "nominal_reference_px": [
+          2381.08,
+          1090.94
+        ],
+        "reference_mm": [
+          20164.0,
+          2502.0,
+          610.0
+        ],
+        "use": "Orthographic guide to the OCCT witnesses. Projection foreshortening and occlusion must be considered. Use model lengths for dimensioning."
+      },
+      "unmodified_native_rgb": true,
+      "width": 3840
+    }
+  ],
+  "relative_to": "v52_native_cad",
+  "schema": "V5.2-3B-render-index-1",
+  "scope": "Fixed geometry. Display colors distinguish functions. Review only.",
+  "units": "mm"
+}

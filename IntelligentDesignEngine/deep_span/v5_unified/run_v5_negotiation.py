@@ -55,7 +55,8 @@ def _markdown(report):
              "风险取各物理利用率最大值。每个场景按可行集逐轴归一化，超体积参考点五维均为 1.1。"
              "后悔值按同一场景的参考权重，计算推荐方案与可行最优方案的加权差值。三组共享前沿，超体积只评价候选池。",
              "", "规则组按关键词加权，固定 NSGA-II 组在离散候选池内按非支配等级和拥挤距离保留个体，"
-             "协商组先提交结构化编辑，再从实算前沿复选。"
+             "协商组可按名称选取菜单项，也可自主编写图编辑程序。编译和物理实测后的候选向三组共享，"
+             "仅满足全部门槛的方案可进入复选前沿。"
              + ("离线模拟使用与评分相同的参考偏好，后悔值不能用来推断真实模型优势。" if budget["mock_llm"] else ""),
              "", "## 三组方法", "",
              "|方法|推荐|安全否决|需业主决策|无效提案|平均后悔值|",
@@ -84,6 +85,11 @@ def _markdown(report):
         lines.extend([f"### {t['case_id']}　{card['title']}", ""])
         for message in t["messages"]:
             lines.extend(["> " + message, ""])
+        for rejection in t["proposal_rejections"]:
+            lines.extend([f"提案未通过，原因代码为 `{rejection['reason']}`。", ""])
+        for turn in t["preference_turns"]:
+            if "custom_edit_program" in turn:
+                lines.extend([f"菜单外自主图编辑编号为 `{turn['candidate_id']}`。", ""])
         if t["selected"]:
             lines.extend([f"共评估 {len(t['candidates'])} 项，其中 {len(t['pareto_frontier'])} 项位于可行前沿。"
                           f"归一化超体积为 {t['hypervolume']:.5f}。"
@@ -170,6 +176,7 @@ def run(output_dir, *, max_api_calls=MAX_CALLS, mock_llm=True, model=DEFAULT_MOD
                       objectives={k: "maximize" if k == "buckling_lambda" else "minimize"
                                   for k in engine.OBJECTIVES},
                       comparison=dict(shared_candidate_pool=True, common_gates=True, mock_preferences=mock_llm,
+                                      open_graph_grammar=True,
                                       normalization="per_case_feasible_min_max", hv_reference=[1.1] * 5),
                       trials=trials, summary=_statistics(trials), native_handoff_count=len(candidates),
                       handoff_sha256=digest(handoff), engineering_release=False)

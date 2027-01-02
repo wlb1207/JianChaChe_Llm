@@ -1,0 +1,86 @@
+{
+  "engineering_release": false,
+  "mechanics_suite": "test_v52_mechanics_and_hygiene.py",
+  "test_sha256": "50b56cb8f8bd4f163c89d90b93cd557f10470c3ad47d417fa55ed95d7680a134",
+  "mechanics_module_sha256": "a51cf69335a3c82f285e46a68723e5eb54a5280c2e47c13e7785846aee4d8cda",
+  "clearance_module_sha256": "d0f6f6cfde7768300e09940e235a174f90dec83c2d01f31d888bdbfc58553fc7",
+  "unchanged_modules": true,
+  "old_test_manifest": "v52_repro_hygiene",
+  "manifests": [
+    {
+      "source": "v52_repro_hygiene",
+      "matched": 296,
+      "entries": 296,
+      "sha256_lf": "0048cb71a41032eb556034512eadd3b94afa48af7e927fefab2db16933908454",
+      "engineering_release": false
+    },
+    {
+      "source": "v52_live",
+      "matched": 45,
+      "entries": 45,
+      "sha256_lf": "3c8144b19380d1377d0ee435bda6160e7b17f6cba2a08baee02f63a4ab1f5e64",
+      "engineering_release": false
+    }
+  ],
+  "original_worktree_before_publication": {
+    "passed": 24,
+    "total": 25,
+    "failed": [
+      "test_disk_and_git_show_whole_tree"
+    ],
+    "new_stage2_files": 46,
+    "missing_old_files": 0,
+    "changed_old_files": 0,
+    "log_sha256": "fabf6446f5968172562b81d95ada8f486189cc358bd706bc71a2e107b044382e",
+    "engineering_release": false
+  },
+  "original_manifest_snapshot": {
+    "passed": 25,
+    "total": 25,
+    "failed": [],
+    "byte_identical_tests": true,
+    "original_docs_scope": true,
+    "exact_inputs": 296,
+    "log_sha256": "44e7a3803dbc60f613034493f59a87aaae5f60dfa6bfb89faacdcc53cf823606",
+    "engineering_release": false
+  },
+  "storage_suites": [
+    {
+      "suite": "archive_checks.py",
+      "test_sha256": "90876d6d2554f7a8a2948bce3c81c5bc1729b15ee5dcaf007d56909c8baf2852",
+      "log_sha256": "47bdfc409ce7ae41a020b3de6d9adf0904f1bf58c3552b47532e79a0628c15ff",
+      "tests": 26,
+      "passed": 26,
+      "failures": [],
+      "same_failures_as_archived": true,
+      "inventory_items": [],
+      "engineering_release": false
+    },
+    {
+      "suite": "storage_entry_checks.py",
+      "test_sha256": "033fde316d9057c0d655d7f800c89de14d85c00ba6bb69ba5a0d88de6d336eb4",
+      "log_sha256": "4f614be3e45bcd86230f703b5ff90f9d36abec582035aaf5f076d90d147cfe37",
+      "tests": 10,
+      "passed": 9,
+      "failures": [
+        "test_direct_solver_inventory"
+      ],
+      "same_failures_as_archived": true,
+      "inventory_items": [
+        {
+          "script": "run_step1_pigp_v4.py",
+          "sha256": "92697b3fa1ed3f94a4d75f2275fb57ceafe11d6a1f3e951aedc7d8bfceadf65e",
+          "matches_prior": true
+        },
+        {
+          "script": "recheck.py",
+          "sha256": "55933d7772d04b6249c6e05016a024dc504ed8ace16c9257c479a0ce5447a135",
+          "matches_prior": true
+        }
+      ],
+      "engineering_release": false
+    }
+  ],
+  "storage_baseline_sha256_lf": "d41bff985ba51d7fdec09e985af5841d18ea79b181b17556d3745e4de6cbfe6b",
+  "production_code_changed": false
+}

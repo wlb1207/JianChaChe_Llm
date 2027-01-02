@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B08",
+  "ended_utc": "2027-01-02T08:53:36.306887+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 28748,
+  "minimum_sampled_available_bytes": 4828700672,
+  "operation": "scene",
+  "other_apps": [],
+  "output": "occt_scene.json",
+  "output_sha256": "c70af829affcb1243e3ac4dbb562dfad2e01ef7fb0f0d9ec5fc2ea1a488368b1",
+  "peak_sampled_process_tree_bytes": 412135424,
+  "started_utc": "2027-01-02T08:52:20.626628+00:00"
+}

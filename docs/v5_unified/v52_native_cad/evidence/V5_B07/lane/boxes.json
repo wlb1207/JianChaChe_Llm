@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B07",
+  "ended_utc": "2027-01-02T09:38:59.483438+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 15624,
+  "minimum_sampled_available_bytes": 4121468928,
+  "operation": "boxes",
+  "other_apps": [],
+  "output": "occt_boxes.json",
+  "output_sha256": "d96d1274e3cf0af1bb5bca147c4b8431ded55ecf23be3d87533706806c7bbec3",
+  "peak_sampled_process_tree_bytes": 408936448,
+  "started_utc": "2027-01-02T09:38:25.403474+00:00"
+}

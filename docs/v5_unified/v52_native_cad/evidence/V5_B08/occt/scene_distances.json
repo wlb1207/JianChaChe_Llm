@@ -1,0 +1,6555 @@
+{
+  "engineering_release": false,
+  "rows": [
+    {
+      "engineering_release": false,
+      "exact_pairs": 328,
+      "kind": "concrete",
+      "minimum": {
+        "distance_mm": 50.00000000142927,
+        "id": "P01618",
+        "kind": "rail_end_seat",
+        "lower_mm": 50.00000000142916,
+        "member_point_mm": [
+          -10455.0,
+          -50.0,
+          -1830.0
+        ],
+        "reference_point_mm": [
+          -10455.0,
+          1.4292709238361567e-09,
+          -1830.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 50.00000000142927,
+      "nearest_skipped_lower_mm": 51.10344827729106,
+      "pairs": [
+        {
+          "distance_mm": 2379.0951633477544,
+          "id": "P00001",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15282.88745425357,
+            -1453.274150712605,
+            -689.9999999999995
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -689.9999999999995
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 801.9428054935178,
+          "id": "P00002",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14466.487679985852,
+            -102.87515483563277,
+            -690.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2379.0951633477544,
+          "id": "P00016",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15282.88745425357,
+            -1453.274150712605,
+            610.0000000000005
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            610.0000000000005
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 801.9428054935178,
+          "id": "P00017",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14466.487679985852,
+            -102.87515483563277,
+            610.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2379.0951633477544,
+          "id": "P00166",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14776.88745425357,
+            -1453.2741507126052,
+            -690.0000000000009
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -690.0000000000009
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 801.9428054935172,
+          "id": "P00167",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            13960.48767998585,
+            -102.87515483563311,
+            -689.9999999999991
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -689.9999999999991
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2379.0951633477544,
+          "id": "P00181",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14776.88745425357,
+            -1453.2741507126052,
+            609.9999999999991
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            609.9999999999991
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 801.9428054935172,
+          "id": "P00182",
+          "kind": "outer chord",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            13960.48767998585,
+            -102.87515483563311,
+            610.0000000000009
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            610.0000000000009
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1284.4688252050855,
+          "id": "P00003",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20323.0,
+            2887.3005852612564,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -20226.98238338094,
+            4168.17559095952,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1826.5943488583093,
+          "id": "P00004",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19128.0,
+            2254.073781137488,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -18991.456992909723,
+            4075.5574957217977,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1747.73149045859,
+          "id": "P00005",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            1594.35213165292,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -16551.225394694768,
+            2726.139109579728,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1351.8021804794198,
+          "id": "P00006",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16688.0,
+            961.1253275291518,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -15753.56458167955,
+            1937.9567275860904,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1055.1187299522737,
+          "id": "P00007",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15493.0,
+            327.89852340538386,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -14867.295082061042,
+            1177.4683498252618,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1778.010941190021,
+          "id": "P00010",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19235.091752058208,
+            2310.8213693416237,
+            -690.0
+          ],
+          "reference_point_mm": [
+            -19102.180489795053,
+            4083.857607932093,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1869.2658561057574,
+          "id": "P00011",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19033.93977052261,
+            2204.231556445066,
+            -690.0
+          ],
+          "reference_point_mm": [
+            -18894.206949601867,
+            4068.267387527806,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1385.1078082372424,
+          "id": "P00012",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16796.015710368214,
+            1018.3625183837695,
+            -690.0
+          ],
+          "reference_point_mm": [
+            -15838.557723615992,
+            2019.261036738232,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1316.3857671295402,
+          "id": "P00013",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16573.138659612283,
+            900.2606584988037,
+            -690.0
+          ],
+          "reference_point_mm": [
+            -15663.18489363853,
+            1851.499656696109,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1284.4688252050855,
+          "id": "P00018",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20323.0,
+            2887.3005852612564,
+            690.0
+          ],
+          "reference_point_mm": [
+            -20226.98238338094,
+            4168.17559095952,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1826.5943488583093,
+          "id": "P00019",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19128.0,
+            2254.073781137488,
+            690.0
+          ],
+          "reference_point_mm": [
+            -18991.456992909723,
+            4075.5574957217977,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1747.73149045859,
+          "id": "P00020",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            1594.35213165292,
+            690.0
+          ],
+          "reference_point_mm": [
+            -16551.225394694768,
+            2726.139109579728,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1351.8021804794198,
+          "id": "P00021",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16688.0,
+            961.1253275291518,
+            690.0
+          ],
+          "reference_point_mm": [
+            -15753.56458167955,
+            1937.9567275860904,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1055.1187299522737,
+          "id": "P00022",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15493.0,
+            327.89852340538386,
+            690.0
+          ],
+          "reference_point_mm": [
+            -14867.295082061042,
+            1177.4683498252618,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1778.010941190021,
+          "id": "P00025",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19235.091752058208,
+            2310.8213693416237,
+            610.0
+          ],
+          "reference_point_mm": [
+            -19102.180489795053,
+            4083.857607932093,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1869.2658561057574,
+          "id": "P00026",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19033.93977052261,
+            2204.231556445066,
+            610.0
+          ],
+          "reference_point_mm": [
+            -18894.206949601867,
+            4068.267387527806,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1385.1078082372424,
+          "id": "P00027",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16796.015710368214,
+            1018.3625183837695,
+            610.0
+          ],
+          "reference_point_mm": [
+            -15838.557723615992,
+            2019.261036738232,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1316.3857671295402,
+          "id": "P00028",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16573.138659612283,
+            900.2606584988037,
+            610.0
+          ],
+          "reference_point_mm": [
+            -15663.18489363853,
+            1851.499656696109,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2738.12731626795,
+          "id": "P00031",
+          "kind": "lower tie",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20311.439116962472,
+            1428.6968539145748,
+            610.0
+          ],
+          "reference_point_mm": [
+            -20106.756485707785,
+            4159.163154852087,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3222.7418069807372,
+          "id": "P00032",
+          "kind": "lower tie",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19064.511707354777,
+            706.8929977344508,
+            610.0
+          ],
+          "reference_point_mm": [
+            -16608.77653211555,
+            2793.8595771396467,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2852.100540867017,
+          "id": "P00033",
+          "kind": "lower tie",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17869.511707354777,
+            15.148152373624095,
+            610.0
+          ],
+          "reference_point_mm": [
+            -15897.992648958327,
+            2076.1163951162207,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1055.1187299522737,
+          "id": "P00170",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14987.0,
+            327.89852340538386,
+            -610.0
+          ],
+          "reference_point_mm": [
+            14361.295082061042,
+            1177.4683498252616,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1351.8021804794178,
+          "id": "P00171",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16182.0,
+            961.1253275291517,
+            -610.0
+          ],
+          "reference_point_mm": [
+            15247.564581679551,
+            1937.956727586089,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1747.73149045859,
+          "id": "P00172",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            1594.3521316529198,
+            -610.0
+          ],
+          "reference_point_mm": [
+            16045.225394694768,
+            2726.139109579728,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1826.5943488583093,
+          "id": "P00173",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18622.0,
+            2254.073781137488,
+            -610.0
+          ],
+          "reference_point_mm": [
+            18485.456992909723,
+            4075.5574957217977,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1284.4688252050864,
+          "id": "P00174",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19817.0,
+            2887.3005852612555,
+            -610.0
+          ],
+          "reference_point_mm": [
+            19720.98238338094,
+            4168.17559095952,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1316.3857671295345,
+          "id": "P00177",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16067.138659612277,
+            900.2606584988052,
+            -690.0
+          ],
+          "reference_point_mm": [
+            15157.184893638529,
+            1851.4996566961063,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1385.1078082372405,
+          "id": "P00178",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16290.015710368216,
+            1018.3625183837704,
+            -690.0
+          ],
+          "reference_point_mm": [
+            15332.557723615995,
+            2019.2610367382322,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1869.2658561057588,
+          "id": "P00179",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18527.93977052261,
+            2204.231556445064,
+            -690.0
+          ],
+          "reference_point_mm": [
+            18388.206949601867,
+            4068.2673875278056,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1778.0109411900191,
+          "id": "P00180",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18729.09175205821,
+            2310.8213693416255,
+            -690.0
+          ],
+          "reference_point_mm": [
+            18596.180489795057,
+            4083.857607932093,
+            -690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1055.1187299522737,
+          "id": "P00185",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14987.0,
+            327.89852340538386,
+            690.0
+          ],
+          "reference_point_mm": [
+            14361.295082061042,
+            1177.4683498252616,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1351.8021804794178,
+          "id": "P00186",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16182.0,
+            961.1253275291517,
+            690.0
+          ],
+          "reference_point_mm": [
+            15247.564581679551,
+            1937.956727586089,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1747.73149045859,
+          "id": "P00187",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            1594.3521316529198,
+            690.0
+          ],
+          "reference_point_mm": [
+            16045.225394694768,
+            2726.139109579728,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1826.5943488583093,
+          "id": "P00188",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18622.0,
+            2254.073781137488,
+            690.0
+          ],
+          "reference_point_mm": [
+            18485.456992909723,
+            4075.5574957217977,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1284.4688252050864,
+          "id": "P00189",
+          "kind": "vertical web",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19817.0,
+            2887.3005852612555,
+            690.0
+          ],
+          "reference_point_mm": [
+            19720.98238338094,
+            4168.17559095952,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1316.3857671295345,
+          "id": "P00192",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16067.138659612277,
+            900.2606584988052,
+            610.0
+          ],
+          "reference_point_mm": [
+            15157.184893638529,
+            1851.4996566961063,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1385.1078082372405,
+          "id": "P00193",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16290.015710368216,
+            1018.3625183837704,
+            610.0
+          ],
+          "reference_point_mm": [
+            15332.557723615995,
+            2019.2610367382322,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1869.2658561057588,
+          "id": "P00194",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18527.93977052261,
+            2204.231556445064,
+            610.0
+          ],
+          "reference_point_mm": [
+            18388.206949601867,
+            4068.2673875278056,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1778.0109411900191,
+          "id": "P00195",
+          "kind": "gravity diagonal",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18729.09175205821,
+            2310.8213693416255,
+            610.0
+          ],
+          "reference_point_mm": [
+            18596.180489795057,
+            4083.857607932093,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2852.100540867015,
+          "id": "P00200",
+          "kind": "lower tie",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17363.511707354777,
+            15.148152373625914,
+            610.0
+          ],
+          "reference_point_mm": [
+            15391.992648958329,
+            2076.1163951162207,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3222.7418069807377,
+          "id": "P00201",
+          "kind": "lower tie",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18558.511707354777,
+            706.892997734448,
+            610.0
+          ],
+          "reference_point_mm": [
+            16102.77653211555,
+            2793.859577139645,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2738.12731626795,
+          "id": "P00202",
+          "kind": "lower tie",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19805.439116962472,
+            1428.6968539145757,
+            610.0
+          ],
+          "reference_point_mm": [
+            19600.756485707785,
+            4159.163154852088,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554895,
+          "id": "P00751",
+          "kind": "edge stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15002.919511309316,
+            -1115.2075991619363,
+            -563.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554895,
+          "id": "P00752",
+          "kind": "P17 stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15002.919511309316,
+            -1115.2075991619363,
+            -495.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554895,
+          "id": "P00755",
+          "kind": "edge stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15002.919511309316,
+            -1115.2075991619363,
+            533.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554895,
+          "id": "P00756",
+          "kind": "P17 stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15002.919511309316,
+            -1115.2075991619363,
+            455.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554901,
+          "id": "P00791",
+          "kind": "edge stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14496.919511309316,
+            -1115.2075991619372,
+            -563.0
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554901,
+          "id": "P00792",
+          "kind": "P17 stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14496.919511309316,
+            -1115.2075991619372,
+            -495.0
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554901,
+          "id": "P00795",
+          "kind": "edge stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14496.919511309316,
+            -1115.2075991619372,
+            533.0
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1947.6199360554901,
+          "id": "P00796",
+          "kind": "P17 stringer",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14496.919511309316,
+            -1115.2075991619372,
+            455.0
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2537.3829738588606,
+          "id": "P00803",
+          "kind": "floor joist",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20273.0,
+            1627.1229424356318,
+            610.0
+          ],
+          "reference_point_mm": [
+            -20083.3235665834,
+            4157.406564213078,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3047.1638917282476,
+          "id": "P00808",
+          "kind": "floor joist",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19078.0,
+            993.8961383119207,
+            610.0
+          ],
+          "reference_point_mm": [
+            -16756.05551861864,
+            2967.1628735596123,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2611.745845414706,
+          "id": "P00813",
+          "kind": "floor joist",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            360.6693341882092,
+            610.0
+          ],
+          "reference_point_mm": [
+            -16077.626509078971,
+            2247.9538700546464,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2611.745845414704,
+          "id": "P01273",
+          "kind": "floor joist",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            360.669334188209,
+            610.0
+          ],
+          "reference_point_mm": [
+            15571.626509078973,
+            2247.9538700546454,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3047.1638917282476,
+          "id": "P01278",
+          "kind": "floor joist",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18572.0,
+            993.8961383119207,
+            610.0
+          ],
+          "reference_point_mm": [
+            16250.05551861864,
+            2967.1628735596123,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2537.3829738588606,
+          "id": "P01283",
+          "kind": "floor joist",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19767.0,
+            1627.1229424356318,
+            610.0
+          ],
+          "reference_point_mm": [
+            19577.3235665834,
+            4157.406564213078,
+            610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P00799",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20323.0,
+            1658.617787795838,
+            -495.0
+          ],
+          "reference_point_mm": [
+            -20135.391907764704,
+            4161.309738214675,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P00800",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20323.0,
+            1658.617787795838,
+            -563.0
+          ],
+          "reference_point_mm": [
+            -20135.391907764704,
+            4161.309738214675,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P00801",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20323.0,
+            1658.617787795838,
+            455.0
+          ],
+          "reference_point_mm": [
+            -20135.391907764704,
+            4161.309738214675,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P00802",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20323.0,
+            1658.617787795838,
+            533.0
+          ],
+          "reference_point_mm": [
+            -20135.391907764704,
+            4161.309738214675,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P00804",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19078.0,
+            998.8961383121267,
+            -495.0
+          ],
+          "reference_point_mm": [
+            -16758.522784787285,
+            2970.0661075532985,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P00805",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19078.0,
+            998.8961383121267,
+            -563.0
+          ],
+          "reference_point_mm": [
+            -16758.522784787285,
+            2970.0661075532985,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P00806",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19078.0,
+            998.8961383121267,
+            455.0
+          ],
+          "reference_point_mm": [
+            -16758.522784787285,
+            2970.0661075532985,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P00807",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19078.0,
+            998.8961383121267,
+            533.0
+          ],
+          "reference_point_mm": [
+            -16758.522784787285,
+            2970.0661075532985,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.132774603742,
+          "id": "P00809",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            365.6693341884155,
+            -495.0
+          ],
+          "reference_point_mm": [
+            -16080.1240500531,
+            2250.3430139179536,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.132774603742,
+          "id": "P00810",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            365.6693341884155,
+            -563.0
+          ],
+          "reference_point_mm": [
+            -16080.1240500531,
+            2250.3430139179536,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.132774603742,
+          "id": "P00811",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            365.6693341884155,
+            455.0
+          ],
+          "reference_point_mm": [
+            -16080.1240500531,
+            2250.3430139179536,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.132774603742,
+          "id": "P00812",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17883.0,
+            365.6693341884155,
+            533.0
+          ],
+          "reference_point_mm": [
+            -16080.1240500531,
+            2250.3430139179536,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2150.7589253987467,
+          "id": "P00909",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16931.793103443793,
+            88.6896551696552,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -15445.07755794241,
+            1642.8585140607654,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2157.828254208982,
+          "id": "P00910",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16936.793103453245,
+            83.68965517018339,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -15445.190873110376,
+            1642.9669111765552,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2157.828254208982,
+          "id": "P00911",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16936.793103453245,
+            83.68965517018339,
+            471.0
+          ],
+          "reference_point_mm": [
+            -15445.190873110376,
+            1642.9669111765552,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2167.286238640532,
+          "id": "P00912",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16957.793103448275,
+            90.6896551724139,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -15459.653026247051,
+            1656.801384674538,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2188.0237866001535,
+          "id": "P00913",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16987.793103448275,
+            90.6896551724139,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -15475.318163067797,
+            1671.7866305186903,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2233.2666140450306,
+          "id": "P00914",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17199.379310340344,
+            230.48275861793078,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -15655.630193160965,
+            1844.2728418121617,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2240.335942855267,
+          "id": "P00915",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17204.379310349796,
+            225.48275861845875,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -15655.74350832893,
+            1844.381238927952,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2240.335942855267,
+          "id": "P00916",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17204.379310349796,
+            225.48275861845875,
+            471.0
+          ],
+          "reference_point_mm": [
+            -15655.74350832893,
+            1844.381238927952,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2249.7939272868152,
+          "id": "P00917",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17225.379310344826,
+            232.4827586206898,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -15670.205661465607,
+            1858.2157124259347,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2270.5314752464374,
+          "id": "P00918",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17255.379310344826,
+            232.4827586206898,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -15685.870798286353,
+            1873.200958270087,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2315.774302691314,
+          "id": "P00919",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17466.965517236895,
+            372.2758620662071,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -15866.18282837952,
+            2045.6871695635587,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2322.8436315015533,
+          "id": "P00920",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17471.96551724635,
+            367.27586206673413,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -15866.296143547486,
+            2045.7955666793498,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2322.8436315015533,
+          "id": "P00921",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17471.96551724635,
+            367.27586206673413,
+            471.0
+          ],
+          "reference_point_mm": [
+            -15866.296143547486,
+            2045.7955666793498,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2332.301615933102,
+          "id": "P00922",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17492.96551724138,
+            374.2758620689656,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -15880.758296684164,
+            2059.6300401773333,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2353.039163892723,
+          "id": "P00923",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17522.96551724138,
+            374.2758620689656,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -15896.42343350491,
+            2074.615286021485,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2398.281991337598,
+          "id": "P00924",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17734.551724133446,
+            514.0689655144828,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -16076.735463598076,
+            2247.1014973149554,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2405.3513201478368,
+          "id": "P00925",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17739.5517241429,
+            509.0689655150104,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -16076.848778766042,
+            2247.2098944307468,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2405.3513201478368,
+          "id": "P00926",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17739.5517241429,
+            509.0689655150104,
+            471.0
+          ],
+          "reference_point_mm": [
+            -16076.848778766042,
+            2247.2098944307468,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2414.8093045793853,
+          "id": "P00927",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17760.55172413793,
+            516.0689655172414,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16091.310931902719,
+            2261.0443679287296,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2435.546852539007,
+          "id": "P00928",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17790.55172413793,
+            516.0689655172414,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16106.976068723465,
+            2276.029613772882,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2480.789679983887,
+          "id": "P00929",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18002.137931030004,
+            655.8620689627585,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -16287.288098816634,
+            2448.5158250663553,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2487.8590087941234,
+          "id": "P00930",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18007.137931039455,
+            650.8620689632858,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -16287.401413984599,
+            2448.624222182145,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2487.8590087941234,
+          "id": "P00931",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18007.137931039455,
+            650.8620689632858,
+            471.0
+          ],
+          "reference_point_mm": [
+            -16287.401413984599,
+            2448.624222182145,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2497.316993225669,
+          "id": "P00932",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18028.137931034482,
+            657.8620689655172,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16301.863567121274,
+            2462.4586956801268,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2518.0545411852913,
+          "id": "P00933",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18058.137931034482,
+            657.8620689655172,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16317.52870394202,
+            2477.4439415242787,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2564.67975636962,
+          "id": "P00934",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18269.724137926554,
+            797.655172411035,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2571.7504238203487,
+          "id": "P00935",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18274.724137936006,
+            792.655172411563,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2571.7504238203487,
+          "id": "P00936",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18274.724137936006,
+            792.655172411563,
+            471.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2581.934857543995,
+          "id": "P00937",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18295.724137931036,
+            799.6551724137935,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2603.6149978206436,
+          "id": "P00938",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18325.724137931036,
+            799.6551724137935,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2670.416448536475,
+          "id": "P00939",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18537.310344823105,
+            939.4482758593107,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -16502.448107021864,
+            2668.742837749993,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2677.4643320331097,
+          "id": "P00940",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18542.310344832556,
+            934.4482758598383,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -16502.07760686398,
+            2668.3068699299392,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2677.4643320331097,
+          "id": "P00941",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18542.310344832556,
+            934.4482758598383,
+            471.0
+          ],
+          "reference_point_mm": [
+            -16502.07760686398,
+            2668.3068699299392,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2688.933346562064,
+          "id": "P00942",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18563.310344827587,
+            941.4482758620693,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16514.338196725974,
+            2682.7339154276524,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2711.793401654778,
+          "id": "P00943",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18593.310344827587,
+            941.4482758620693,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16526.918792764576,
+            2697.5375124389047,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2782.4959802617936,
+          "id": "P00944",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18804.896551719656,
+            1081.2413793075864,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -16684.629504918197,
+            2883.115828435733,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2789.543863758425,
+          "id": "P00945",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18809.896551729107,
+            1076.2413793081155,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -16684.259004760315,
+            2882.6798606156794,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2789.543863758425,
+          "id": "P00946",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18809.896551729107,
+            1076.2413793081155,
+            471.0
+          ],
+          "reference_point_mm": [
+            -16684.259004760315,
+            2882.6798606156794,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2801.01287828738,
+          "id": "P00947",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18830.896551724138,
+            1083.241379310345,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16696.51959462231,
+            2897.106906113392,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2823.8729333800966,
+          "id": "P00948",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18860.896551724138,
+            1083.241379310345,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -16709.10019066091,
+            2911.9105031246445,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2850.598830851676,
+          "id": "P00949",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19072.482758616206,
+            1223.0344827558622,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -18859.392568878236,
+            4065.657613860367,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2855.95860523991,
+          "id": "P00950",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19077.482758625658,
+            1218.034482756389,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -18863.99191084736,
+            4066.0023921189218,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2855.95860523991,
+          "id": "P00951",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19077.482758625658,
+            1218.034482756389,
+            471.0
+          ],
+          "reference_point_mm": [
+            -18863.99191084736,
+            4066.0023921189218,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2850.547998958272,
+          "id": "P00952",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19098.48275862069,
+            1225.034482758621,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -18885.39636870811,
+            4067.6069241924415,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2852.7905823842357,
+          "id": "P00953",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19128.48275862069,
+            1225.034482758621,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -18915.228729360693,
+            4069.843233086938,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2729.2052638758123,
+          "id": "P00954",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19340.06896551276,
+            1364.8275862041385,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -19136.053282485413,
+            4086.3967977889415,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2734.5650382640442,
+          "id": "P00955",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19345.068965522216,
+            1359.827586204667,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -19140.65262445454,
+            4086.741576047496,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2734.5650382640442,
+          "id": "P00956",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19345.068965522216,
+            1359.827586204667,
+            471.0
+          ],
+          "reference_point_mm": [
+            -19140.65262445454,
+            4086.741576047496,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2729.154431982408,
+          "id": "P00957",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19366.068965517243,
+            1366.8275862068967,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19162.057082315285,
+            4088.3461081210157,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2731.397015408371,
+          "id": "P00958",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19396.068965517243,
+            1366.8275862068967,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19191.889442967873,
+            4090.582417015512,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2607.8116968999484,
+          "id": "P00959",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19607.65517240931,
+            1506.6206896524138,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -19412.71399609259,
+            4107.135981717515,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2613.1714712881812,
+          "id": "P00960",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19612.655172418763,
+            1501.6206896529416,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -19417.313338061707,
+            4107.48075997607,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2613.1714712881812,
+          "id": "P00961",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19612.655172418763,
+            1501.6206896529416,
+            471.0
+          ],
+          "reference_point_mm": [
+            -19417.313338061707,
+            4107.48075997607,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2607.760865006543,
+          "id": "P00962",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19633.655172413793,
+            1508.6206896551726,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19438.717795922457,
+            4109.085292049589,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2610.0034484325065,
+          "id": "P00963",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19663.655172413793,
+            1508.6206896551726,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19468.550156575046,
+            4111.321600944086,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2486.4181299240827,
+          "id": "P00964",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19875.241379305862,
+            1648.4137931006896,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -19689.37470969976,
+            4127.875165646088,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2491.7779043123155,
+          "id": "P00965",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19880.241379315314,
+            1643.4137931012187,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -19693.97405166888,
+            4128.2199439046435,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2491.7779043123155,
+          "id": "P00966",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19880.241379315314,
+            1643.4137931012187,
+            471.0
+          ],
+          "reference_point_mm": [
+            -19693.97405166888,
+            4128.2199439046435,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2486.367298030679,
+          "id": "P00967",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19901.241379310344,
+            1650.4137931034484,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19715.37850952963,
+            4129.824475978163,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2488.6098814566426,
+          "id": "P00968",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19931.241379310344,
+            1650.4137931034484,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19745.210870182218,
+            4132.0607848726595,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2365.0245629482188,
+          "id": "P00969",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20142.827586202413,
+            1790.2068965489657,
+            -520.0
+          ],
+          "reference_point_mm": [
+            -19966.035423306934,
+            4148.614349574662,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2370.384337336453,
+          "id": "P00970",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20147.82758621187,
+            1785.2068965494932,
+            -479.0
+          ],
+          "reference_point_mm": [
+            -19970.63476527606,
+            4148.959127833217,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2370.384337336453,
+          "id": "P00971",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20147.82758621187,
+            1785.2068965494932,
+            471.0
+          ],
+          "reference_point_mm": [
+            -19970.63476527606,
+            4148.959127833217,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2364.973731054815,
+          "id": "P00972",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20168.827586206895,
+            1792.2068965517246,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -19992.039223136802,
+            4150.563659906737,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2367.2163144807782,
+          "id": "P00973",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20198.827586206895,
+            1792.2068965517246,
+            -515.0
+          ],
+          "reference_point_mm": [
+            -20021.87158378939,
+            4152.799968801233,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.1327746037414,
+          "id": "P01269",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            365.6693341884152,
+            -495.0
+          ],
+          "reference_point_mm": [
+            15574.1240500531,
+            2250.3430139179527,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.1327746037414,
+          "id": "P01270",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            365.6693341884152,
+            -563.0
+          ],
+          "reference_point_mm": [
+            15574.1240500531,
+            2250.3430139179527,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.1327746037414,
+          "id": "P01271",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            365.6693341884152,
+            455.0
+          ],
+          "reference_point_mm": [
+            15574.1240500531,
+            2250.3430139179527,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2608.1327746037414,
+          "id": "P01272",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17377.0,
+            365.6693341884152,
+            533.0
+          ],
+          "reference_point_mm": [
+            15574.1240500531,
+            2250.3430139179527,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P01274",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18572.0,
+            998.8961383121269,
+            -495.0
+          ],
+          "reference_point_mm": [
+            16252.522784787285,
+            2970.0661075532985,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P01275",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18572.0,
+            998.8961383121269,
+            -563.0
+          ],
+          "reference_point_mm": [
+            16252.522784787285,
+            2970.0661075532985,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P01276",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18572.0,
+            998.8961383121269,
+            455.0
+          ],
+          "reference_point_mm": [
+            16252.522784787285,
+            2970.0661075532985,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 3043.9260174204587,
+          "id": "P01277",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18572.0,
+            998.8961383121269,
+            533.0
+          ],
+          "reference_point_mm": [
+            16252.522784787285,
+            2970.0661075532985,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P01279",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19817.0,
+            1658.617787795838,
+            -495.0
+          ],
+          "reference_point_mm": [
+            19629.391907764704,
+            4161.309738214675,
+            -495.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P01280",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19817.0,
+            1658.617787795838,
+            -563.0
+          ],
+          "reference_point_mm": [
+            19629.391907764704,
+            4161.309738214675,
+            -563.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P01281",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19817.0,
+            1658.617787795838,
+            455.0
+          ],
+          "reference_point_mm": [
+            19629.391907764704,
+            4161.309738214675,
+            455.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2509.7138870722715,
+          "id": "P01282",
+          "kind": "joist saddle",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19817.0,
+            1658.617787795838,
+            533.0
+          ],
+          "reference_point_mm": [
+            19629.391907764704,
+            4161.309738214675,
+            533.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2150.7589253987444,
+          "id": "P01359",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16425.793103443793,
+            88.6896551696552,
+            -520.0
+          ],
+          "reference_point_mm": [
+            14939.077557942412,
+            1642.8585140607643,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2157.828254208981,
+          "id": "P01360",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16430.793103453245,
+            83.68965517018248,
+            -479.0
+          ],
+          "reference_point_mm": [
+            14939.190873110376,
+            1642.9669111765536,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2157.828254208981,
+          "id": "P01361",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16430.793103453245,
+            83.68965517018248,
+            471.0
+          ],
+          "reference_point_mm": [
+            14939.190873110376,
+            1642.9669111765536,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2167.2862386405295,
+          "id": "P01362",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16451.793103448275,
+            90.6896551724139,
+            -515.0
+          ],
+          "reference_point_mm": [
+            14953.653026247053,
+            1656.8013846745368,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2188.0237866001517,
+          "id": "P01363",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16481.793103448275,
+            90.6896551724139,
+            -515.0
+          ],
+          "reference_point_mm": [
+            14969.3181630678,
+            1671.7866305186892,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2233.2666140450283,
+          "id": "P01364",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16693.379310340344,
+            230.48275861793078,
+            -520.0
+          ],
+          "reference_point_mm": [
+            15149.630193160967,
+            1844.2728418121608,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2240.335942855265,
+          "id": "P01365",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16698.379310349796,
+            225.48275861845784,
+            -479.0
+          ],
+          "reference_point_mm": [
+            15149.743508328931,
+            1844.3812389279499,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2240.335942855265,
+          "id": "P01366",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16698.379310349796,
+            225.48275861845784,
+            471.0
+          ],
+          "reference_point_mm": [
+            15149.743508328931,
+            1844.3812389279499,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2249.7939272868134,
+          "id": "P01367",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16719.379310344826,
+            232.4827586206898,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15164.205661465609,
+            1858.2157124259336,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2270.5314752464355,
+          "id": "P01368",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16749.379310344826,
+            232.4827586206898,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15179.870798286354,
+            1873.2009582700862,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2315.7743026913117,
+          "id": "P01369",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16960.965517236895,
+            372.2758620662071,
+            -520.0
+          ],
+          "reference_point_mm": [
+            15360.182828379522,
+            2045.6871695635575,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2322.8436315015506,
+          "id": "P01370",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16965.96551724635,
+            367.27586206673504,
+            -479.0
+          ],
+          "reference_point_mm": [
+            15360.296143547488,
+            2045.7955666793491,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2322.8436315015506,
+          "id": "P01371",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16965.96551724635,
+            367.27586206673504,
+            471.0
+          ],
+          "reference_point_mm": [
+            15360.296143547488,
+            2045.7955666793491,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2332.3016159330996,
+          "id": "P01372",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16986.96551724138,
+            374.2758620689656,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15374.758296684166,
+            2059.630040177332,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2353.0391638927217,
+          "id": "P01373",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17016.96551724138,
+            374.2758620689656,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15390.423433504911,
+            2074.6152860214843,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2398.281991337596,
+          "id": "P01374",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17228.551724133446,
+            514.0689655144828,
+            -520.0
+          ],
+          "reference_point_mm": [
+            15570.735463598077,
+            2247.1014973149545,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2405.351320147835,
+          "id": "P01375",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17233.5517241429,
+            509.0689655150104,
+            -479.0
+          ],
+          "reference_point_mm": [
+            15570.848778766043,
+            2247.2098944307454,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2405.351320147835,
+          "id": "P01376",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17233.5517241429,
+            509.0689655150104,
+            471.0
+          ],
+          "reference_point_mm": [
+            15570.848778766043,
+            2247.2098944307454,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2414.809304579383,
+          "id": "P01377",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17254.55172413793,
+            516.0689655172414,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15585.31093190272,
+            2261.0443679287287,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2435.5468525390056,
+          "id": "P01378",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17284.55172413793,
+            516.0689655172414,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15600.976068723467,
+            2276.029613772881,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2480.789679983885,
+          "id": "P01379",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17496.137931030004,
+            655.8620689627585,
+            -520.0
+          ],
+          "reference_point_mm": [
+            15781.288098816636,
+            2448.5158250663544,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2487.859008794121,
+          "id": "P01380",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17501.137931039455,
+            650.8620689632858,
+            -479.0
+          ],
+          "reference_point_mm": [
+            15781.4014139846,
+            2448.624222182144,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2487.859008794121,
+          "id": "P01381",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17501.137931039455,
+            650.8620689632858,
+            471.0
+          ],
+          "reference_point_mm": [
+            15781.4014139846,
+            2448.624222182144,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2497.316993225667,
+          "id": "P01382",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17522.137931034482,
+            657.8620689655172,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15795.863567121276,
+            2462.458695680125,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2518.054541185289,
+          "id": "P01383",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17552.137931034482,
+            657.8620689655172,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15811.528703942022,
+            2477.4439415242778,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2564.679756369619,
+          "id": "P01384",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17763.724137926554,
+            797.655172411035,
+            -520.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2571.75042382035,
+          "id": "P01385",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17768.72413793601,
+            792.655172411563,
+            -479.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2571.75042382035,
+          "id": "P01386",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17768.72413793601,
+            792.655172411563,
+            471.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2581.9348575439935,
+          "id": "P01387",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17789.724137931036,
+            799.6551724137935,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2603.614997820642,
+          "id": "P01388",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17819.724137931036,
+            799.6551724137935,
+            -515.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2670.416448536475,
+          "id": "P01389",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18031.310344823105,
+            939.4482758593107,
+            -520.0
+          ],
+          "reference_point_mm": [
+            15996.448107021864,
+            2668.742837749993,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2677.4643320331093,
+          "id": "P01390",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18036.310344832556,
+            934.4482758598392,
+            -479.0
+          ],
+          "reference_point_mm": [
+            15996.077606863979,
+            2668.3068699299397,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2677.4643320331093,
+          "id": "P01391",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18036.310344832556,
+            934.4482758598392,
+            471.0
+          ],
+          "reference_point_mm": [
+            15996.077606863979,
+            2668.3068699299397,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2688.933346562064,
+          "id": "P01392",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18057.310344827587,
+            941.4482758620693,
+            -515.0
+          ],
+          "reference_point_mm": [
+            16008.338196725974,
+            2682.7339154276524,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2711.793401654778,
+          "id": "P01393",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18087.310344827587,
+            941.4482758620693,
+            -515.0
+          ],
+          "reference_point_mm": [
+            16020.918792764576,
+            2697.5375124389047,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2782.495980261794,
+          "id": "P01394",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18298.896551719656,
+            1081.2413793075864,
+            -520.0
+          ],
+          "reference_point_mm": [
+            16178.629504918197,
+            2883.1158284357334,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2789.543863758426,
+          "id": "P01395",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18303.896551729107,
+            1076.2413793081155,
+            -479.0
+          ],
+          "reference_point_mm": [
+            16178.259004760313,
+            2882.67986061568,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2789.543863758426,
+          "id": "P01396",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18303.896551729107,
+            1076.2413793081155,
+            471.0
+          ],
+          "reference_point_mm": [
+            16178.259004760313,
+            2882.67986061568,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2801.012878287381,
+          "id": "P01397",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18324.896551724138,
+            1083.241379310345,
+            -515.0
+          ],
+          "reference_point_mm": [
+            16190.519594622308,
+            2897.106906113392,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2823.8729333800966,
+          "id": "P01398",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18354.896551724138,
+            1083.241379310345,
+            -515.0
+          ],
+          "reference_point_mm": [
+            16203.100190660909,
+            2911.9105031246445,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2850.598830851676,
+          "id": "P01399",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18566.482758616206,
+            1223.0344827558622,
+            -520.0
+          ],
+          "reference_point_mm": [
+            18353.392568878236,
+            4065.657613860367,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2855.958605239909,
+          "id": "P01400",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18571.482758625658,
+            1218.03448275639,
+            -479.0
+          ],
+          "reference_point_mm": [
+            18357.99191084736,
+            4066.0023921189218,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2855.958605239909,
+          "id": "P01401",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18571.482758625658,
+            1218.03448275639,
+            471.0
+          ],
+          "reference_point_mm": [
+            18357.99191084736,
+            4066.0023921189218,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2850.547998958272,
+          "id": "P01402",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18592.48275862069,
+            1225.034482758621,
+            -515.0
+          ],
+          "reference_point_mm": [
+            18379.39636870811,
+            4067.6069241924415,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2852.7905823842357,
+          "id": "P01403",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18622.48275862069,
+            1225.034482758621,
+            -515.0
+          ],
+          "reference_point_mm": [
+            18409.228729360693,
+            4069.843233086938,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2729.2052638758123,
+          "id": "P01404",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18834.06896551276,
+            1364.8275862041385,
+            -520.0
+          ],
+          "reference_point_mm": [
+            18630.053282485413,
+            4086.3967977889415,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2734.565038264045,
+          "id": "P01405",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18839.068965522216,
+            1359.8275862046662,
+            -479.0
+          ],
+          "reference_point_mm": [
+            18634.65262445454,
+            4086.741576047496,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2734.565038264045,
+          "id": "P01406",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18839.068965522216,
+            1359.8275862046662,
+            471.0
+          ],
+          "reference_point_mm": [
+            18634.65262445454,
+            4086.741576047496,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2729.154431982408,
+          "id": "P01407",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18860.068965517243,
+            1366.8275862068967,
+            -515.0
+          ],
+          "reference_point_mm": [
+            18656.057082315285,
+            4088.3461081210157,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2731.397015408371,
+          "id": "P01408",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18890.068965517243,
+            1366.8275862068967,
+            -515.0
+          ],
+          "reference_point_mm": [
+            18685.889442967873,
+            4090.582417015512,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2607.8116968999484,
+          "id": "P01409",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19101.65517240931,
+            1506.6206896524138,
+            -520.0
+          ],
+          "reference_point_mm": [
+            18906.71399609259,
+            4107.135981717515,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2613.171471288182,
+          "id": "P01410",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19106.655172418763,
+            1501.6206896529407,
+            -479.0
+          ],
+          "reference_point_mm": [
+            18911.313338061707,
+            4107.48075997607,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2613.171471288182,
+          "id": "P01411",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19106.655172418763,
+            1501.6206896529407,
+            471.0
+          ],
+          "reference_point_mm": [
+            18911.313338061707,
+            4107.48075997607,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2607.760865006543,
+          "id": "P01412",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19127.655172413793,
+            1508.6206896551726,
+            -515.0
+          ],
+          "reference_point_mm": [
+            18932.717795922457,
+            4109.085292049589,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2610.0034484325065,
+          "id": "P01413",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19157.655172413793,
+            1508.6206896551726,
+            -515.0
+          ],
+          "reference_point_mm": [
+            18962.550156575046,
+            4111.321600944086,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2486.4181299240827,
+          "id": "P01414",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19369.241379305862,
+            1648.4137931006896,
+            -520.0
+          ],
+          "reference_point_mm": [
+            19183.37470969976,
+            4127.875165646088,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2491.7779043123182,
+          "id": "P01415",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19374.241379315314,
+            1643.413793101216,
+            -479.0
+          ],
+          "reference_point_mm": [
+            19187.97405166888,
+            4128.2199439046435,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2491.7779043123182,
+          "id": "P01416",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19374.241379315314,
+            1643.413793101216,
+            471.0
+          ],
+          "reference_point_mm": [
+            19187.97405166888,
+            4128.2199439046435,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2486.367298030679,
+          "id": "P01417",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19395.241379310344,
+            1650.4137931034484,
+            -515.0
+          ],
+          "reference_point_mm": [
+            19209.37850952963,
+            4129.824475978163,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2488.6098814566426,
+          "id": "P01418",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19425.241379310344,
+            1650.4137931034484,
+            -515.0
+          ],
+          "reference_point_mm": [
+            19239.210870182218,
+            4132.0607848726595,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2365.0245629482188,
+          "id": "P01419",
+          "kind": "P17 folded tread",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19636.827586202413,
+            1790.2068965489657,
+            -520.0
+          ],
+          "reference_point_mm": [
+            19460.035423306934,
+            4148.614349574662,
+            -520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2370.384337336452,
+          "id": "P01420",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19641.827586211868,
+            1785.206896549494,
+            -479.0
+          ],
+          "reference_point_mm": [
+            19464.634765276056,
+            4148.959127833217,
+            -479.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2370.384337336452,
+          "id": "P01421",
+          "kind": "P17 seat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19641.827586211868,
+            1785.206896549494,
+            471.0
+          ],
+          "reference_point_mm": [
+            19464.634765276056,
+            4148.959127833217,
+            471.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2364.973731054815,
+          "id": "P01422",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19662.827586206895,
+            1792.2068965517246,
+            -515.0
+          ],
+          "reference_point_mm": [
+            19486.039223136802,
+            4150.563659906737,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2367.2163144807782,
+          "id": "P01423",
+          "kind": "traction bead",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19692.827586206895,
+            1792.2068965517246,
+            -515.0
+          ],
+          "reference_point_mm": [
+            19515.87158378939,
+            4152.799968801233,
+            -515.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 642.5484758776828,
+          "id": "P00203",
+          "kind": "ramp handrail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14391.855665557445,
+            37.967362665438145,
+            -665.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1423.5109477283409,
+          "id": "P00207",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19445.857142860492,
+            2682.1155069521024,
+            -665.0
+          ],
+          "reference_point_mm": [
+            -19339.445740925385,
+            4101.64360876645,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1787.2463172180214,
+          "id": "P00208",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18378.71428571359,
+            2116.6398073917867,
+            -665.0
+          ],
+          "reference_point_mm": [
+            -17016.829309851702,
+            3274.015593785749,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1359.559954370822,
+          "id": "P00209",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17321.571428570733,
+            1556.4630769057762,
+            -665.0
+          ],
+          "reference_point_mm": [
+            -16381.773436645854,
+            2538.9003542434984,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1033.599903128321,
+          "id": "P00210",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16264.428571427878,
+            996.2863464197693,
+            -665.0
+          ],
+          "reference_point_mm": [
+            -15549.950986021739,
+            1743.180274430359,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 798.5545110557338,
+          "id": "P00211",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15207.285714285026,
+            436.1096159337611,
+            -665.0
+          ],
+          "reference_point_mm": [
+            -14733.728122493898,
+            1079.0967965092755,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 642.5484758776828,
+          "id": "P00214",
+          "kind": "ramp handrail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14391.855665557445,
+            37.967362665438145,
+            635.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1423.5109477283409,
+          "id": "P00218",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19445.857142860492,
+            2682.1155069521024,
+            635.0
+          ],
+          "reference_point_mm": [
+            -19339.445740925385,
+            4101.64360876645,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1787.2463172180214,
+          "id": "P00219",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18378.71428571359,
+            2116.6398073917867,
+            635.0
+          ],
+          "reference_point_mm": [
+            -17016.829309851702,
+            3274.015593785749,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1359.559954370822,
+          "id": "P00220",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17321.571428570733,
+            1556.4630769057762,
+            635.0
+          ],
+          "reference_point_mm": [
+            -16381.773436645854,
+            2538.9003542434984,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1033.599903128321,
+          "id": "P00221",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16264.428571427878,
+            996.2863464197693,
+            635.0
+          ],
+          "reference_point_mm": [
+            -15549.950986021739,
+            1743.180274430359,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 798.5545110557338,
+          "id": "P00222",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -15207.285714285026,
+            436.1096159337611,
+            635.0
+          ],
+          "reference_point_mm": [
+            -14733.728122493898,
+            1079.0967965092755,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 642.5484758776832,
+          "id": "P00225",
+          "kind": "ramp handrail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            13885.855665557443,
+            37.96736266543667,
+            -664.9999999999991
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -664.9999999999991
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 798.5545110557306,
+          "id": "P00230",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14701.285714285019,
+            436.1096159337598,
+            -665.0
+          ],
+          "reference_point_mm": [
+            14227.728122493892,
+            1079.0967965092716,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1033.599903128319,
+          "id": "P00231",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            15758.428571427878,
+            996.2863464197693,
+            -665.0
+          ],
+          "reference_point_mm": [
+            15043.95098602174,
+            1743.180274430358,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1359.559954370822,
+          "id": "P00232",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16815.571428570736,
+            1556.4630769057771,
+            -665.0
+          ],
+          "reference_point_mm": [
+            15875.773436645857,
+            2538.9003542434994,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1787.24631721803,
+          "id": "P00233",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17872.714285713602,
+            2116.639807391787,
+            -665.0
+          ],
+          "reference_point_mm": [
+            16510.829309851706,
+            3274.0155937857544,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1423.51094772834,
+          "id": "P00234",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18939.857142860496,
+            2682.115506952104,
+            -665.0
+          ],
+          "reference_point_mm": [
+            18833.44574092539,
+            4101.643608766451,
+            -665.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 642.5484758776832,
+          "id": "P00236",
+          "kind": "ramp handrail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            13885.855665557443,
+            37.96736266543667,
+            635.0000000000009
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            635.0000000000009
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 798.5545110557306,
+          "id": "P00241",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14701.285714285019,
+            436.1096159337598,
+            635.0
+          ],
+          "reference_point_mm": [
+            14227.728122493892,
+            1079.0967965092716,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1033.599903128319,
+          "id": "P00242",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            15758.428571427878,
+            996.2863464197693,
+            635.0
+          ],
+          "reference_point_mm": [
+            15043.95098602174,
+            1743.180274430358,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1359.559954370822,
+          "id": "P00243",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16815.571428570736,
+            1556.4630769057771,
+            635.0
+          ],
+          "reference_point_mm": [
+            15875.773436645857,
+            2538.9003542434994,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1787.24631721803,
+          "id": "P00244",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17872.714285713602,
+            2116.639807391787,
+            635.0
+          ],
+          "reference_point_mm": [
+            16510.829309851706,
+            3274.0155937857544,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1423.51094772834,
+          "id": "P00245",
+          "kind": "ramp guard support",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18939.857142860496,
+            2682.115506952104,
+            635.0
+          ],
+          "reference_point_mm": [
+            18833.44574092539,
+            4101.643608766451,
+            635.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1543.8312768238238,
+          "id": "P00753",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14813.8565683901,
+            -758.4156640809543,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1190.3870411586702,
+          "id": "P00754",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14648.366018259647,
+            -446.10859476864334,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1543.8312768238238,
+          "id": "P00757",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14813.8565683901,
+            -758.4156640809543,
+            580.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            580.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1190.3870411586702,
+          "id": "P00758",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -14648.366018259647,
+            -446.10859476864334,
+            580.0
+          ],
+          "reference_point_mm": [
+            -14091.0,
+            605.7300000014291,
+            580.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1543.8312768238243,
+          "id": "P00793",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14307.8565683901,
+            -758.4156640809551,
+            -609.9999999999982
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -609.9999999999982
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1190.3870411586718,
+          "id": "P00794",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14142.366018259647,
+            -446.10859476864516,
+            -609.9999999999982
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            -609.9999999999982
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1543.8312768238243,
+          "id": "P00797",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14307.8565683901,
+            -758.4156640809551,
+            580.0000000000017
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            580.0000000000018
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1190.3870411586718,
+          "id": "P00798",
+          "kind": "waist rail",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            14142.366018259647,
+            -446.10859476864516,
+            580.0000000000017
+          ],
+          "reference_point_mm": [
+            13585.0,
+            605.7300000014291,
+            580.0000000000018
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1959.8591124279053,
+          "id": "P00993",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16664.20689655205,
+            96.89655172617444,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -15309.45115194952,
+            1513.1185022103307,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2042.3668010741892,
+          "id": "P00994",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16931.7931034486,
+            238.6896551744498,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -15520.003787168076,
+            1714.5328299617272,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2124.874489720471,
+          "id": "P00995",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17199.37931034515,
+            380.482758622727,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -15730.556422386633,
+            1915.9471577131244,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2207.382178366757,
+          "id": "P00996",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17466.965517241704,
+            522.2758620710024,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -15941.10905760519,
+            2117.361485464522,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2289.8898670130416,
+          "id": "P00997",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17734.551724138255,
+            664.0689655192778,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -16151.661692823745,
+            2318.775813215919,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2372.3975556593273,
+          "id": "P00998",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18002.13793103481,
+            805.8620689675549,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -16362.214328042302,
+            2520.190140967318,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2462.084442998831,
+          "id": "P00999",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18269.72413793136,
+            947.6551724158303,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2573.2802193074062,
+          "id": "P01000",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18537.31034482791,
+            1089.4482758641066,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -16576.466092082508,
+            2755.839857562147,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2685.3597510327254,
+          "id": "P01001",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18804.89655172446,
+            1231.24137931238,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -16758.64748997884,
+            2970.212848247885,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2701.018516335482,
+          "id": "P01002",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19072.482758621012,
+            1373.034482760659,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -18870.57411335586,
+            4066.49581059782,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2579.624949359622,
+          "id": "P01003",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19340.068965517567,
+            1514.8275862089317,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -19147.234826963035,
+            4087.234994526394,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2458.231382383756,
+          "id": "P01004",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19607.655172414117,
+            1656.620689657209,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -19423.895540570207,
+            4107.974178454968,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2336.8378154078946,
+          "id": "P01005",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19875.241379310668,
+            1798.4137931054825,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -19700.55625417738,
+            4128.713362383542,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2215.444248432028,
+          "id": "P01006",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20142.827586207222,
+            1940.2068965537605,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -19977.216967784556,
+            4149.452546312115,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2971.3457897289964,
+          "id": "P01009",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19117.999999999873,
+            1105.3608247385152,
+            -562.0
+          ],
+          "reference_point_mm": [
+            -18895.88363930478,
+            4068.393076411082,
+            -562.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2549.59973069757,
+          "id": "P01010",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17893.00000000011,
+            456.23711339843186,
+            -562.0
+          ],
+          "reference_point_mm": [
+            -16130.58511022744,
+            2298.613986646875,
+            -562.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1959.8591124279053,
+          "id": "P01029",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16664.20689655205,
+            96.89655172617444,
+            520.0
+          ],
+          "reference_point_mm": [
+            -15309.45115194952,
+            1513.1185022103307,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2042.3668010741892,
+          "id": "P01030",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -16931.7931034486,
+            238.6896551744498,
+            520.0
+          ],
+          "reference_point_mm": [
+            -15520.003787168076,
+            1714.5328299617272,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2124.874489720471,
+          "id": "P01031",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17199.37931034515,
+            380.482758622727,
+            520.0
+          ],
+          "reference_point_mm": [
+            -15730.556422386633,
+            1915.9471577131244,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2207.382178366757,
+          "id": "P01032",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17466.965517241704,
+            522.2758620710024,
+            520.0
+          ],
+          "reference_point_mm": [
+            -15941.10905760519,
+            2117.361485464522,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2289.8898670130416,
+          "id": "P01033",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17734.551724138255,
+            664.0689655192778,
+            520.0
+          ],
+          "reference_point_mm": [
+            -16151.661692823745,
+            2318.775813215919,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2372.3975556593273,
+          "id": "P01034",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18002.13793103481,
+            805.8620689675549,
+            520.0
+          ],
+          "reference_point_mm": [
+            -16362.214328042302,
+            2520.190140967318,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2462.084442998831,
+          "id": "P01035",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18269.72413793136,
+            947.6551724158303,
+            520.0
+          ],
+          "reference_point_mm": [
+            -16437.0,
+            2591.7300000014293,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2573.2802193074062,
+          "id": "P01036",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18537.31034482791,
+            1089.4482758641066,
+            520.0
+          ],
+          "reference_point_mm": [
+            -16576.466092082508,
+            2755.839857562147,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2685.3597510327254,
+          "id": "P01037",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -18804.89655172446,
+            1231.24137931238,
+            520.0
+          ],
+          "reference_point_mm": [
+            -16758.64748997884,
+            2970.212848247885,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2701.018516335482,
+          "id": "P01038",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19072.482758621012,
+            1373.034482760659,
+            520.0
+          ],
+          "reference_point_mm": [
+            -18870.57411335586,
+            4066.49581059782,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2579.624949359622,
+          "id": "P01039",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19340.068965517567,
+            1514.8275862089317,
+            520.0
+          ],
+          "reference_point_mm": [
+            -19147.234826963035,
+            4087.234994526394,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2458.231382383756,
+          "id": "P01040",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19607.655172414117,
+            1656.620689657209,
+            520.0
+          ],
+          "reference_point_mm": [
+            -19423.895540570207,
+            4107.974178454968,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2336.8378154078946,
+          "id": "P01041",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19875.241379310668,
+            1798.4137931054825,
+            520.0
+          ],
+          "reference_point_mm": [
+            -19700.55625417738,
+            4128.713362383542,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2215.444248432028,
+          "id": "P01042",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -20142.827586207222,
+            1940.2068965537605,
+            520.0
+          ],
+          "reference_point_mm": [
+            -19977.216967784556,
+            4149.452546312115,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2971.3457897289964,
+          "id": "P01045",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -19117.999999999873,
+            1105.3608247385152,
+            524.0
+          ],
+          "reference_point_mm": [
+            -18895.88363930478,
+            4068.393076411082,
+            524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2549.59973069757,
+          "id": "P01046",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            -17893.00000000011,
+            456.23711339843186,
+            524.0
+          ],
+          "reference_point_mm": [
+            -16130.58511022744,
+            2298.613986646875,
+            524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1959.8591124279037,
+          "id": "P01443",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16158.20689655205,
+            96.89655172617444,
+            -524.0
+          ],
+          "reference_point_mm": [
+            14803.451151949525,
+            1513.1185022103302,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2042.3668010741872,
+          "id": "P01444",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16425.7931034486,
+            238.6896551744498,
+            -524.0
+          ],
+          "reference_point_mm": [
+            15014.003787168078,
+            1714.532829961726,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2124.87448972047,
+          "id": "P01445",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16693.37931034515,
+            380.482758622727,
+            -524.0
+          ],
+          "reference_point_mm": [
+            15224.556422386633,
+            1915.947157713123,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2207.3821783667568,
+          "id": "P01446",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16960.965517241704,
+            522.2758620710024,
+            -524.0
+          ],
+          "reference_point_mm": [
+            15435.10905760519,
+            2117.361485464521,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2289.88986701304,
+          "id": "P01447",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17228.551724138255,
+            664.0689655192787,
+            -524.0
+          ],
+          "reference_point_mm": [
+            15645.661692823745,
+            2318.775813215918,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2372.3975556593273,
+          "id": "P01448",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17496.13793103481,
+            805.8620689675531,
+            -524.0
+          ],
+          "reference_point_mm": [
+            15856.214328042302,
+            2520.190140967316,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2462.0844429988297,
+          "id": "P01449",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17763.72413793136,
+            947.6551724158303,
+            -524.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2573.2802193074062,
+          "id": "P01450",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18031.31034482791,
+            1089.4482758641066,
+            -524.0
+          ],
+          "reference_point_mm": [
+            16070.466092082508,
+            2755.839857562147,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2685.3597510327277,
+          "id": "P01451",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18298.896551724465,
+            1231.241379312382,
+            -524.0
+          ],
+          "reference_point_mm": [
+            16252.647489978843,
+            2970.2128482478884,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2701.018516335484,
+          "id": "P01452",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18566.482758621012,
+            1373.0344827606573,
+            -524.0
+          ],
+          "reference_point_mm": [
+            18364.57411335586,
+            4066.49581059782,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2579.6249493596206,
+          "id": "P01453",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18834.068965517563,
+            1514.8275862089326,
+            -524.0
+          ],
+          "reference_point_mm": [
+            18641.23482696303,
+            4087.2349945263936,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2458.231382383757,
+          "id": "P01454",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19101.655172414117,
+            1656.620689657208,
+            -524.0
+          ],
+          "reference_point_mm": [
+            18917.895540570207,
+            4107.974178454968,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2336.837815407892,
+          "id": "P01455",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19369.241379310668,
+            1798.4137931054852,
+            -524.0
+          ],
+          "reference_point_mm": [
+            19194.55625417738,
+            4128.713362383542,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2215.444248432026,
+          "id": "P01456",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19636.827586207226,
+            1940.2068965537624,
+            -524.0
+          ],
+          "reference_point_mm": [
+            19471.21696778456,
+            4149.452546312115,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2549.5997306975746,
+          "id": "P01462",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17387.000000000127,
+            456.2371133984419,
+            -562.0
+          ],
+          "reference_point_mm": [
+            15624.585110227454,
+            2298.613986646888,
+            -562.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2971.34578972899,
+          "id": "P01463",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18611.99999999989,
+            1105.3608247385234,
+            -562.0
+          ],
+          "reference_point_mm": [
+            18389.883639304797,
+            4068.3930764110837,
+            -562.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1959.8591124279037,
+          "id": "P01479",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16158.20689655205,
+            96.89655172617444,
+            520.0
+          ],
+          "reference_point_mm": [
+            14803.451151949525,
+            1513.1185022103302,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2042.3668010741872,
+          "id": "P01480",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16425.7931034486,
+            238.6896551744498,
+            520.0
+          ],
+          "reference_point_mm": [
+            15014.003787168078,
+            1714.532829961726,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2124.87448972047,
+          "id": "P01481",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16693.37931034515,
+            380.482758622727,
+            520.0
+          ],
+          "reference_point_mm": [
+            15224.556422386633,
+            1915.947157713123,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2207.3821783667568,
+          "id": "P01482",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            16960.965517241704,
+            522.2758620710024,
+            520.0
+          ],
+          "reference_point_mm": [
+            15435.10905760519,
+            2117.361485464521,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2289.88986701304,
+          "id": "P01483",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17228.551724138255,
+            664.0689655192787,
+            520.0
+          ],
+          "reference_point_mm": [
+            15645.661692823745,
+            2318.775813215918,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2372.3975556593273,
+          "id": "P01484",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17496.13793103481,
+            805.8620689675531,
+            520.0
+          ],
+          "reference_point_mm": [
+            15856.214328042302,
+            2520.190140967316,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2462.0844429988297,
+          "id": "P01485",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17763.72413793136,
+            947.6551724158303,
+            520.0
+          ],
+          "reference_point_mm": [
+            15931.000000000002,
+            2591.7300000014293,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2573.2802193074062,
+          "id": "P01486",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18031.31034482791,
+            1089.4482758641066,
+            520.0
+          ],
+          "reference_point_mm": [
+            16070.466092082508,
+            2755.839857562147,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2685.3597510327277,
+          "id": "P01487",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18298.896551724465,
+            1231.241379312382,
+            520.0
+          ],
+          "reference_point_mm": [
+            16252.647489978843,
+            2970.2128482478884,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2701.018516335484,
+          "id": "P01488",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18566.482758621012,
+            1373.0344827606573,
+            520.0
+          ],
+          "reference_point_mm": [
+            18364.57411335586,
+            4066.49581059782,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2579.6249493596206,
+          "id": "P01489",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18834.068965517563,
+            1514.8275862089326,
+            520.0
+          ],
+          "reference_point_mm": [
+            18641.23482696303,
+            4087.2349945263936,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2458.231382383757,
+          "id": "P01490",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19101.655172414117,
+            1656.620689657208,
+            520.0
+          ],
+          "reference_point_mm": [
+            18917.895540570207,
+            4107.974178454968,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2336.837815407892,
+          "id": "P01491",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19369.241379310668,
+            1798.4137931054852,
+            520.0
+          ],
+          "reference_point_mm": [
+            19194.55625417738,
+            4128.713362383542,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2215.444248432026,
+          "id": "P01492",
+          "kind": "toe board",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            19636.827586207226,
+            1940.2068965537624,
+            520.0
+          ],
+          "reference_point_mm": [
+            19471.21696778456,
+            4149.452546312115,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2549.5997306975746,
+          "id": "P01498",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            17387.000000000127,
+            456.2371133984419,
+            524.0
+          ],
+          "reference_point_mm": [
+            15624.585110227454,
+            2298.613986646888,
+            524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2971.34578972899,
+          "id": "P01499",
+          "kind": "toe cleat",
+          "lower_mm": 0.0,
+          "member_point_mm": [
+            18611.99999999989,
+            1105.3608247385234,
+            524.0
+          ],
+          "reference_point_mm": [
+            18389.883639304797,
+            4068.3930764110837,
+            524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2429.2202660758308,
+          "id": "P01008",
+          "kind": "toe cleat",
+          "lower_mm": 5.000000000109139,
+          "member_point_mm": [
+            -20312.999999999873,
+            1738.5876288622255,
+            -562.0
+          ],
+          "reference_point_mm": [
+            -20131.40902977599,
+            4161.0111716488045,
+            -562.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2429.2202660758308,
+          "id": "P01044",
+          "kind": "toe cleat",
+          "lower_mm": 5.000000000109139,
+          "member_point_mm": [
+            -20312.999999999873,
+            1738.5876288622255,
+            524.0
+          ],
+          "reference_point_mm": [
+            -20131.40902977599,
+            4161.0111716488045,
+            524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2429.22026607583,
+          "id": "P01464",
+          "kind": "toe cleat",
+          "lower_mm": 5.000000000109139,
+          "member_point_mm": [
+            19806.999999999873,
+            1738.5876288622264,
+            -562.0
+          ],
+          "reference_point_mm": [
+            19625.40902977599,
+            4161.0111716488045,
+            -562.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 2429.22026607583,
+          "id": "P01500",
+          "kind": "toe cleat",
+          "lower_mm": 5.000000000109139,
+          "member_point_mm": [
+            19806.999999999873,
+            1738.5876288622264,
+            524.0
+          ],
+          "reference_point_mm": [
+            19625.40902977599,
+            4161.0111716488045,
+            524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1891.2034774561655,
+          "id": "P01442",
+          "kind": "toe board",
+          "lower_mm": 44.896551723529164,
+          "member_point_mm": [
+            15890.620689655498,
+            -44.896551722100014,
+            -524.0
+          ],
+          "reference_point_mm": [
+            14758.0,
+            1469.6400000014291,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1891.2034774561655,
+          "id": "P01478",
+          "kind": "toe board",
+          "lower_mm": 44.896551723529164,
+          "member_point_mm": [
+            15890.620689655498,
+            -44.896551722100014,
+            520.0
+          ],
+          "reference_point_mm": [
+            14758.0,
+            1469.6400000014291,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1891.2034774561664,
+          "id": "P00992",
+          "kind": "toe board",
+          "lower_mm": 44.896551723530074,
+          "member_point_mm": [
+            -16396.620689655498,
+            -44.896551722100924,
+            -524.0
+          ],
+          "reference_point_mm": [
+            -15264.0,
+            1469.6400000014291,
+            -524.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 1891.2034774561664,
+          "id": "P01028",
+          "kind": "toe board",
+          "lower_mm": 44.896551723530074,
+          "member_point_mm": [
+            -16396.620689655498,
+            -44.896551722100924,
+            520.0
+          ],
+          "reference_point_mm": [
+            -15264.0,
+            1469.6400000014291,
+            520.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 50.00000000142927,
+          "id": "P01618",
+          "kind": "rail_end_seat",
+          "lower_mm": 50.00000000142916,
+          "member_point_mm": [
+            -10455.0,
+            -50.0,
+            -1830.0
+          ],
+          "reference_point_mm": [
+            -10455.0,
+            1.4292709238361567e-09,
+            -1830.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 50.00000000142927,
+          "id": "P01621",
+          "kind": "rail_end_seat",
+          "lower_mm": 50.00000000142916,
+          "member_point_mm": [
+            -10455.0,
+            -50.0,
+            1820.0
+          ],
+          "reference_point_mm": [
+            -10455.0,
+            1.4292709238361567e-09,
+            1820.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 50.00000000142927,
+          "id": "P01741",
+          "kind": "rail_end_seat",
+          "lower_mm": 50.00000000142916,
+          "member_point_mm": [
+            47.0,
+            -50.0,
+            -1830.0
+          ],
+          "reference_point_mm": [
+            47.0,
+            1.4292709238361567e-09,
+            -1830.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 50.00000000142927,
+          "id": "P01744",
+          "kind": "rail_end_seat",
+          "lower_mm": 50.00000000142916,
+          "member_point_mm": [
+            47.0,
+            -50.0,
+            1820.0
+          ],
+          "reference_point_mm": [
+            47.0,
+            1.4292709238361567e-09,
+            1820.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 50.00000000142927,
+          "id": "P01864",
+          "kind": "rail_end_seat",
+          "lower_mm": 50.00000000142916,
+          "member_point_mm": [
+            10549.0,
+            -50.0,
+            -1830.0
+          ],
+          "reference_point_mm": [
+            10549.0,
+            1.4292709238361567e-09,
+            -1830.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 50.00000000142927,
+          "id": "P01867",
+          "kind": "rail_end_seat",
+          "lower_mm": 50.00000000142916,
+          "member_point_mm": [
+            10549.0,
+            -50.0,
+            1820.0
+          ],
+          "reference_point_mm": [
+            10549.0,
+            1.4292709238361567e-09,
+            1820.0
+          ],
+          "solutions": 4
+        }
+      ],
+      "reference_id": "P02511",
+      "screened": 2492,
+      "tied_ids": [
+        "P01618",
+        "P01621",
+        "P01741",
+        "P01744",
+        "P01864",
+        "P01867"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 37,
+      "kind": "parapet base",
+      "minimum": {
+        "distance_mm": 420.0,
+        "id": "P01918",
+        "kind": "tower post",
+        "lower_mm": 420.0,
+        "member_point_mm": [
+          -20698.0,
+          4422.0,
+          -610.0
+        ],
+        "reference_point_mm": [
+          -20278.0,
+          4422.0,
+          -610.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 420.0,
+      "nearest_skipped_lower_mm": 430.0,
+      "pairs": [
+        {
+          "distance_mm": 430.0040402436858,
+          "id": "P02005",
+          "kind": "P16 grate edge",
+          "lower_mm": 400.0,
+          "member_point_mm": [
+            -20678.0,
+            4685.0,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -20251.436890045545,
+            4630.71014964216,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 430.0040402436858,
+          "id": "P02006",
+          "kind": "P16 grate edge",
+          "lower_mm": 400.0,
+          "member_point_mm": [
+            -20678.0,
+            4685.0,
+            605.0
+          ],
+          "reference_point_mm": [
+            -20251.436890045545,
+            4630.71014964216,
+            605.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 430.0040402436858,
+          "id": "P02008",
+          "kind": "P16 grate end",
+          "lower_mm": 400.0,
+          "member_point_mm": [
+            -20678.0,
+            4685.0,
+            -605.0
+          ],
+          "reference_point_mm": [
+            -20251.436890045545,
+            4630.71014964216,
+            -605.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02009",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -567.4677419354839
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -567.4677419354839
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02010",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -528.4354838709678
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -528.4354838709678
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02011",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -489.4032258064516
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -489.4032258064516
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02012",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -450.3709677419355
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -450.3709677419355
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02013",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -411.3387096774194
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -411.3387096774194
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02014",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -372.3064516129032
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -372.3064516129032
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02015",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -333.2741935483871
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -333.2741935483871
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02016",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -294.241935483871
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -294.241935483871
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02017",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -255.2096774193549
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -255.2096774193549
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02018",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -216.1774193548387
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -216.1774193548387
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02019",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -177.1451612903226
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -177.1451612903226
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02020",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -138.1129032258065
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -138.1129032258065
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02021",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -99.0806451612904
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -99.0806451612904
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02022",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -60.0483870967741
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -60.0483870967741
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02023",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            -21.016129032258
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            -21.016129032258
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02024",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            18.016129032258
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            18.016129032258
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02025",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            57.0483870967741
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            57.0483870967741
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02026",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            96.0806451612902
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            96.0806451612902
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02027",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            135.1129032258065
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            135.1129032258065
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02028",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            174.1451612903226
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            174.1451612903226
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02029",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            213.1774193548387
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            213.1774193548387
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02030",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            252.2096774193549
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            252.2096774193549
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02031",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            291.241935483871
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            291.241935483871
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02032",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            330.2741935483871
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            330.2741935483871
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02033",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            369.3064516129032
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            369.3064516129032
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02034",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            408.3387096774193
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            408.3387096774193
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02035",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            447.3709677419354
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            447.3709677419354
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02036",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            486.4032258064517
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            486.4032258064517
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02037",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            525.4354838709678
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            525.4354838709678
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 434.96402980230397,
+          "id": "P02038",
+          "kind": "P16 grate bearing",
+          "lower_mm": 405.0,
+          "member_point_mm": [
+            -20683.0,
+            4685.0,
+            564.4677419354839
+          ],
+          "reference_point_mm": [
+            -20251.516590761225,
+            4630.083929733247,
+            564.4677419354839
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 420.0,
+          "id": "P01918",
+          "kind": "tower post",
+          "lower_mm": 420.0,
+          "member_point_mm": [
+            -20698.0,
+            4422.0,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -20278.0,
+            4422.0,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 453.8841354277264,
+          "id": "P01919",
+          "kind": "P16 cap",
+          "lower_mm": 420.0,
+          "member_point_mm": [
+            -20698.0,
+            4717.0,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -20247.747885491215,
+            4659.695185426155,
+            -610.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 420.0,
+          "id": "P01937",
+          "kind": "tower post",
+          "lower_mm": 420.0,
+          "member_point_mm": [
+            -20698.0,
+            4422.0,
+            690.0
+          ],
+          "reference_point_mm": [
+            -20278.0,
+            4422.0,
+            690.0
+          ],
+          "solutions": 2
+        },
+        {
+          "distance_mm": 453.8841354277264,
+          "id": "P01938",
+          "kind": "P16 cap",
+          "lower_mm": 420.0,
+          "member_point_mm": [
+            -20698.0,
+            4717.0,
+            690.0
+          ],
+          "reference_point_mm": [
+            -20247.747885491215,
+            4659.695185426155,
+            690.0
+          ],
+          "solutions": 2
+        }
+      ],
+      "reference_id": "P02512",
+      "screened": 2492,
+      "tied_ids": [
+        "P01918",
+        "P01937"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "sound barrier post",
+      "minimum": {
+        "distance_mm": 1292.9423807734047,
+        "id": "P02129",
+        "kind": "P16 post",
+        "lower_mm": 1292.9423807734047,
+        "member_point_mm": [
+          -20718.0,
+          5522.0,
+          -610.0
+        ],
+        "reference_point_mm": [
+          -20108.0,
+          5522.0,
+          -1750.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 1292.9423807734047,
+      "nearest_skipped_lower_mm": 1312.2880781291888,
+      "pairs": [
+        {
+          "distance_mm": 1292.9423807734047,
+          "id": "P02129",
+          "kind": "P16 post",
+          "lower_mm": 1292.9423807734047,
+          "member_point_mm": [
+            -20718.0,
+            5522.0,
+            -610.0
+          ],
+          "reference_point_mm": [
+            -20108.0,
+            5522.0,
+            -1750.0
+          ],
+          "solutions": 2
+        }
+      ],
+      "reference_id": "P02513",
+      "screened": 2492,
+      "tied_ids": [
+        "P02129"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "sound barrier post",
+      "minimum": {
+        "distance_mm": 610.0,
+        "id": "P02149",
+        "kind": "P16 return",
+        "lower_mm": 610.0,
+        "member_point_mm": [
+          -20718.0,
+          5525.0,
+          -50.0
+        ],
+        "reference_point_mm": [
+          -20108.0,
+          5525.0,
+          -50.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 610.0,
+      "nearest_skipped_lower_mm": 708.3078426785912,
+      "pairs": [
+        {
+          "distance_mm": 610.0,
+          "id": "P02149",
+          "kind": "P16 return",
+          "lower_mm": 610.0,
+          "member_point_mm": [
+            -20718.0,
+            5525.0,
+            -50.0
+          ],
+          "reference_point_mm": [
+            -20108.0,
+            5525.0,
+            -50.0
+          ],
+          "solutions": 4
+        }
+      ],
+      "reference_id": "P02514",
+      "screened": 2492,
+      "tied_ids": [
+        "P02149"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "sound barrier post",
+      "minimum": {
+        "distance_mm": 1292.9423807734047,
+        "id": "P02139",
+        "kind": "P16 post",
+        "lower_mm": 1292.9423807734047,
+        "member_point_mm": [
+          -20718.0,
+          5525.0,
+          610.0
+        ],
+        "reference_point_mm": [
+          -20108.0,
+          5525.0,
+          1750.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 1292.9423807734047,
+      "nearest_skipped_lower_mm": 1312.2880781291888,
+      "pairs": [
+        {
+          "distance_mm": 1292.9423807734047,
+          "id": "P02139",
+          "kind": "P16 post",
+          "lower_mm": 1292.9423807734047,
+          "member_point_mm": [
+            -20718.0,
+            5525.0,
+            610.0
+          ],
+          "reference_point_mm": [
+            -20108.0,
+            5525.0,
+            1750.0
+          ],
+          "solutions": 2
+        }
+      ],
+      "reference_id": "P02515",
+      "screened": 2492,
+      "tied_ids": [
+        "P02139"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 2,
+      "kind": "sound screen",
+      "minimum": {
+        "distance_mm": 645.0,
+        "id": "P02129",
+        "kind": "P16 post",
+        "lower_mm": 645.0,
+        "member_point_mm": [
+          -20718.0,
+          5522.0,
+          -570.0
+        ],
+        "reference_point_mm": [
+          -20073.0,
+          5522.0,
+          -570.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 645.0,
+      "nearest_skipped_lower_mm": 685.0,
+      "pairs": [
+        {
+          "distance_mm": 645.0,
+          "id": "P02129",
+          "kind": "P16 post",
+          "lower_mm": 645.0,
+          "member_point_mm": [
+            -20718.0,
+            5522.0,
+            -570.0
+          ],
+          "reference_point_mm": [
+            -20073.0,
+            5522.0,
+            -570.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 645.0,
+          "id": "P02149",
+          "kind": "P16 return",
+          "lower_mm": 645.0,
+          "member_point_mm": [
+            -20718.0,
+            5522.0,
+            -50.0
+          ],
+          "reference_point_mm": [
+            -20073.0,
+            5522.0,
+            -50.0
+          ],
+          "solutions": 4
+        }
+      ],
+      "reference_id": "P02516",
+      "screened": 2492,
+      "tied_ids": [
+        "P02129",
+        "P02149"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 2,
+      "kind": "sound screen",
+      "minimum": {
+        "distance_mm": 645.0,
+        "id": "P02139",
+        "kind": "P16 post",
+        "lower_mm": 645.0,
+        "member_point_mm": [
+          -20718.0,
+          5522.0,
+          610.0
+        ],
+        "reference_point_mm": [
+          -20073.0,
+          5522.0,
+          610.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 645.0,
+      "nearest_skipped_lower_mm": 685.0,
+      "pairs": [
+        {
+          "distance_mm": 645.0,
+          "id": "P02139",
+          "kind": "P16 post",
+          "lower_mm": 645.0,
+          "member_point_mm": [
+            -20718.0,
+            5522.0,
+            610.0
+          ],
+          "reference_point_mm": [
+            -20073.0,
+            5522.0,
+            610.0
+          ],
+          "solutions": 4
+        },
+        {
+          "distance_mm": 645.0,
+          "id": "P02149",
+          "kind": "P16 return",
+          "lower_mm": 645.0,
+          "member_point_mm": [
+            -20718.0,
+            5525.0,
+            50.0
+          ],
+          "reference_point_mm": [
+            -20073.0,
+            5525.0,
+            50.0
+          ],
+          "solutions": 4
+        }
+      ],
+      "reference_id": "P02517",
+      "screened": 2492,
+      "tied_ids": [
+        "P02139",
+        "P02149"
+      ]
+    }
+  ],
+  "step_sha256": "43bf7e90524b0d9203b718c863f9928f3dafd80b0f88de40262bcd4859aa6430"
+}

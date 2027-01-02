@@ -1,0 +1,464 @@
+{
+  "Head": "f9c77b33a152c00d4bccdb11259d867340a357b1",
+  "application_processes": {
+    "active_ansys": 0,
+    "active_cad_workers": 0,
+    "active_native_document_locks": 0,
+    "active_origin": 0,
+    "active_solidworks": 0,
+    "engineering_release": false,
+    "new_active_solidworks": 0,
+    "verified_utc": "2027-01-02T10:17:15.105151+00:00"
+  },
+  "audit_driver_hashes": {
+    "audit52.py": "9892f5a874964b38c1765559e47a5dab191a6d1c7382beee4f8ec3488ee578f5",
+    "b07focus.py": "3658f365f9929edb73ff9865a5dabd70e5fe35a0a4153ceb13267158abe416e1",
+    "baseline.py": "55bb5ac5402677eaf3295aaf16862292b024ee31e3b201808ef371eaf74e64f3",
+    "cad52.py": "2c671958430e1d44261ab326a3305da3bc53eddd6972496693f0af782ca9d62d",
+    "camera_check.py": "7d7971d66aa73061c3ea7bb79f250b599f3226af5c10845fae8a97e692e9b26a",
+    "casecheck52.py": "847449762e794181b5295c1a9a30ef81583c69b3ce6618517f70b10575a9ff46",
+    "check52.py": "b52a3da90ea7b82e075c6e7a72879ff15e87061734be681055204f41034d3df1",
+    "choose_b07.py": "5f51312fb541ecbdb946d3bd82aee56cef85785e2e5ba745f911ca33aae33627",
+    "choose_b08.py": "64ba50a0573082377a358685148991285abe5b690ff1c4528918e0d96e723fe2",
+    "field52.py": "ad3dac4b1007496cf3caed8cecc17da37ce1acb660413ec266e802bbc826e03f",
+    "frames52.ps1": "9b952be0504cdec0e26ceda693c0e5dd3c2ccaa2629f203ef6c3c918050f5279",
+    "gallery52.py": "432825cdf4b3197a3b550b66ac928f5d1731b02d08a41eed710001fa1b8101fc",
+    "geometry_lane.py": "5e42a5802fc19c049516aae7893d9c49eaeac1a10b029bccb3e92fe6106d26e5",
+    "members52.py": "58f36bc4aa38120587b88419899dbc657260cbfe7185b447f24ec1cf3931f37a",
+    "occt52.py": "3551f43a6a0c3c113db3941d0e634f51d849593db79ffc4e1e636396757c8545",
+    "publish52.py": "4bf9b5301785954c981a64494c7602f96ef7bc52977f7184e75bac773056e9da",
+    "report52.py": "139304571fc876bc31536bbced5be20a90afd784c5b5a7e9c45193320fe63442",
+    "resident52.py": "fec15c171fa53f929cbf0038b39b8f92455082ae01f8f1f60dd9a1d3c1a9fcb7",
+    "serial52.py": "f494a9d9b109f030384f59b202a5f702971d42311405780dd84ce8c45a85f46c",
+    "support52.py": "263b029a0fc47a5396e012a4890f54c4efa80927090e61bc834cd1ca0753817b",
+    "sw52.py": "3509434773200d61abf1e2ab196761cd238958cbb3e465ca6ae0c55a81796d7a",
+    "tests52.py": "b473d477029c1ee7303d246ec9600effcfe912e8f56e3aa228c9b2e2b76718dd",
+    "topology52.py": "24a2c02b5c945c7950aea0c954c8435dfa9fa3288c4e177033f766fe63b33c63",
+    "views52.py": "3867202760002e25f615b7f047b4dd02236dccc11cb164ad9b54c73d12dab8c7",
+    "witness52.py": "e9617d7d1040be81adda46ab7a465a115be93fb2d3e112b9e5d7fd4502331e1a"
+  },
+  "branch": "feature-intelligent-design-v3",
+  "engineering_release": false,
+  "external": {
+    "V5-B07": {
+      "by_extension": {
+        ".bmp": 46,
+        ".csv": 3,
+        ".dxf": 393,
+        ".json": 3,
+        ".pdf": 193,
+        ".png": 11,
+        ".sldasm": 24,
+        ".sldmat": 1,
+        ".sldprt": 265,
+        ".step": 3,
+        ".svg": 193
+      },
+      "bytes": 1218555913,
+      "cold_document_matches": 289,
+      "engineering_release": false,
+      "files": 1135,
+      "inventory": "evidence/V5_B07/external_inventory.json",
+      "inventory_sha256": "2ebe16988a6d987ac4aba2b0c4ec717ef7e7f414a5e9ee3cce725387c2cfd89c",
+      "native_format_note": "Comparative bytes at offsets 4-7 only. The prior OLE signature assumption was inapplicable. Integrity is verified by SW disk reopen and matching SHA-256 for each document.",
+      "native_format_reference_samples": {
+        ".sldasm": 49,
+        ".sldprt": 50
+      }
+    },
+    "V5-B08": {
+      "by_extension": {
+        ".bmp": 33,
+        ".csv": 3,
+        ".dxf": 422,
+        ".json": 3,
+        ".pdf": 207,
+        ".png": 8,
+        ".sldasm": 24,
+        ".sldmat": 1,
+        ".sldprt": 273,
+        ".step": 3,
+        ".svg": 207,
+        ".zip": 2
+      },
+      "bytes": 902610272,
+      "cold_document_matches": 297,
+      "engineering_release": false,
+      "files": 1186,
+      "inventory": "evidence/V5_B08/external_inventory.json",
+      "inventory_sha256": "f25f23d7f3094013fd197641cd643393b65a79ae0c654cdb936f627a2f931814",
+      "native_format_note": "Comparative bytes at offsets 4-7 only. The prior OLE signature assumption was inapplicable. Integrity is verified by SW disk reopen and matching SHA-256 for each document.",
+      "native_format_reference_samples": {
+        ".sldasm": 49,
+        ".sldprt": 50
+      }
+    }
+  },
+  "field_reader": {
+    "engineering_release": false,
+    "original_shell_folder_lookup_failed": true,
+    "profile_label": "@SCRATCH/reader",
+    "rerun_after_explicit_folder_redirect": true,
+    "solver_launched": false
+  },
+  "find_vendor_markers": [],
+  "front_rerender_4b": {
+    "active_solidworks_after": 0,
+    "application_processes": {
+      "active_ansys": 0,
+      "active_cad_workers": 0,
+      "active_native_document_locks": 0,
+      "active_origin": 0,
+      "active_solidworks": 0,
+      "engineering_release": false,
+      "new_active_solidworks": 0,
+      "verified_utc": "2027-01-02T12:03:01.932126+00:00"
+    },
+    "assembly_rebuilt": false,
+    "case_id": "V5-B08",
+    "connection_columns": {
+      "P02197": 211,
+      "P02198": 145
+    },
+    "crop_xyxy_inclusive": [
+      140,
+      700,
+      220,
+      760
+    ],
+    "documents_saved": 0,
+    "engineering_release": false,
+    "evidence": "evidence/V5_B08/front_rerender_4b.json",
+    "evidence_sha256": "68f246a1e774122238780d5ce67c7d77fad73f04c54ea2120515ede118125d26",
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "four_connected_rows_inclusive": [
+      713,
+      760
+    ],
+    "issue": "FAIL-03",
+    "max_abs_replay_channel_difference": 0,
+    "method": "6 x 6 uniform area average",
+    "native_grid_px": [
+      23040,
+      12960
+    ],
+    "native_sessions": [
+      17416,
+      30424,
+      19980
+    ],
+    "needs_rebuild_on_open": [
+      true,
+      true
+    ],
+    "output_px": [
+      3840,
+      2160
+    ],
+    "png_sha256": {
+      "renders/v5_b08_02_elev_front.png": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+      "renders/v5_b08_08_bridge_front.png": "79859a7b9a0afb61fcca60e5abb6009d7b1c12286ff037000440778ba5cb6cf3"
+    },
+    "read_only": true,
+    "rgb_pixels_independently_verified": 16588800,
+    "samples_per_pixel": 36,
+    "scale_per_axis": 6,
+    "source": "SolidWorks 2018 SP0 native orthographic tiles",
+    "status": "PASS_LOCAL_PIXEL_REVIEW",
+    "unchanged_camera": true,
+    "verified_utc": "2027-01-02T12:03:01.848573+00:00",
+    "white_gap_rows_after": [],
+    "white_gap_rows_before": [
+      716,
+      717,
+      718,
+      719
+    ]
+  },
+  "native_code_hashes": {
+    "__init__.py": "fab9a72812d8db76293c876bc9ea809b84acd773566abc56e2657a6ed040df5a",
+    "builder.py": "c98bc27481bd131a1406520ab1ecc1c863e04b40721648394a3bf328e887f342",
+    "bundle.py": "199f4df691da627bb74e09af617951886ee886262e26fae206674562f72c57c5",
+    "campaign.py": "776916ff9d03f14edf0b8a8317496ffff67271b7fe3477bcd59a04e023d1a00d",
+    "chronology.py": "65372a7e309437d2c60eea06c04eaad5bd4112df324d99ddc42a4740ba782ce5",
+    "com_driver.py": "6602797c0cc12ae6666c74292f18a5c99b9260c9e2332add0054e8947679d0b8",
+    "compiler.py": "56078e90828ce1a358763d8978b28f452ebb8d1f1728617bca4ca891c5f92ada",
+    "crosscheck.py": "e8654d6439816f9b11bddba884e31538ae4cc1c377bfc186e3738e0cab9e59b0",
+    "drawing_formats.py": "d8c39e2677c57a6e7983ea04df5454c7cec31c8fab1950154b49a4dfe85cd8f0",
+    "evidence.py": "83e434b0152cb35ce282cef5045fbc753656ace0de3483c8bf9ac6c3186b9edc",
+    "fabrication.py": "00deb25236d6f86af087c676d6c93c26230a211d75a895436580db1b2ae90020",
+    "features.py": "78b16d9a012d0ad7616ceca65dbbd6fe0a7d5333aee4f0b558f0384695664787",
+    "hierarchy.py": "3a08a2b77ea149e6575e453c8a3526f276e4b72ed9ce31003c2028a07c489124",
+    "manufacturing.py": "e08ee7a0707be4e6c7d6536ed68bc4bf0f1543fed06afc5726c6507aad3a0043",
+    "mates.py": "ee7ee8cdf6f71b0f3f5597591704c6faced93869e60dda6b78172c2fe4886a19",
+    "mfg_pack.py": "d3304c01aa401f8d761d6efd7ee2c47c9f52a291953566e3ea478073732a678b",
+    "occurrences.py": "93c39e1650f8dbf7c759e822948e4d4f36b4de0b2c7f536be6abf5219d03aeaa",
+    "part_cache.py": "1f69b05fa2e1184a7cfac0d5cb8d187e12e213dbacd740d3ce0c8986c0c92a9a",
+    "planes.py": "53ac27323a6112c5c715c7640ca5e0576a06203dea8aaadbce6e40df520b2943",
+    "proof.py": "fd4a224a36ef3da43069172cbc1391f44301942a7bf3d7d10a20c803bf61586f",
+    "r2_band.py": "57fcf42b4e16b2d1dba14e67217ad441d6d29c5814d95cb6a44fb91a3ccaa5ad",
+    "r2_campaign.py": "7a2cd7df824d5a40f0d3e8e927f2ca8401f6bced9b3e3d17c8319a03dd0c51d1",
+    "r2_comparison.py": "d2fee88acced769d27e9dd751697771849bc75df7bd0582c66ac9a13cc05f685",
+    "r2_geometry_checks.py": "3b1df61f1699c15de22ed76dc762cdd557448d313f27c014f1e967746ff10e93",
+    "r2_interfaces.py": "5e0b1087a99a249ef6ef4110638dca364b39df022213b889e59c9fbcea3d8486",
+    "r2_physics.py": "16e62839ffe8048a85c8e6aafc4a8e0f78e2bceed811d4a19a0e40fadae8e191",
+    "r2_report.py": "0870ed683f01eb5fcee8835cd3d790e0a55c19214a0649e3c3ad5660aa17c51d",
+    "r2_sections.py": "566218b604c763f05a616a16fca7273a837e4c3e04baf811decbc41120fe8a4a",
+    "r2_worker.py": "02b3c8f18d3b1dd3591c929ac03d7ed3c266428bf24b1f3daa5890d3a6eb875f",
+    "regeneration.py": "55caea9c1ee61d34ef87a086fed653df0aa38658de6b8d7c3222015fadd29669",
+    "rejected_diagnostic.py": "105698a23193b5da96c645ecb3544b4998dc261ec5609d5b1befc9988ce67714",
+    "run_m4_cad_sw_verify.py": "a9ddb82e73eff2e1f703d71b46e336a0054a2f1c64f76d83f398dfc2d3f3f38d",
+    "schema.py": "5ed0056428bccafd31e82b2e16770037eba4939d2b1745d0638c6941828e5c11",
+    "session.py": "20cd3b670754c391ad27e7d45d61cbc9aa74ae34a96bfbb260e686194b5dd15d",
+    "shop_audit.py": "99b7896f92c3746e724e88e50160ca9b90ee9b9cf206239f6d9291551fb4805e",
+    "shop_drawing.py": "3ec4811a66da66344be4a92bd727bc90febb28888aa4613647c3ef9266d31976",
+    "views.py": "8b00c4954af97e666d1c298fffae0d3ceb2662a05e30aa255ab6d66580a35da0",
+    "worker.py": "2bedac4db2ce6ba6b338149452e420c1d499b78f449b832671bb343f572b766c"
+  },
+  "pending": 0,
+  "plotter_started": false,
+  "preflight_utc": [
+    "2027-01-02T08:13:27.282315+00:00",
+    "2027-01-02T08:57:57.560483+00:00"
+  ],
+  "previous_pids_connected": 0,
+  "runs": {
+    "V5-B07": {
+      "engineering_release": false,
+      "lane_records": [
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:00:38.152194+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 26568,
+          "minimum_sampled_available_bytes": 4403580928,
+          "operation": "stock",
+          "other_apps": [],
+          "output": "independent_ap214.json",
+          "output_sha256": "0f4ef588de84264a4eb74c9bdb111d0ebc1e528949021fc58ef919290f7390fd",
+          "peak_sampled_process_tree_bytes": 584830976,
+          "started_utc": "2027-01-02T08:58:28.800949+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:36:25.068799+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 18620,
+          "minimum_sampled_available_bytes": 4140687360,
+          "operation": "independent",
+          "other_apps": [],
+          "output": "occt_independent.json",
+          "output_sha256": "83b6a1f0a4b37f8d71b47cc312e32b783038c31de15bebc97719cb875b5cad64",
+          "peak_sampled_process_tree_bytes": 579514368,
+          "started_utc": "2027-01-02T09:36:02.781653+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:37:20.453405+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 16268,
+          "minimum_sampled_available_bytes": 4218048512,
+          "operation": "vehicle",
+          "other_apps": [],
+          "output": "occt_vehicle.json",
+          "output_sha256": "cbc81f7e8aee48978d8fe661a0ad72c83135edc673512ef284022ed8b029b310",
+          "peak_sampled_process_tree_bytes": 413450240,
+          "started_utc": "2027-01-02T09:36:25.332424+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:38:25.163746+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 11460,
+          "minimum_sampled_available_bytes": 4173459456,
+          "operation": "scene",
+          "other_apps": [],
+          "output": "occt_scene.json",
+          "output_sha256": "d4764b7e3220ae2507a12847147daa916f926ae55d77cb34ea99417bcc7992ca",
+          "peak_sampled_process_tree_bytes": 411189248,
+          "started_utc": "2027-01-02T09:37:20.703793+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:38:59.483438+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 15624,
+          "minimum_sampled_available_bytes": 4121468928,
+          "operation": "boxes",
+          "other_apps": [],
+          "output": "occt_boxes.json",
+          "output_sha256": "d96d1274e3cf0af1bb5bca147c4b8431ded55ecf23be3d87533706806c7bbec3",
+          "peak_sampled_process_tree_bytes": 408936448,
+          "started_utc": "2027-01-02T09:38:25.403474+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:39:13.262429+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 22824,
+          "minimum_sampled_available_bytes": 4673982464,
+          "operation": "support",
+          "other_apps": [],
+          "output": "occt/cable_planes.json",
+          "output_sha256": "612e63b3b791a8de650302dfb3d33cd6ea3bae9bebedc035da792aa293985da6",
+          "peak_sampled_process_tree_bytes": 402731008,
+          "started_utc": "2027-01-02T09:38:59.736172+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:41:01.736358+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 29624,
+          "minimum_sampled_available_bytes": 4646162432,
+          "operation": "field",
+          "other_apps": [],
+          "output": "field_overlay/field_replay.json",
+          "output_sha256": "338dadca0b581db62d8ddb292c2365be87d629e6f74efbc25e45475d43353df3",
+          "peak_sampled_process_tree_bytes": 278601728,
+          "started_utc": "2027-01-02T09:40:40.827357+00:00"
+        },
+        {
+          "case_id": "V5-B07",
+          "ended_utc": "2027-01-02T09:41:35.779344+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 6840,
+          "minimum_sampled_available_bytes": 4482322432,
+          "operation": "witness",
+          "other_apps": [],
+          "output": "field_overlay/loaded_clearance.json",
+          "output_sha256": "5c482dd9ea726636c38059414b71d888b567a5d989e9c4bd389ec125e635f1bc",
+          "peak_sampled_process_tree_bytes": 410746880,
+          "started_utc": "2027-01-02T09:41:01.925098+00:00"
+        }
+      ],
+      "native_session_count": 1,
+      "observed_native_memory": [
+        {
+          "min_system_available_bytes": 3480268800,
+          "other_apps_observed": 0,
+          "peak_working_set_bytes": 1356951552,
+          "pid": 29652,
+          "sample_count": 135
+        }
+      ],
+      "received_utc": "2027-01-02T09:42:34.860877+00:00",
+      "sessions": [
+        {
+          "ended_utc": "2027-01-02T09:35:28.590582+00:00",
+          "exit_app_returned": true,
+          "exit_code": 0,
+          "finished_operations": true,
+          "pid": 29652,
+          "started_utc": "2027-01-02T09:01:34.429385+00:00",
+          "stopped": true
+        }
+      ]
+    },
+    "V5-B08": {
+      "engineering_release": false,
+      "lane_records": [
+        {
+          "case_id": "V5-B08",
+          "ended_utc": "2027-01-02T08:51:19.417722+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 28528,
+          "minimum_sampled_available_bytes": 4983414784,
+          "operation": "independent",
+          "other_apps": [],
+          "output": "occt_independent.json",
+          "output_sha256": "cbb962f1c754178cca3a0609fb462ecd6d3e68e57fa64b0c6a6ac5d45d252f43",
+          "peak_sampled_process_tree_bytes": 571895808,
+          "started_utc": "2027-01-02T08:50:50.945872+00:00"
+        },
+        {
+          "case_id": "V5-B08",
+          "ended_utc": "2027-01-02T08:52:20.376025+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 4132,
+          "minimum_sampled_available_bytes": 4777472000,
+          "operation": "vehicle",
+          "other_apps": [],
+          "output": "occt_vehicle.json",
+          "output_sha256": "ce91a887a98948334e846cb05f0d2878fa423424a7d4b72ee0bf4ed69dcf3fa5",
+          "peak_sampled_process_tree_bytes": 413696000,
+          "started_utc": "2027-01-02T08:51:19.668066+00:00"
+        },
+        {
+          "case_id": "V5-B08",
+          "ended_utc": "2027-01-02T08:53:36.306887+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 28748,
+          "minimum_sampled_available_bytes": 4828700672,
+          "operation": "scene",
+          "other_apps": [],
+          "output": "occt_scene.json",
+          "output_sha256": "c70af829affcb1243e3ac4dbb562dfad2e01ef7fb0f0d9ec5fc2ea1a488368b1",
+          "peak_sampled_process_tree_bytes": 412135424,
+          "started_utc": "2027-01-02T08:52:20.626628+00:00"
+        },
+        {
+          "case_id": "V5-B08",
+          "ended_utc": "2027-01-02T08:53:50.862208+00:00",
+          "engineering_release": false,
+          "exit_code": 0,
+          "launcher_pid": 22000,
+          "minimum_sampled_available_bytes": 4995428352,
+          "operation": "boxes",
+          "other_apps": [],
+          "output": "occt_boxes.json",
+          "output_sha256": "39753fce3cc875bc114c6791bb408872d6c27e5b78965a12064de6a96b38769a",
+          "peak_sampled_process_tree_bytes": 406286336,
+          "started_utc": "2027-01-02T08:53:36.576183+00:00"
+        }
+      ],
+      "native_session_count": 1,
+      "observed_native_memory": [
+        {
+          "min_system_available_bytes": 3722641408,
+          "other_apps_observed": 0,
+          "peak_working_set_bytes": 1376632832,
+          "pid": 19744,
+          "sample_count": 98
+        }
+      ],
+      "received_utc": "2027-01-02T08:55:21.300087+00:00",
+      "sessions": [
+        {
+          "ended_utc": "2027-01-02T08:50:26.891441+00:00",
+          "exit_app_returned": true,
+          "exit_code": 0,
+          "finished_operations": true,
+          "pid": 19744,
+          "started_utc": "2027-01-02T08:16:25.070234+00:00",
+          "stopped": true
+        }
+      ]
+    }
+  },
+  "scan_note": "Vendor check on all report and evidence text, readback properties, raw text in both manufacturing packages including their ASCII vector sheets, plus STEP exports. CAD objects verified via their native property readbacks and file digests.",
+  "serial_gate": true,
+  "solver_started": false,
+  "stage3b_order": [
+    "V5-B08",
+    "V5-B07"
+  ],
+  "system_physical_bytes": 14877257728,
+  "temp_and_tmp_on_e": true,
+  "temp_label": "@TMP",
+  "wlb": true
+}

@@ -118,6 +118,11 @@ class UnifiedChiefFacade(OfflineChiefFacade):
             raise ValueError("runtime callbacks are not JSON fields")
         args.pop("engineering_release", None)
         args.pop("allow_live_solvers", None)
+        if command in ("v5-design", "v5-negotiate"):
+            # V5 loads the local mechanics stack only on an explicit V5 request.
+            from .v52_bridge import run_v5_design, run_v5_negotiate
+            operation = run_v5_design if command == "v5-design" else run_v5_negotiate
+            return operation(**args)
         if "output_dir" in args:
             args["output_dir"] = output_folder(args["output_dir"])
         if command == "cad-support":

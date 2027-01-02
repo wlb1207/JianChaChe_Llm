@@ -1,0 +1,10 @@
+{
+  "available_mib": 5059.0,
+  "engineering_release": false,
+  "processes": [],
+  "utc": "2027-01-02T08:13:27.282315+00:00",
+  "wlb": {
+    "pending": 0,
+    "wlb": true
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "head": "f9c77b33a152c00d4bccdb11259d867340a357b1",
+  "branch": "feature-intelligent-design-v3",
+  "git_diff_outside_delivery": 0,
+  "groups": {
+    "locks": {
+      "before_count": 23,
+      "after_count": 23,
+      "before_sha256": "bfba10cc643cceef02264f4c9226292c53de6dc5a086b1faf1de8e2c381922ee",
+      "after_sha256": "bfba10cc643cceef02264f4c9226292c53de6dc5a086b1faf1de8e2c381922ee",
+      "changes": 0
+    },
+    "historical_native": {
+      "before_count": 159,
+      "after_count": 159,
+      "before_sha256": "bebd8fbd604af9148a2298570cf054c83f76abe939c3976a1e7e7d7936b3a628",
+      "after_sha256": "bebd8fbd604af9148a2298570cf054c83f76abe939c3976a1e7e7d7936b3a628",
+      "changes": 0
+    },
+    "stage2": {
+      "before_count": 46,
+      "after_count": 46,
+      "before_sha256": "ff73b42d69b63bef39d026a8d3043fd4117099719584d6c1e3770eec90eb0fdd",
+      "after_sha256": "ff73b42d69b63bef39d026a8d3043fd4117099719584d6c1e3770eec90eb0fdd",
+      "changes": 0
+    },
+    "historical_M1": {
+      "before_count": 38,
+      "after_count": 38,
+      "before_sha256": "c596f6ea4e9652ae1e9b494a67978716813b543fb281a39b6636f7335f45cdf4",
+      "after_sha256": "c596f6ea4e9652ae1e9b494a67978716813b543fb281a39b6636f7335f45cdf4",
+      "changes": 0
+    },
+    "reproducibility": {
+      "before_count": 4,
+      "after_count": 4,
+      "before_sha256": "3a1db7d3559c90adf0acc60cd863bb305508b060445dbc5f62606d16aae33e5f",
+      "after_sha256": "3a1db7d3559c90adf0acc60cd863bb305508b060445dbc5f62606d16aae33e5f",
+      "changes": 0
+    },
+    "mother_model": {
+      "before_count": 4177,
+      "after_count": 4177,
+      "before_sha256": "8b2e4070cdb00d8518ff241658ebbfd793079b92115410b0861f60e01a02e9ca",
+      "after_sha256": "8b2e4070cdb00d8518ff241658ebbfd793079b92115410b0861f60e01a02e9ca",
+      "changes": 0
+    },
+    "desktop_docx": {
+      "before_count": 24,
+      "after_count": 24,
+      "before_sha256": "9b06a01e06b299d2235024b69e4f6cd0467ecd238042d01d3cb7879220bb414c",
+      "after_sha256": "9b06a01e06b299d2235024b69e4f6cd0467ecd238042d01d3cb7879220bb414c",
+      "changes": 0
+    },
+    "source_code": {
+      "before_count": 539,
+      "after_count": 539,
+      "before_sha256": "4441dac1bac755605f79bab4eae8f70d64a24bec29a01351ef9938d51e4deffb",
+      "after_sha256": "4441dac1bac755605f79bab4eae8f70d64a24bec29a01351ef9938d51e4deffb",
+      "changes": 0
+    },
+    "selection_inputs": {
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "8473d8f4cbad5c9df3198811e790d1617d46362b9e27f9f8c9963abe1fd022d0",
+      "after_sha256": "8473d8f4cbad5c9df3198811e790d1617d46362b9e27f9f8c9963abe1fd022d0",
+      "changes": 0
+    }
+  },
+  "method": "sorted paths, size, mtime_ns, SHA-256",
+  "lock_changes": 0,
+  "engineering_release": false
+}

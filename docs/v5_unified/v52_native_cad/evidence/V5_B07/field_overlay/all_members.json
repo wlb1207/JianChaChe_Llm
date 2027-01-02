@@ -1,0 +1,1992 @@
+{
+  "by_part_sha256": "e87ade500802cf17fe66a7bbf49c0e55dbd94fd702aa3c66875d0a888f835a5d",
+  "by_state_sha256": "c23cd1a39c1a945317ddfa467fca7e3138948371c1115857a145be137e52ef36",
+  "case_id": "V5-B07",
+  "controlling": {
+    "case": "-0.4/105LC6RW+1S+1",
+    "controlling_id": "P02110",
+    "min_lower_mm": 181.80790508576112,
+    "other_id": "P02287",
+    "other_lower_mm": 207.22466920190575,
+    "post_lower_mm": 181.80790508576112,
+    "set": 216
+  },
+  "controlling_id_counts": {
+    "P02110": 216
+  },
+  "dynamic_travel_sweep_covered": false,
+  "engineering_release": false,
+  "lower_matrix_sha256": "1bba6c95d85a6d6a133bfb0af91e584823dd63d11ff2b573285e3d26cbc8af6e",
+  "member_state_pairs": 507168,
+  "method": "All loaded static cases and all vehicle instances. Per measured body use a fixed separating direction from its native bounds to the measured cable. Subtract nonnegative peak inward motion in each case, with station rotations transferred to the actual cuts. Rigid rounds use the enclosing box and analytical cylinder. Concave stocks include the whole face and each triangular piece. Lower bounds are distinct from witness distances. Matrix CSV rounded down to 0.000001 mm.",
+  "min_other_lower_mm": 207.22466920190575,
+  "minimum_lower_mm": 181.80790508576112,
+  "minimum_margin_mm": 121.80790508576112,
+  "other_ids_exclude": "P02110",
+  "parts": 2348,
+  "required_mm": 60.0,
+  "scene_step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+  "shape_counts": {
+    "block": 752,
+    "prism": 1268,
+    "round": 328
+  },
+  "smallest_other": {
+    "case": "-0.4/105LC6RW+1S+1",
+    "controlling_id": "P02110",
+    "min_lower_mm": 181.80790508576112,
+    "other_id": "P02287",
+    "other_lower_mm": 207.22466920190575,
+    "post_lower_mm": 181.80790508576112,
+    "set": 216
+  },
+  "source_planes_sha256": "612e63b3b791a8de650302dfb3d33cd6ea3bae9bebedc035da792aa293985da6",
+  "stage3a_field_sha256": "bc912cae27e80b41edae9207a6b3f157bf303b9da73dd81ad3e44c39d75d9899",
+  "state_count": 216,
+  "states": [
+    {
+      "case": "0/D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.28138113587747,
+      "other_id": "P02287",
+      "other_lower_mm": 215.4251093764787,
+      "post_lower_mm": 193.28138113587747,
+      "set": 1
+    },
+    {
+      "case": "0/RATED",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.9922995513669,
+      "other_id": "P02287",
+      "other_lower_mm": 213.76270434853873,
+      "post_lower_mm": 190.9922995513669,
+      "set": 2
+    },
+    {
+      "case": "0/PATCH",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.3341414583529,
+      "other_id": "P02287",
+      "other_lower_mm": 215.47452851996687,
+      "post_lower_mm": 193.3341414583529,
+      "set": 3
+    },
+    {
+      "case": "0/BRAKE-1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.6152994258292,
+      "other_id": "P02287",
+      "other_lower_mm": 215.27439525695556,
+      "post_lower_mm": 193.6152994258292,
+      "set": 4
+    },
+    {
+      "case": "0/BRAKE-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.54070648962474,
+      "other_id": "P02287",
+      "other_lower_mm": 213.52256159167774,
+      "post_lower_mm": 191.54070648962474,
+      "set": 5
+    },
+    {
+      "case": "0/ASYNC-1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.08144793465797,
+      "other_id": "P02287",
+      "other_lower_mm": 215.41080041397132,
+      "post_lower_mm": 193.08144793465797,
+      "set": 6
+    },
+    {
+      "case": "0/ASYNC-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.79201138243278,
+      "other_id": "P02287",
+      "other_lower_mm": 213.75071462641958,
+      "post_lower_mm": 190.79201138243278,
+      "set": 7
+    },
+    {
+      "case": "0/BRAKE+1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.90972355647764,
+      "other_id": "P02287",
+      "other_lower_mm": 215.18769054511608,
+      "post_lower_mm": 192.90972355647764,
+      "set": 8
+    },
+    {
+      "case": "0/BRAKE+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.3808794450326,
+      "other_id": "P02287",
+      "other_lower_mm": 213.37012937046276,
+      "post_lower_mm": 190.3808794450326,
+      "set": 9
+    },
+    {
+      "case": "0/ASYNC+1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.46393711387745,
+      "other_id": "P02287",
+      "other_lower_mm": 215.43709909859777,
+      "post_lower_mm": 193.46393711387745,
+      "set": 10
+    },
+    {
+      "case": "0/ASYNC+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.17485552937754,
+      "other_id": "P02287",
+      "other_lower_mm": 213.774694070668,
+      "post_lower_mm": 191.17485552937754,
+      "set": 11
+    },
+    {
+      "case": "0/DW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.99538664785317,
+      "other_id": "P02287",
+      "other_lower_mm": 215.98405657892977,
+      "post_lower_mm": 193.99538664785317,
+      "set": 12
+    },
+    {
+      "case": "0/LC2LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.3727472394369,
+      "other_id": "P02287",
+      "other_lower_mm": 216.17201124330558,
+      "post_lower_mm": 194.3727472394369,
+      "set": 13
+    },
+    {
+      "case": "0/LC2RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 189.08364490682146,
+      "other_id": "P02287",
+      "other_lower_mm": 212.50319118270903,
+      "post_lower_mm": 189.08364490682146,
+      "set": 14
+    },
+    {
+      "case": "0/LC3W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.72819607315026,
+      "other_id": "P02287",
+      "other_lower_mm": 214.33760121302203,
+      "post_lower_mm": 191.72819607315026,
+      "set": 15
+    },
+    {
+      "case": "0/LC4W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.4615465019101,
+      "other_id": "P02287",
+      "other_lower_mm": 213.88700436570346,
+      "post_lower_mm": 192.4615465019101,
+      "set": 16
+    },
+    {
+      "case": "0/LC5W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 195.4719009822187,
+      "other_id": "P02287",
+      "other_lower_mm": 217.09123675852285,
+      "post_lower_mm": 195.4719009822187,
+      "set": 17
+    },
+    {
+      "case": "0/LC6LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.4958280168473,
+      "other_id": "P02287",
+      "other_lower_mm": 216.14940487500968,
+      "post_lower_mm": 194.4958280168473,
+      "set": 18
+    },
+    {
+      "case": "0/LC6RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.9176233516165,
+      "other_id": "P02287",
+      "other_lower_mm": 208.81176475381662,
+      "post_lower_mm": 183.9176233516165,
+      "set": 19
+    },
+    {
+      "case": "0/DW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.92197597785486,
+      "other_id": "P02287",
+      "other_lower_mm": 215.92138475308985,
+      "post_lower_mm": 193.92197597785486,
+      "set": 20
+    },
+    {
+      "case": "0/LC2LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.30041558422073,
+      "other_id": "P02287",
+      "other_lower_mm": 216.10973370960303,
+      "post_lower_mm": 194.30041558422073,
+      "set": 21
+    },
+    {
+      "case": "0/LC2RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.920945043527,
+      "other_id": "P02287",
+      "other_lower_mm": 212.37688823835273,
+      "post_lower_mm": 188.920945043527,
+      "set": 22
+    },
+    {
+      "case": "0/LC3W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.61068031389482,
+      "other_id": "P02287",
+      "other_lower_mm": 214.24331097399397,
+      "post_lower_mm": 191.61068031389482,
+      "set": 23
+    },
+    {
+      "case": "0/LC4W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.35874809485034,
+      "other_id": "P02287",
+      "other_lower_mm": 213.77821665535632,
+      "post_lower_mm": 192.35874809485034,
+      "set": 24
+    },
+    {
+      "case": "0/LC5W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 195.40586039677456,
+      "other_id": "P02287",
+      "other_lower_mm": 217.03485720733218,
+      "post_lower_mm": 195.40586039677456,
+      "set": 25
+    },
+    {
+      "case": "0/LC6LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.4215217548161,
+      "other_id": "P02287",
+      "other_lower_mm": 216.08679882903363,
+      "post_lower_mm": 194.4215217548161,
+      "set": 26
+    },
+    {
+      "case": "0/LC6RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.66258067341764,
+      "other_id": "P02287",
+      "other_lower_mm": 208.62110788652527,
+      "post_lower_mm": 183.66258067341764,
+      "set": 27
+    },
+    {
+      "case": "0/DW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.75855652470054,
+      "other_id": "P02287",
+      "other_lower_mm": 215.01938143673976,
+      "post_lower_mm": 192.75855652470054,
+      "set": 28
+    },
+    {
+      "case": "0/LC2LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.13591960960295,
+      "other_id": "P02287",
+      "other_lower_mm": 215.20733610111452,
+      "post_lower_mm": 193.13591960960295,
+      "set": 29
+    },
+    {
+      "case": "0/LC2RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.84761279881607,
+      "other_id": "P02287",
+      "other_lower_mm": 211.53851604051556,
+      "post_lower_mm": 187.84761279881607,
+      "set": 30
+    },
+    {
+      "case": "0/LC3W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.49176620421179,
+      "other_id": "P02287",
+      "other_lower_mm": 213.37292607081648,
+      "post_lower_mm": 190.49176620421179,
+      "set": 31
+    },
+    {
+      "case": "0/LC4W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.22437700347572,
+      "other_id": "P02287",
+      "other_lower_mm": 212.9207247666514,
+      "post_lower_mm": 191.22437700347572,
+      "set": 32
+    },
+    {
+      "case": "0/LC5W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.7617818955383,
+      "other_id": "P02287",
+      "other_lower_mm": 214.97688981609502,
+      "post_lower_mm": 192.7617818955383,
+      "set": 33
+    },
+    {
+      "case": "0/LC6LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.25900286127816,
+      "other_id": "P02287",
+      "other_lower_mm": 215.1847297328228,
+      "post_lower_mm": 193.25900286127816,
+      "set": 34
+    },
+    {
+      "case": "0/LC6RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.68228206099232,
+      "other_id": "P02287",
+      "other_lower_mm": 207.84708961158324,
+      "post_lower_mm": 182.68228206099232,
+      "set": 35
+    },
+    {
+      "case": "0/DW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.6848845145236,
+      "other_id": "P02287",
+      "other_lower_mm": 214.95670961089866,
+      "post_lower_mm": 192.6848845145236,
+      "set": 36
+    },
+    {
+      "case": "0/LC2LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.06332668367617,
+      "other_id": "P02287",
+      "other_lower_mm": 215.14505856742375,
+      "post_lower_mm": 193.06332668367617,
+      "set": 37
+    },
+    {
+      "case": "0/LC2RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.6844702598678,
+      "other_id": "P02287",
+      "other_lower_mm": 211.41221309617734,
+      "post_lower_mm": 187.6844702598678,
+      "set": 38
+    },
+    {
+      "case": "0/LC3W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.37389847175322,
+      "other_id": "P02287",
+      "other_lower_mm": 213.27863583178723,
+      "post_lower_mm": 190.37389847175322,
+      "set": 39
+    },
+    {
+      "case": "0/LC4W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.12157859641042,
+      "other_id": "P02287",
+      "other_lower_mm": 212.81193705630193,
+      "post_lower_mm": 191.12157859641042,
+      "set": 40
+    },
+    {
+      "case": "0/LC5W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.69550620166657,
+      "other_id": "P02287",
+      "other_lower_mm": 214.92051026490432,
+      "post_lower_mm": 192.69550620166657,
+      "set": 41
+    },
+    {
+      "case": "0/LC6LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.18443539839436,
+      "other_id": "P02287",
+      "other_lower_mm": 215.12212368684717,
+      "post_lower_mm": 193.18443539839436,
+      "set": 42
+    },
+    {
+      "case": "0/LC6RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.42672255075294,
+      "other_id": "P02287",
+      "other_lower_mm": 207.65643274433765,
+      "post_lower_mm": 182.42672255075294,
+      "set": 43
+    },
+    {
+      "case": "0/105RATED",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.8778454721615,
+      "other_id": "P02287",
+      "other_lower_mm": 213.67958409715638,
+      "post_lower_mm": 190.8778454721615,
+      "set": 44
+    },
+    {
+      "case": "0/105BRAKE-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.4369768428686,
+      "other_id": "P02287",
+      "other_lower_mm": 213.43496990840222,
+      "post_lower_mm": 191.4369768428686,
+      "set": 45
+    },
+    {
+      "case": "0/105ASYNC-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.6775395548211,
+      "other_id": "P02287",
+      "other_lower_mm": 213.66759437502247,
+      "post_lower_mm": 190.6775395548211,
+      "set": 46
+    },
+    {
+      "case": "0/105BRAKE+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.25443723946347,
+      "other_id": "P02287",
+      "other_lower_mm": 213.27925131173237,
+      "post_lower_mm": 190.25443723946347,
+      "set": 47
+    },
+    {
+      "case": "0/105ASYNC+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.0604014500628,
+      "other_id": "P02287",
+      "other_lower_mm": 213.6915738192274,
+      "post_lower_mm": 191.0604014500628,
+      "set": 48
+    },
+    {
+      "case": "0/105LC2LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.39161526901546,
+      "other_id": "P02287",
+      "other_lower_mm": 216.18140897652418,
+      "post_lower_mm": 194.39161526901546,
+      "set": 49
+    },
+    {
+      "case": "0/105LC2RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.8380578197694,
+      "other_id": "P02287",
+      "other_lower_mm": 212.32914791289784,
+      "post_lower_mm": 188.8380578197694,
+      "set": 50
+    },
+    {
+      "case": "0/105LC3W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.61483654440227,
+      "other_id": "P02287",
+      "other_lower_mm": 214.25527844471736,
+      "post_lower_mm": 191.61483654440227,
+      "set": 51
+    },
+    {
+      "case": "0/105LC4W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.38483752587422,
+      "other_id": "P02287",
+      "other_lower_mm": 213.78058120157647,
+      "post_lower_mm": 192.38483752587422,
+      "set": 52
+    },
+    {
+      "case": "0/105LC6LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.52085008529681,
+      "other_id": "P02287",
+      "other_lower_mm": 216.1576722898136,
+      "post_lower_mm": 194.52085008529681,
+      "set": 53
+    },
+    {
+      "case": "0/105LC6RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.41373518680442,
+      "other_id": "P02287",
+      "other_lower_mm": 208.4531501625609,
+      "post_lower_mm": 183.41373518680442,
+      "set": 54
+    },
+    {
+      "case": "0/105LC2LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.31933756453955,
+      "other_id": "P02287",
+      "other_lower_mm": 216.11915115742894,
+      "post_lower_mm": 194.31933756453955,
+      "set": 55
+    },
+    {
+      "case": "0/105LC2RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.67089349681152,
+      "other_id": "P02287",
+      "other_lower_mm": 212.1996634126162,
+      "post_lower_mm": 188.67089349681152,
+      "set": 56
+    },
+    {
+      "case": "0/105LC3W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.49511553067563,
+      "other_id": "P02287",
+      "other_lower_mm": 214.15940728502264,
+      "post_lower_mm": 191.49511553067563,
+      "set": 57
+    },
+    {
+      "case": "0/105LC4W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.28058279893546,
+      "other_id": "P02287",
+      "other_lower_mm": 213.66970477058376,
+      "post_lower_mm": 192.28058279893546,
+      "set": 58
+    },
+    {
+      "case": "0/105LC6LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.44649904365676,
+      "other_id": "P02287",
+      "other_lower_mm": 216.09506953282605,
+      "post_lower_mm": 194.44649904365676,
+      "set": 59
+    },
+    {
+      "case": "0/105LC6RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.14961090821942,
+      "other_id": "P02287",
+      "other_lower_mm": 208.25609404321287,
+      "post_lower_mm": 183.14961090821942,
+      "set": 60
+    },
+    {
+      "case": "0/105LC2LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.1547877638482,
+      "other_id": "P02287",
+      "other_lower_mm": 215.21673383433324,
+      "post_lower_mm": 193.1547877638482,
+      "set": 61
+    },
+    {
+      "case": "0/105LC2RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.60206561252562,
+      "other_id": "P02287",
+      "other_lower_mm": 211.36447277070687,
+      "post_lower_mm": 187.60206561252562,
+      "set": 62
+    },
+    {
+      "case": "0/105LC3W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.37842668818692,
+      "other_id": "P02287",
+      "other_lower_mm": 213.29060330252005,
+      "post_lower_mm": 190.37842668818692,
+      "set": 63
+    },
+    {
+      "case": "0/105LC4W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.14766802740513,
+      "other_id": "P02287",
+      "other_lower_mm": 212.8143016024612,
+      "post_lower_mm": 191.14766802740513,
+      "set": 64
+    },
+    {
+      "case": "0/105LC6LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.2840251781004,
+      "other_id": "P02287",
+      "other_lower_mm": 215.1929971476225,
+      "post_lower_mm": 193.2840251781004,
+      "set": 65
+    },
+    {
+      "case": "0/105LC6RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.1783938962429,
+      "other_id": "P02287",
+      "other_lower_mm": 207.4884750203698,
+      "post_lower_mm": 182.1783938962429,
+      "set": 66
+    },
+    {
+      "case": "0/105LC2LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.08224879211753,
+      "other_id": "P02287",
+      "other_lower_mm": 215.15447601523803,
+      "post_lower_mm": 193.08224879211753,
+      "set": 67
+    },
+    {
+      "case": "0/105LC2RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.43444954711137,
+      "other_id": "P02287",
+      "other_lower_mm": 211.23498827042502,
+      "post_lower_mm": 187.43444954711137,
+      "set": 68
+    },
+    {
+      "case": "0/105LC3W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.25834916961423,
+      "other_id": "P02287",
+      "other_lower_mm": 213.19473214283144,
+      "post_lower_mm": 190.25834916961423,
+      "set": 69
+    },
+    {
+      "case": "0/105LC4W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.04341330049212,
+      "other_id": "P02287",
+      "other_lower_mm": 212.7034251715288,
+      "post_lower_mm": 191.04341330049212,
+      "set": 70
+    },
+    {
+      "case": "0/105LC6LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.20941294257685,
+      "other_id": "P02287",
+      "other_lower_mm": 215.13039439063567,
+      "post_lower_mm": 193.20941294257685,
+      "set": 71
+    },
+    {
+      "case": "0/105LC6RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 181.91381445256405,
+      "other_id": "P02287",
+      "other_lower_mm": 207.29141890100937,
+      "post_lower_mm": 181.91381445256405,
+      "set": 72
+    },
+    {
+      "case": "0.4/D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.3872905026808,
+      "other_id": "P02287",
+      "other_lower_mm": 215.49185907558248,
+      "post_lower_mm": 193.3872905026808,
+      "set": 73
+    },
+    {
+      "case": "0.4/RATED",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.09820891816963,
+      "other_id": "P02287",
+      "other_lower_mm": 213.82945404764212,
+      "post_lower_mm": 191.09820891816963,
+      "set": 74
+    },
+    {
+      "case": "0.4/PATCH",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.4400508251561,
+      "other_id": "P02287",
+      "other_lower_mm": 215.54127821907056,
+      "post_lower_mm": 193.4400508251561,
+      "set": 75
+    },
+    {
+      "case": "0.4/BRAKE-1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.7212088699128,
+      "other_id": "P02287",
+      "other_lower_mm": 215.34114596530793,
+      "post_lower_mm": 193.7212088699128,
+      "set": 76
+    },
+    {
+      "case": "0.4/BRAKE-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.64661593370846,
+      "other_id": "P02287",
+      "other_lower_mm": 213.58931230003137,
+      "post_lower_mm": 191.64661593370846,
+      "set": 77
+    },
+    {
+      "case": "0.4/ASYNC-1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.18735729430836,
+      "other_id": "P02287",
+      "other_lower_mm": 215.47755106962254,
+      "post_lower_mm": 193.18735729430836,
+      "set": 78
+    },
+    {
+      "case": "0.4/ASYNC-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.8979207420837,
+      "other_id": "P02287",
+      "other_lower_mm": 213.81746432552256,
+      "post_lower_mm": 190.8979207420837,
+      "set": 79
+    },
+    {
+      "case": "0.4/BRAKE+1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.01563299341097,
+      "other_id": "P02287",
+      "other_lower_mm": 215.2544402977787,
+      "post_lower_mm": 193.01563299341097,
+      "set": 80
+    },
+    {
+      "case": "0.4/BRAKE+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.4867888819687,
+      "other_id": "P02287",
+      "other_lower_mm": 213.43687912312737,
+      "post_lower_mm": 190.4867888819687,
+      "set": 81
+    },
+    {
+      "case": "0.4/ASYNC+1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.56984648068064,
+      "other_id": "P02287",
+      "other_lower_mm": 215.50384879770164,
+      "post_lower_mm": 193.56984648068064,
+      "set": 82
+    },
+    {
+      "case": "0.4/ASYNC+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.28076489617047,
+      "other_id": "P02287",
+      "other_lower_mm": 213.84144376976195,
+      "post_lower_mm": 191.28076489617047,
+      "set": 83
+    },
+    {
+      "case": "0.4/DW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.10129600750548,
+      "other_id": "P02287",
+      "other_lower_mm": 216.05080627803306,
+      "post_lower_mm": 194.10129600750548,
+      "set": 84
+    },
+    {
+      "case": "0.4/LC2LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.47865659909388,
+      "other_id": "P02287",
+      "other_lower_mm": 216.23876094241365,
+      "post_lower_mm": 194.47865659909388,
+      "set": 85
+    },
+    {
+      "case": "0.4/LC2RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 189.18955426647176,
+      "other_id": "P02287",
+      "other_lower_mm": 212.56994088181267,
+      "post_lower_mm": 189.18955426647176,
+      "set": 86
+    },
+    {
+      "case": "0.4/LC3W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.83410543277952,
+      "other_id": "P02287",
+      "other_lower_mm": 214.404350912111,
+      "post_lower_mm": 191.83410543277952,
+      "set": 87
+    },
+    {
+      "case": "0.4/LC4W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.56745586871372,
+      "other_id": "P02287",
+      "other_lower_mm": 213.95375502135656,
+      "post_lower_mm": 192.56745586871372,
+      "set": 88
+    },
+    {
+      "case": "0.4/LC5W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 195.57781041915175,
+      "other_id": "P02287",
+      "other_lower_mm": 217.1579865111853,
+      "post_lower_mm": 195.57781041915175,
+      "set": 89
+    },
+    {
+      "case": "0.4/LC6LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.60173737649686,
+      "other_id": "P02287",
+      "other_lower_mm": 216.21615457411298,
+      "post_lower_mm": 194.60173737649686,
+      "set": 90
+    },
+    {
+      "case": "0.4/LC6RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 184.0235327112668,
+      "other_id": "P02287",
+      "other_lower_mm": 208.87851445292029,
+      "post_lower_mm": 184.0235327112668,
+      "set": 91
+    },
+    {
+      "case": "0.4/DW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.02788533750518,
+      "other_id": "P02287",
+      "other_lower_mm": 215.98813445219352,
+      "post_lower_mm": 194.02788533750518,
+      "set": 92
+    },
+    {
+      "case": "0.4/LC2LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.4063249438719,
+      "other_id": "P02287",
+      "other_lower_mm": 216.17648340870716,
+      "post_lower_mm": 194.4063249438719,
+      "set": 93
+    },
+    {
+      "case": "0.4/LC2RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 189.02685440320477,
+      "other_id": "P02287",
+      "other_lower_mm": 212.44363793747732,
+      "post_lower_mm": 189.02685440320477,
+      "set": 94
+    },
+    {
+      "case": "0.4/LC3W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.71658967350857,
+      "other_id": "P02287",
+      "other_lower_mm": 214.3100606730704,
+      "post_lower_mm": 191.71658967350857,
+      "set": 95
+    },
+    {
+      "case": "0.4/LC4W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.46465746164498,
+      "other_id": "P02287",
+      "other_lower_mm": 213.84496731100555,
+      "post_lower_mm": 192.46465746164498,
+      "set": 96
+    },
+    {
+      "case": "0.4/LC5W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 195.51176983371866,
+      "other_id": "P02287",
+      "other_lower_mm": 217.10160696000196,
+      "post_lower_mm": 195.51176983371866,
+      "set": 97
+    },
+    {
+      "case": "0.4/LC6LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.52743111445997,
+      "other_id": "P02287",
+      "other_lower_mm": 216.15354852813317,
+      "post_lower_mm": 194.52743111445997,
+      "set": 98
+    },
+    {
+      "case": "0.4/LC6RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.76849003307262,
+      "other_id": "P02287",
+      "other_lower_mm": 208.6878575856323,
+      "post_lower_mm": 183.76849003307262,
+      "set": 99
+    },
+    {
+      "case": "0.4/DW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.8644658915044,
+      "other_id": "P02287",
+      "other_lower_mm": 215.08613113584366,
+      "post_lower_mm": 192.8644658915044,
+      "set": 100
+    },
+    {
+      "case": "0.4/LC2LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.24182897640623,
+      "other_id": "P02287",
+      "other_lower_mm": 215.27408580021822,
+      "post_lower_mm": 193.24182897640623,
+      "set": 101
+    },
+    {
+      "case": "0.4/LC2RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.95352216563467,
+      "other_id": "P02287",
+      "other_lower_mm": 211.60526573962971,
+      "post_lower_mm": 187.95352216563467,
+      "set": 102
+    },
+    {
+      "case": "0.4/LC3W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.59767557097953,
+      "other_id": "P02287",
+      "other_lower_mm": 213.43967576989527,
+      "post_lower_mm": 190.59767557097953,
+      "set": 103
+    },
+    {
+      "case": "0.4/LC4W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.33028637028536,
+      "other_id": "P02287",
+      "other_lower_mm": 212.98747542230467,
+      "post_lower_mm": 191.33028637028536,
+      "set": 104
+    },
+    {
+      "case": "0.4/LC5W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.86769133962122,
+      "other_id": "P02287",
+      "other_lower_mm": 215.04363956875738,
+      "post_lower_mm": 192.86769133962122,
+      "set": 105
+    },
+    {
+      "case": "0.4/LC6LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.36491222807453,
+      "other_id": "P02287",
+      "other_lower_mm": 215.25147943192212,
+      "post_lower_mm": 193.36491222807453,
+      "set": 106
+    },
+    {
+      "case": "0.4/LC6RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.7881914207053,
+      "other_id": "P02287",
+      "other_lower_mm": 207.9138393107292,
+      "post_lower_mm": 182.7881914207053,
+      "set": 107
+    },
+    {
+      "case": "0.4/DW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.79079388132715,
+      "other_id": "P02287",
+      "other_lower_mm": 215.02345931000247,
+      "post_lower_mm": 192.79079388132715,
+      "set": 108
+    },
+    {
+      "case": "0.4/LC2LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.16923605046387,
+      "other_id": "P02287",
+      "other_lower_mm": 215.21180826651602,
+      "post_lower_mm": 193.16923605046387,
+      "set": 109
+    },
+    {
+      "case": "0.4/LC2RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.79037962667206,
+      "other_id": "P02287",
+      "other_lower_mm": 211.47896279528183,
+      "post_lower_mm": 187.79037962667206,
+      "set": 110
+    },
+    {
+      "case": "0.4/LC3W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.47980783852253,
+      "other_id": "P02287",
+      "other_lower_mm": 213.34538553086702,
+      "post_lower_mm": 190.47980783852253,
+      "set": 111
+    },
+    {
+      "case": "0.4/LC4W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.22748796320082,
+      "other_id": "P02287",
+      "other_lower_mm": 212.8786877119502,
+      "post_lower_mm": 191.22748796320082,
+      "set": 112
+    },
+    {
+      "case": "0.4/LC5W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.80141564574996,
+      "other_id": "P02287",
+      "other_lower_mm": 214.987260017567,
+      "post_lower_mm": 192.80141564574996,
+      "set": 113
+    },
+    {
+      "case": "0.4/LC6LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.29034476518484,
+      "other_id": "P02287",
+      "other_lower_mm": 215.1888733859416,
+      "post_lower_mm": 193.29034476518484,
+      "set": 114
+    },
+    {
+      "case": "0.4/LC6RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.53263191755624,
+      "other_id": "P02287",
+      "other_lower_mm": 207.72318244344126,
+      "post_lower_mm": 182.53263191755624,
+      "set": 115
+    },
+    {
+      "case": "0.4/105RATED",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.98375483894378,
+      "other_id": "P02287",
+      "other_lower_mm": 213.74633379624493,
+      "post_lower_mm": 190.98375483894378,
+      "set": 116
+    },
+    {
+      "case": "0.4/105BRAKE-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.5428862868659,
+      "other_id": "P02287",
+      "other_lower_mm": 213.5017206167415,
+      "post_lower_mm": 191.5428862868659,
+      "set": 117
+    },
+    {
+      "case": "0.4/105ASYNC-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.7834489144718,
+      "other_id": "P02287",
+      "other_lower_mm": 213.73434407412626,
+      "post_lower_mm": 190.7834489144718,
+      "set": 118
+    },
+    {
+      "case": "0.4/105BRAKE+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.36034667639518,
+      "other_id": "P02287",
+      "other_lower_mm": 213.3460010643945,
+      "post_lower_mm": 190.36034667639518,
+      "set": 119
+    },
+    {
+      "case": "0.4/105ASYNC+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.16631081694442,
+      "other_id": "P02287",
+      "other_lower_mm": 213.7583235183646,
+      "post_lower_mm": 191.16631081694442,
+      "set": 120
+    },
+    {
+      "case": "0.4/105LC2LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.49752462866613,
+      "other_id": "P02287",
+      "other_lower_mm": 216.24815867562808,
+      "post_lower_mm": 194.49752462866613,
+      "set": 121
+    },
+    {
+      "case": "0.4/105LC2RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.94396717942,
+      "other_id": "P02287",
+      "other_lower_mm": 212.39589761200162,
+      "post_lower_mm": 188.94396717942,
+      "set": 122
+    },
+    {
+      "case": "0.4/105LC3W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.72074590404307,
+      "other_id": "P02287",
+      "other_lower_mm": 214.3220281438148,
+      "post_lower_mm": 191.72074590404307,
+      "set": 123
+    },
+    {
+      "case": "0.4/105LC4W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.49074689265203,
+      "other_id": "P02287",
+      "other_lower_mm": 213.84733185716746,
+      "post_lower_mm": 192.49074689265203,
+      "set": 124
+    },
+    {
+      "case": "0.4/105LC6LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.62675944494654,
+      "other_id": "P02287",
+      "other_lower_mm": 216.2244219889171,
+      "post_lower_mm": 194.62675944494654,
+      "set": 125
+    },
+    {
+      "case": "0.4/105LC6RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.51964454645477,
+      "other_id": "P02287",
+      "other_lower_mm": 208.51989986166456,
+      "post_lower_mm": 183.51964454645477,
+      "set": 126
+    },
+    {
+      "case": "0.4/105LC2LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.4252469241901,
+      "other_id": "P02287",
+      "other_lower_mm": 216.18590085653278,
+      "post_lower_mm": 194.4252469241901,
+      "set": 127
+    },
+    {
+      "case": "0.4/105LC2RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.77680285646187,
+      "other_id": "P02287",
+      "other_lower_mm": 212.26641311171988,
+      "post_lower_mm": 188.77680285646187,
+      "set": 128
+    },
+    {
+      "case": "0.4/105LC3W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.60102489032596,
+      "other_id": "P02287",
+      "other_lower_mm": 214.2261569841263,
+      "post_lower_mm": 191.60102489032596,
+      "set": 129
+    },
+    {
+      "case": "0.4/105LC4W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.38649216573864,
+      "other_id": "P02287",
+      "other_lower_mm": 213.73645542623507,
+      "post_lower_mm": 192.38649216573864,
+      "set": 130
+    },
+    {
+      "case": "0.4/105LC6LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.55240840330754,
+      "other_id": "P02287",
+      "other_lower_mm": 216.16181923193002,
+      "post_lower_mm": 194.55240840330754,
+      "set": 131
+    },
+    {
+      "case": "0.4/105LC6RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.255520267851,
+      "other_id": "P02287",
+      "other_lower_mm": 208.3228437423042,
+      "post_lower_mm": 183.255520267851,
+      "set": 132
+    },
+    {
+      "case": "0.4/105LC2LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.26069713065095,
+      "other_id": "P02287",
+      "other_lower_mm": 215.28348353343677,
+      "post_lower_mm": 193.26069713065095,
+      "set": 133
+    },
+    {
+      "case": "0.4/105LC2RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.7079749793415,
+      "other_id": "P02287",
+      "other_lower_mm": 211.43122246981918,
+      "post_lower_mm": 187.7079749793415,
+      "set": 134
+    },
+    {
+      "case": "0.4/105LC3W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.48433605499017,
+      "other_id": "P02287",
+      "other_lower_mm": 213.35735300162378,
+      "post_lower_mm": 190.48433605499017,
+      "set": 135
+    },
+    {
+      "case": "0.4/105LC4W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.2535773942087,
+      "other_id": "P02287",
+      "other_lower_mm": 212.8810522581126,
+      "post_lower_mm": 191.2535773942087,
+      "set": 136
+    },
+    {
+      "case": "0.4/105LC6LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.38993454490367,
+      "other_id": "P02287",
+      "other_lower_mm": 215.25974684672622,
+      "post_lower_mm": 193.38993454490367,
+      "set": 137
+    },
+    {
+      "case": "0.4/105LC6RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.2843032558933,
+      "other_id": "P02287",
+      "other_lower_mm": 207.5552247194735,
+      "post_lower_mm": 182.2843032558933,
+      "set": 138
+    },
+    {
+      "case": "0.4/105LC2LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.18815815892071,
+      "other_id": "P02287",
+      "other_lower_mm": 215.2212257143417,
+      "post_lower_mm": 193.18815815892071,
+      "set": 139
+    },
+    {
+      "case": "0.4/105LC2RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.54035891391487,
+      "other_id": "P02287",
+      "other_lower_mm": 211.3017379695288,
+      "post_lower_mm": 187.54035891391487,
+      "set": 140
+    },
+    {
+      "case": "0.4/105LC3W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.36425853641776,
+      "other_id": "P02287",
+      "other_lower_mm": 213.26148184193525,
+      "post_lower_mm": 190.36425853641776,
+      "set": 141
+    },
+    {
+      "case": "0.4/105LC4W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.14932266730457,
+      "other_id": "P02287",
+      "other_lower_mm": 212.77017582718221,
+      "post_lower_mm": 191.14932266730457,
+      "set": 142
+    },
+    {
+      "case": "0.4/105LC6LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.3153223093793,
+      "other_id": "P02287",
+      "other_lower_mm": 215.19714408973894,
+      "post_lower_mm": 193.3153223093793,
+      "set": 143
+    },
+    {
+      "case": "0.4/105LC6RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.01972381936534,
+      "other_id": "P02287",
+      "other_lower_mm": 207.3581686001117,
+      "post_lower_mm": 182.01972381936534,
+      "set": 144
+    },
+    {
+      "case": "-0.4/D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.17547176907175,
+      "other_id": "P02287",
+      "other_lower_mm": 215.35835967737336,
+      "post_lower_mm": 193.17547176907175,
+      "set": 145
+    },
+    {
+      "case": "-0.4/RATED",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.88639018456345,
+      "other_id": "P02287",
+      "other_lower_mm": 213.69595464943478,
+      "post_lower_mm": 190.88639018456345,
+      "set": 146
+    },
+    {
+      "case": "-0.4/PATCH",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.22823209154967,
+      "other_id": "P02287",
+      "other_lower_mm": 215.40777882086317,
+      "post_lower_mm": 193.22823209154967,
+      "set": 147
+    },
+    {
+      "case": "-0.4/BRAKE-1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.509389981746,
+      "other_id": "P02287",
+      "other_lower_mm": 215.20764454860333,
+      "post_lower_mm": 193.509389981746,
+      "set": 148
+    },
+    {
+      "case": "-0.4/BRAKE-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.4347970455421,
+      "other_id": "P02287",
+      "other_lower_mm": 213.455810883327,
+      "post_lower_mm": 191.4347970455421,
+      "set": 149
+    },
+    {
+      "case": "-0.4/ASYNC-1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.97553857500768,
+      "other_id": "P02287",
+      "other_lower_mm": 215.34404975831998,
+      "post_lower_mm": 192.97553857500768,
+      "set": 150
+    },
+    {
+      "case": "-0.4/ASYNC-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.68610202278205,
+      "other_id": "P02287",
+      "other_lower_mm": 213.6839649273158,
+      "post_lower_mm": 190.68610202278205,
+      "set": 151
+    },
+    {
+      "case": "-0.4/BRAKE+1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.80381411954454,
+      "other_id": "P02287",
+      "other_lower_mm": 215.12094079245372,
+      "post_lower_mm": 192.80381411954454,
+      "set": 152
+    },
+    {
+      "case": "-0.4/BRAKE+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.27497000805968,
+      "other_id": "P02287",
+      "other_lower_mm": 213.30337961777306,
+      "post_lower_mm": 190.27497000805968,
+      "set": 153
+    },
+    {
+      "case": "-0.4/ASYNC+1D",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.35802774707435,
+      "other_id": "P02287",
+      "other_lower_mm": 215.37034939949433,
+      "post_lower_mm": 193.35802774707435,
+      "set": 154
+    },
+    {
+      "case": "-0.4/ASYNC+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.068946162586,
+      "other_id": "P02287",
+      "other_lower_mm": 213.70794437157085,
+      "post_lower_mm": 191.068946162586,
+      "set": 155
+    },
+    {
+      "case": "-0.4/DW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.88947728820705,
+      "other_id": "P02287",
+      "other_lower_mm": 215.91730687982738,
+      "post_lower_mm": 193.88947728820705,
+      "set": 156
+    },
+    {
+      "case": "-0.4/LC2LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.26683787978544,
+      "other_id": "P02287",
+      "other_lower_mm": 216.1052615442012,
+      "post_lower_mm": 194.26683787978544,
+      "set": 157
+    },
+    {
+      "case": "-0.4/LC2RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.97773554717085,
+      "other_id": "P02287",
+      "other_lower_mm": 212.43644148360525,
+      "post_lower_mm": 188.97773554717085,
+      "set": 158
+    },
+    {
+      "case": "-0.4/LC3W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.62228671347881,
+      "other_id": "P02287",
+      "other_lower_mm": 214.2708515139036,
+      "post_lower_mm": 191.62228671347881,
+      "set": 159
+    },
+    {
+      "case": "-0.4/LC4W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.35563713510695,
+      "other_id": "P02287",
+      "other_lower_mm": 213.82025371005386,
+      "post_lower_mm": 192.35563713510695,
+      "set": 160
+    },
+    {
+      "case": "-0.4/LC5W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 195.3659915452857,
+      "other_id": "P02287",
+      "other_lower_mm": 217.02448700586052,
+      "post_lower_mm": 195.3659915452857,
+      "set": 161
+    },
+    {
+      "case": "-0.4/LC6LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.38991865719638,
+      "other_id": "P02287",
+      "other_lower_mm": 216.0826551759058,
+      "post_lower_mm": 194.38991865719638,
+      "set": 162
+    },
+    {
+      "case": "-0.4/LC6RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.81171399196535,
+      "other_id": "P02287",
+      "other_lower_mm": 208.74501505471235,
+      "post_lower_mm": 183.81171399196535,
+      "set": 163
+    },
+    {
+      "case": "-0.4/DW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.81606661817597,
+      "other_id": "P02287",
+      "other_lower_mm": 215.85463505396692,
+      "post_lower_mm": 193.81606661817597,
+      "set": 164
+    },
+    {
+      "case": "-0.4/LC2LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.1945062245711,
+      "other_id": "P02287",
+      "other_lower_mm": 216.04298401049974,
+      "post_lower_mm": 194.1945062245711,
+      "set": 165
+    },
+    {
+      "case": "-0.4/LC2RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.81503568387782,
+      "other_id": "P02287",
+      "other_lower_mm": 212.31013853924955,
+      "post_lower_mm": 188.81503568387782,
+      "set": 166
+    },
+    {
+      "case": "-0.4/LC3W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.50477095422428,
+      "other_id": "P02287",
+      "other_lower_mm": 214.17656127487453,
+      "post_lower_mm": 191.50477095422428,
+      "set": 167
+    },
+    {
+      "case": "-0.4/LC4W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.2528387280618,
+      "other_id": "P02287",
+      "other_lower_mm": 213.7114659997655,
+      "post_lower_mm": 192.2528387280618,
+      "set": 168
+    },
+    {
+      "case": "-0.4/LC5W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 195.299950959842,
+      "other_id": "P02287",
+      "other_lower_mm": 216.96810745466996,
+      "post_lower_mm": 195.299950959842,
+      "set": 169
+    },
+    {
+      "case": "-0.4/LC6LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.3156123951588,
+      "other_id": "P02287",
+      "other_lower_mm": 216.02004912992547,
+      "post_lower_mm": 194.3156123951588,
+      "set": 170
+    },
+    {
+      "case": "-0.4/LC6RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.55667131370853,
+      "other_id": "P02287",
+      "other_lower_mm": 208.5543581873821,
+      "post_lower_mm": 183.55667131370853,
+      "set": 171
+    },
+    {
+      "case": "-0.4/DW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.65264715789795,
+      "other_id": "P02287",
+      "other_lower_mm": 214.95263173763627,
+      "post_lower_mm": 192.65264715789795,
+      "set": 172
+    },
+    {
+      "case": "-0.4/LC2LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.03001024279985,
+      "other_id": "P02287",
+      "other_lower_mm": 215.1405864020108,
+      "post_lower_mm": 193.03001024279985,
+      "set": 173
+    },
+    {
+      "case": "-0.4/LC2RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.74170343201556,
+      "other_id": "P02287",
+      "other_lower_mm": 211.4717663414137,
+      "post_lower_mm": 187.74170343201556,
+      "set": 174
+    },
+    {
+      "case": "-0.4/LC3W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.38585683740988,
+      "other_id": "P02287",
+      "other_lower_mm": 213.30617637171366,
+      "post_lower_mm": 190.38585683740988,
+      "set": 175
+    },
+    {
+      "case": "-0.4/LC4W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.1184676366636,
+      "other_id": "P02287",
+      "other_lower_mm": 212.85397411099885,
+      "post_lower_mm": 191.1184676366636,
+      "set": 176
+    },
+    {
+      "case": "-0.4/LC5W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.6558724514553,
+      "other_id": "P02287",
+      "other_lower_mm": 214.91014006343272,
+      "post_lower_mm": 192.6558724514553,
+      "set": 177
+    },
+    {
+      "case": "-0.4/LC6LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.15309349446883,
+      "other_id": "P02287",
+      "other_lower_mm": 215.117980033715,
+      "post_lower_mm": 193.15309349446883,
+      "set": 178
+    },
+    {
+      "case": "-0.4/LC6RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.5763727014041,
+      "other_id": "P02287",
+      "other_lower_mm": 207.78033991252153,
+      "post_lower_mm": 182.5763727014041,
+      "set": 179
+    },
+    {
+      "case": "-0.4/DW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.57897514772114,
+      "other_id": "P02287",
+      "other_lower_mm": 214.8899599117953,
+      "post_lower_mm": 192.57897514772114,
+      "set": 180
+    },
+    {
+      "case": "-0.4/LC2LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.95741731686425,
+      "other_id": "P02287",
+      "other_lower_mm": 215.07830886831343,
+      "post_lower_mm": 192.95741731686425,
+      "set": 181
+    },
+    {
+      "case": "-0.4/LC2RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.5785608930437,
+      "other_id": "P02287",
+      "other_lower_mm": 211.34546339705912,
+      "post_lower_mm": 187.5785608930437,
+      "set": 182
+    },
+    {
+      "case": "-0.4/LC3W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.2679891049512,
+      "other_id": "P02287",
+      "other_lower_mm": 213.21188613268424,
+      "post_lower_mm": 190.2679891049512,
+      "set": 183
+    },
+    {
+      "case": "-0.4/LC4W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.01566922959535,
+      "other_id": "P02287",
+      "other_lower_mm": 212.74518640064827,
+      "post_lower_mm": 191.01566922959535,
+      "set": 184
+    },
+    {
+      "case": "-0.4/LC5W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.58959675758317,
+      "other_id": "P02287",
+      "other_lower_mm": 214.8537605122417,
+      "post_lower_mm": 192.58959675758317,
+      "set": 185
+    },
+    {
+      "case": "-0.4/LC6LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.07852603157713,
+      "other_id": "P02287",
+      "other_lower_mm": 215.05537398773293,
+      "post_lower_mm": 193.07852603157713,
+      "set": 186
+    },
+    {
+      "case": "-0.4/LC6RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.32081318394967,
+      "other_id": "P02287",
+      "other_lower_mm": 207.5896830452338,
+      "post_lower_mm": 182.32081318394967,
+      "set": 187
+    },
+    {
+      "case": "-0.4/105RATED",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.77193610533786,
+      "other_id": "P02287",
+      "other_lower_mm": 213.6128343980379,
+      "post_lower_mm": 190.77193610533786,
+      "set": 188
+    },
+    {
+      "case": "-0.4/105BRAKE-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.33106739873188,
+      "other_id": "P02287",
+      "other_lower_mm": 213.3682192000631,
+      "post_lower_mm": 191.33106739873188,
+      "set": 189
+    },
+    {
+      "case": "-0.4/105ASYNC-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.57163019517102,
+      "other_id": "P02287",
+      "other_lower_mm": 213.6008446759189,
+      "post_lower_mm": 190.57163019517102,
+      "set": 190
+    },
+    {
+      "case": "-0.4/105BRAKE+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.14852780255185,
+      "other_id": "P02287",
+      "other_lower_mm": 213.21250155908422,
+      "post_lower_mm": 190.14852780255185,
+      "set": 191
+    },
+    {
+      "case": "-0.4/105ASYNC+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.954492083337,
+      "other_id": "P02287",
+      "other_lower_mm": 213.62482412015694,
+      "post_lower_mm": 190.954492083337,
+      "set": 192
+    },
+    {
+      "case": "-0.4/105LC2LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.28570590936553,
+      "other_id": "P02287",
+      "other_lower_mm": 216.1146592774206,
+      "post_lower_mm": 194.28570590936553,
+      "set": 193
+    },
+    {
+      "case": "-0.4/105LC2RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.7321484601193,
+      "other_id": "P02287",
+      "other_lower_mm": 212.26239821379423,
+      "post_lower_mm": 188.7321484601193,
+      "set": 194
+    },
+    {
+      "case": "-0.4/105LC3W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.50892718473216,
+      "other_id": "P02287",
+      "other_lower_mm": 214.18852874560062,
+      "post_lower_mm": 191.50892718473216,
+      "set": 195
+    },
+    {
+      "case": "-0.4/105LC4W-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.2789281590456,
+      "other_id": "P02287",
+      "other_lower_mm": 213.71383054586514,
+      "post_lower_mm": 192.2789281590456,
+      "set": 196
+    },
+    {
+      "case": "-0.4/105LC6LW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.41494072564652,
+      "other_id": "P02287",
+      "other_lower_mm": 216.09092259070994,
+      "post_lower_mm": 194.41494072564652,
+      "set": 197
+    },
+    {
+      "case": "-0.4/105LC6RW-1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.30782582715415,
+      "other_id": "P02287",
+      "other_lower_mm": 208.38640046345722,
+      "post_lower_mm": 183.30782582715415,
+      "set": 198
+    },
+    {
+      "case": "-0.4/105LC2LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.2134282048894,
+      "other_id": "P02287",
+      "other_lower_mm": 216.0524014583254,
+      "post_lower_mm": 194.2134282048894,
+      "set": 199
+    },
+    {
+      "case": "-0.4/105LC2RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 188.56498413716116,
+      "other_id": "P02287",
+      "other_lower_mm": 212.1329137135125,
+      "post_lower_mm": 188.56498413716116,
+      "set": 200
+    },
+    {
+      "case": "-0.4/105LC3W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.3892061710253,
+      "other_id": "P02287",
+      "other_lower_mm": 214.09265758591894,
+      "post_lower_mm": 191.3892061710253,
+      "set": 201
+    },
+    {
+      "case": "-0.4/105LC4W-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.1746734321322,
+      "other_id": "P02287",
+      "other_lower_mm": 213.60295411493254,
+      "post_lower_mm": 192.1746734321322,
+      "set": 202
+    },
+    {
+      "case": "-0.4/105LC6LW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 194.3405896840068,
+      "other_id": "P02287",
+      "other_lower_mm": 216.02831983372263,
+      "post_lower_mm": 194.3405896840068,
+      "set": 203
+    },
+    {
+      "case": "-0.4/105LC6RW-1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 183.04370154855036,
+      "other_id": "P02287",
+      "other_lower_mm": 208.18934434409687,
+      "post_lower_mm": 183.04370154855036,
+      "set": 204
+    },
+    {
+      "case": "-0.4/105LC2LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.04887839704497,
+      "other_id": "P02287",
+      "other_lower_mm": 215.14998413522954,
+      "post_lower_mm": 193.04887839704497,
+      "set": 205
+    },
+    {
+      "case": "-0.4/105LC2RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.49615624572237,
+      "other_id": "P02287",
+      "other_lower_mm": 211.29772307160314,
+      "post_lower_mm": 187.49615624572237,
+      "set": 206
+    },
+    {
+      "case": "-0.4/105LC3W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.27251732141042,
+      "other_id": "P02287",
+      "other_lower_mm": 213.2238536034341,
+      "post_lower_mm": 190.27251732141042,
+      "set": 207
+    },
+    {
+      "case": "-0.4/105LC4W+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 191.04175866060226,
+      "other_id": "P02287",
+      "other_lower_mm": 212.74755094681026,
+      "post_lower_mm": 191.04175866060226,
+      "set": 208
+    },
+    {
+      "case": "-0.4/105LC6LW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.17811581129723,
+      "other_id": "P02287",
+      "other_lower_mm": 215.12624744851885,
+      "post_lower_mm": 193.17811581129723,
+      "set": 209
+    },
+    {
+      "case": "-0.4/105LC6RW+1S-1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 182.07248453659258,
+      "other_id": "P02287",
+      "other_lower_mm": 207.42172532126614,
+      "post_lower_mm": 182.07248453659258,
+      "set": 210
+    },
+    {
+      "case": "-0.4/105LC2LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 192.9763394253143,
+      "other_id": "P02287",
+      "other_lower_mm": 215.08772631613434,
+      "post_lower_mm": 192.9763394253143,
+      "set": 211
+    },
+    {
+      "case": "-0.4/105LC2RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 187.3285401803084,
+      "other_id": "P02287",
+      "other_lower_mm": 211.1682385713214,
+      "post_lower_mm": 187.3285401803084,
+      "set": 212
+    },
+    {
+      "case": "-0.4/105LC3W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.15243980281136,
+      "other_id": "P02287",
+      "other_lower_mm": 213.1279824437279,
+      "post_lower_mm": 190.15243980281136,
+      "set": 213
+    },
+    {
+      "case": "-0.4/105LC4W+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 190.93750393368745,
+      "other_id": "P02287",
+      "other_lower_mm": 212.63667451587378,
+      "post_lower_mm": 190.93750393368745,
+      "set": 214
+    },
+    {
+      "case": "-0.4/105LC6LW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 193.1035035757719,
+      "other_id": "P02287",
+      "other_lower_mm": 215.06364469153112,
+      "post_lower_mm": 193.1035035757719,
+      "set": 215
+    },
+    {
+      "case": "-0.4/105LC6RW+1S+1",
+      "controlling_id": "P02110",
+      "min_lower_mm": 181.80790508576112,
+      "other_id": "P02287",
+      "other_lower_mm": 207.22466920190575,
+      "post_lower_mm": 181.80790508576112,
+      "set": 216
+    }
+  ]
+}

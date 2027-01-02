@@ -35,6 +35,10 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     {
         _openArtifact = openArtifact ?? OpenLocal;
         OpenCommand = new AsyncRelayCommand(OpenAsync);
+        V5DesignCommand = new AsyncRelayCommand(() => RunAsync("执行 V5 图编辑与 PI-GP 双环实算",
+            ct => ExecuteV5Async(false, ct)), () => Idle);
+        V5NegotiateCommand = new AsyncRelayCommand(() => RunAsync("核对规范底线与多目标偏好",
+            ct => ExecuteV5Async(true, ct)), () => Idle && !string.IsNullOrWhiteSpace(V5Brief));
         CloseCommand = new RelayCommand(() => { CancelCurrent(); IsOpen = false; });
         CancelCommand = new RelayCommand(CancelCurrent);
         LoadBoxSampleCommand = new AsyncRelayCommand(() => LoadSampleAsync("sample_box_girder_32m.pdf", sampleDirectory), () => Idle);
@@ -279,6 +283,8 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
         InvalidateChangedSpan();
         foreach (var name in Notifications) OnPropertyChanged(name);
         AdjudicateNormsCommand.RaiseCanExecuteChanged();
+        V5DesignCommand.RaiseCanExecuteChanged();
+        V5NegotiateCommand.RaiseCanExecuteChanged();
         RefreshDeliveryFiles();
         DesignCommand.RaiseCanExecuteChanged();
         ConfirmSectionCommand.RaiseCanExecuteChanged();
@@ -298,6 +304,7 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     {
         if (!SetProperty(ref field, value, name)) return;
         _operation?.Cancel();
+        if (name is nameof(Span) or nameof(Rails) or nameof(RailSeats)) InvalidateV5();
         if (name == nameof(Obstacles)) _obstaclesEdited = true;
         if (_design is not null || HasPreview) Status = "输入已变化，请重新核验。";
         ResetDesign();
@@ -313,7 +320,10 @@ public sealed partial class L4WorkbenchViewModel : ObservableObject
     private void Weight(ref double field, double value,
         [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
     {
-        if (!SetProperty(ref field, value, name) || _design is null) return;
+        if (!SetProperty(ref field, value, name)) return;
+        if (V5Custom) InvalidateV5(designOnly: true);
+        else V5Intent = "custom";
+        if (_design is null) return;
         _weightsChanged = true;
         ResetDelivery();
         Status = "权重已调整，请应用偏好或重新计算。";

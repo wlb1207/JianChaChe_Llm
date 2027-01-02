@@ -1,0 +1,958 @@
+{
+  "archive_retry_reason": "The first run passed pytest. Its evidence writer refused absolute paths embedded in negative test IDs. Repeated both suites with hashed parameter labels.",
+  "basetemp": "@SCRATCH/test_a02/basetemp",
+  "basetemp_on_e": true,
+  "by_file": {
+    "test_m4_cad_sw.py": 51,
+    "test_v5_grammar_obstacle.py": 104
+  },
+  "cases": [
+    {
+      "nodeid_sha256": "b850e3e1e82d587387c91161911db42d1891f7c108174a6ecd0e5da60a5b826c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_v4_reference_survey_mate_chains_and_property_writer"
+    },
+    {
+      "nodeid_sha256": "54b0104ff1821f90456de5287698ffe438d44dade91bdbe4a157a72904eaa343",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_v4_manufacturing_pack"
+    },
+    {
+      "nodeid_sha256": "b12d700f9ad37515bb9c9efe8492769aebe3b844f5770fef46d63f37ca6db478",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_v4_reference_survey_mate_chains_and_property_writer"
+    },
+    {
+      "nodeid_sha256": "dcd9cfe3709c673b0e509143ba3d7ee23fde9011be98b05e85e51e5793e0c6b1",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_v4_manufacturing_pack"
+    },
+    {
+      "nodeid_sha256": "d834e79bb5e80846581e9054514354562ce01a914c5752b408446b24b347d4c4",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_v4_vehicle_only_preflight_restores_only_excluded_references"
+    },
+    {
+      "nodeid_sha256": "fd050be2c30cb04c6e45e0d137566db3fa394f1a63fc899a2e167a845e858aef",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_com_backend_never_auto_instantiates_on_import_or_init"
+    },
+    {
+      "nodeid_sha256": "23c1b5684b519365df284d8c7d8c67cdc6615798d876ce5ef9e3f83dd4b33585",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_compile_level3_fleet_manifests"
+    },
+    {
+      "nodeid_sha256": "47b7c5d20a7001b1aa8fe4f4fe534cbe03e21d8e19836d78cb0bf9edde01b0f6",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_compile_level3_fleet_manifests"
+    },
+    {
+      "nodeid_sha256": "4690aa5045ef7b86b1c66b0feac60eecb3b0091c013cd2e5f902efe178bdb98f",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_compile_level3_fleet_manifests"
+    },
+    {
+      "nodeid_sha256": "65eab9705470082022577d65fbd943e496881d3fcd66baf3c94b113e292fac73",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_compile_level3_fleet_manifests"
+    },
+    {
+      "nodeid_sha256": "9cea7fb258526ad00ed3c768732c6a18650fddc0a870e7a7e3edde46a9f9439f",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_additional_topologies_uniform_pratt_transverse_none_and_box"
+    },
+    {
+      "nodeid_sha256": "e1b8647f462c5b72631249a7f6dc5892effe98318acebfe5f3c5c80c381d62c9",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_serialize_manifest_and_build_plan_determinism"
+    },
+    {
+      "nodeid_sha256": "1e528ccf1c7a1735d63afef03104f7797e12ef3fe7773a25c081518ac630ef80",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_c_drive_paths"
+    },
+    {
+      "nodeid_sha256": "fab1bbae694f940975b446b14c17e66614bc74e192eed733e15acf1e60e15548",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_c_drive_paths"
+    },
+    {
+      "nodeid_sha256": "c1ee0a8267ec7cc3be9545602b5039bc872c2dd176b31c655ae914c8536faae3",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_c_drive_paths"
+    },
+    {
+      "nodeid_sha256": "03a9ad0f957289dce348bdea7f85402249dc47d5ed4f575c079b1f89881d1c7d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_c_drive_paths"
+    },
+    {
+      "nodeid_sha256": "317a7d5f84db86df4a56a3b5685d98ff686e83a84dfb0c835a129f6625ec9dbd",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_unlocked_boarding_interface"
+    },
+    {
+      "nodeid_sha256": "22d0dc38475f5b9bb7517962b29717eb6e9834da30c109c18a8e1ceaef2243c9",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_zero_length_bar"
+    },
+    {
+      "nodeid_sha256": "30c20f275c8daace02ab9a1d4b3a611996d8a16737bce549e0578dbff4929a7d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_disconnected_floating_part"
+    },
+    {
+      "nodeid_sha256": "55d278af64ba486d6c9051298a4af6626a2ea4de1ade373057f0f9e8fcc1c774",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_reject_missing_portal_datum_anchor"
+    },
+    {
+      "nodeid_sha256": "7d586b831a0dffb92638fa23b9faa672e39139bbf041ef448125e989a166ca15",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_schema_rejects_raw_dimension_names_and_engineering_release_true"
+    },
+    {
+      "nodeid_sha256": "1c27aa5ae40e4859419a67e3e152f4407e09c6be05c96de55c5ecf7c32a197a2",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_mock_backend_build_and_close_reopen_readback_pass"
+    },
+    {
+      "nodeid_sha256": "c756539f0d21486264ce96937b70c52e90aa75354a78ba968d45d5f347d23ce2",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_mock_backend_build_and_close_reopen_readback_pass"
+    },
+    {
+      "nodeid_sha256": "5d8834a9ec55f01ca9875290a4e34588ff5d8c3b000cf5887c611b8c9b72b244",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_mock_backend_build_and_close_reopen_readback_pass"
+    },
+    {
+      "nodeid_sha256": "70ca95779132f622faa7e51e731fc3a75ff26a0ca4c32de593b42402641e5313",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_mock_backend_build_and_close_reopen_readback_pass"
+    },
+    {
+      "nodeid_sha256": "a2515b93627886c0c678ad7c57e66e919d3e9ef9228b725f5533f620b523d607",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fault_injection_part_rebuild_error_triggers_rollback"
+    },
+    {
+      "nodeid_sha256": "80bd1f85b13e009826cbe91304bbcb0f4b2a0537c4983d8d31ff1e99e4a651db",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fault_injection_assembly_rebuild_warning_triggers_rollback"
+    },
+    {
+      "nodeid_sha256": "f0e47aca685bce355ee2c72b61f81622bd36ce6c037495085499e951be9cfc5d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fault_injection_interference_detected"
+    },
+    {
+      "nodeid_sha256": "1955879110b69e4472b35aebc8aa828e280acbc05542073f9f4982135d17a366",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fault_injection_mass_drift_and_bounds_drift_detected"
+    },
+    {
+      "nodeid_sha256": "765f75e0cca9ee544e88c01b2cbf7a711c057680be27051003871dd7bd6f0e1c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fault_injection_hash_mismatch_and_release_tampering_detected"
+    },
+    {
+      "nodeid_sha256": "44855f73271cbdea717a9a007d4fbd7dadbdd36c324cf4ad9ec0803fdfb92ebc",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fault_injection_dropped_component_and_wrong_units_detected"
+    },
+    {
+      "nodeid_sha256": "244e89c4707515e4f64706aeaf9c74a05ef1a6141defddda71220deff056aa7e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_live_failures_never_turn_into_zero"
+    },
+    {
+      "nodeid_sha256": "638a76dbb65bc2560f9a905bd3d646077325837475c529571709bc3d93a42395",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_guarded_prompts_and_bulk_settings_restore_even_on_exceptions"
+    },
+    {
+      "nodeid_sha256": "cc8ba86c6e2dc20c03263d559da7e1d83c43019761eac7ed7bbb6f5cbc3d2010",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_smoke_contract_tamper_and_transform_roundtrip"
+    },
+    {
+      "nodeid_sha256": "9d3a530fe8cc3d15740428e3d7e8e5b5c23c290f154998b0cf90cfefbbded4d1",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_generated_grade_library_with_density_only_buffer_and_e_only_paths"
+    },
+    {
+      "nodeid_sha256": "807e63ba66290737211af1beee002b62d8625c1552c75d97c13bdac6b43c71fc",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_section_projection_preserves_world_shape_and_cut_length"
+    },
+    {
+      "nodeid_sha256": "f6dd279dab4052c476ab37fc12925772619776665ad1126200fef6edf934811e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_transport_bolts_are_physical_and_non_destructive"
+    },
+    {
+      "nodeid_sha256": "a56a640ecce3dd77ccd98b8fcc79abdf88c14b6f06175701f07c3711ab8b5ebc",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_missing_readback_metrics_fail_closed"
+    },
+    {
+      "nodeid_sha256": "65b29c33542be83e49901b12465c8f70a5fe755fed557a0b77673d4d9dc4f584",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_fixture_hashes_are_tied_to_real_fixture_geometry"
+    },
+    {
+      "nodeid_sha256": "8703beabd23b2e6185d8ff749f3df4085ffc91227788bf3f75368641799de7fe",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_transport_cut_rejects_missing_r1_flange"
+    },
+    {
+      "nodeid_sha256": "188c583400fbaf8cb56e3413657cc17007c0b9e0b420db9bdf2688f56fd62886",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_native_insertion_contract_with_dispatch_stubs"
+    },
+    {
+      "nodeid_sha256": "e4e7e4ef3cdcfaba07c053d9d6bd2286fb70de1f43b06763037eac0c4f5e8da8",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_native_insertion_contract_with_dispatch_stubs"
+    },
+    {
+      "nodeid_sha256": "9055f5787b6ee220ca36ed6ff3bba5efe27d7c0ed6f2de9fcec83e2bf55762d3",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_native_insertion_contract_with_dispatch_stubs"
+    },
+    {
+      "nodeid_sha256": "905c3368ec60340877f9cea771f2db7f5506632b9b24e2fcf4535b98efda7ddd",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_native_insertion_contract_with_dispatch_stubs"
+    },
+    {
+      "nodeid_sha256": "87c6549bebc2897cff663157bc3b08fb03d25103bc7cc1871215cb8fe01c0c00",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_cpm_fallback_and_export_failures"
+    },
+    {
+      "nodeid_sha256": "ac3cbf0fc932508d38564ebe76d922b06f2c42452f2235e65f6dd9e51dcb4da0",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_smoke_timeout_is_bounded_and_uses_distinct_private_runs"
+    },
+    {
+      "nodeid_sha256": "2cebdb9087e1fcbd24299b01b8253902bd7dd04159a74dd977472e8d49de5eb2",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_smoke_timeout_is_bounded_and_uses_distinct_private_runs"
+    },
+    {
+      "nodeid_sha256": "91c0bb57c0b638dcc188381f3e756654053425732dd58b1792ee78e7c4de3edb",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_smoke_timeout_is_bounded_and_uses_distinct_private_runs"
+    },
+    {
+      "nodeid_sha256": "08f64689c8b5a5956c07ab91cdf6f76ff5d6be8a1209facadb234b272730d8a2",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_inventory_integration_handles_nested_bores_and_mitered_caps"
+    },
+    {
+      "nodeid_sha256": "d2cdf2a7917ad2c801294caf34651a3c259c7e9f8cc1b5bd9bf802d1cb1d3301",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_industrial_finish_contrast_and_role"
+    },
+    {
+      "nodeid_sha256": "fa82159dacfefbad4f5302e421be548c441a9bb242444a371c9becc40a58e300",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_m4_cad_sw.py::test_part_cache_copy_replay_and_tamper_fail_closed"
+    },
+    {
+      "nodeid_sha256": "4e6982bbafb1365245edf15f4f4f1ad93d5e8ba5f08bccb213b5a292562cab49",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_catalog_stock_matches_all_native_actions"
+    },
+    {
+      "nodeid_sha256": "524d7c57ca1e51c1e40b261c0d64eb7d46ad5eeb53f0548237816352468c61d5",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_complete_catalog_json_round_trip_and_unique_ids"
+    },
+    {
+      "nodeid_sha256": "0b4c0f56de729af0ea6131685226bb26275560bdcec81fbc8427a718beb5f932",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "d7808dcd018f0ef09547cf11ae72457c643b264d150b373d56c6db2ae7062b0e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "9186f5b8be3e6c49454769769a71627b37e1d7ed6ea885b3b7d11529db1a7955",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "c1906af3f57e5e16287ac5fbaccef90d76853e385e62c87ce48505d87def9618",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "67c9301da3ff6eb2ff85dfc8945560f988357b494eaeb5d5cd20368b27ed9d25",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "12d2d969c1b942f45cc2c241f542b89520d719ebf1fbd80c5cbf965a7926425f",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "ca768fa392d6741445f8f5440adf50e26560a45d85728d69b8ef2fc3b1c2f162",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "0b9926990ff41539cda9d32aa17ff29936eae321c2757c2a849f05d204f917e1",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "237ee9af08b9f8a4b1127febd201045b9162e21a02c07c6879c9d938002c962c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "d501ec7f239fc048c793ef8b38450dc3019430eca8cf24b2389634ef5f1bcc59",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "6e6b9d9abbccb47c0dee1e4a573c8dedfaa9396b863fa322573e4c65f1ee0389",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "b7d5dcf610175ecb048e23b781994e4bcc7939c73b5e685fec6cbf57aa43cc4a",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "8eb0022daee811c256c51475ac23d351794530dd9896e403bf8d4380aeaed055",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "9389c2c5b993f14a093f110cab862c1005e798c551b1f5ca9f728cd579bde46e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "8680f9d2e8dfdf4df069b5a6b563298ccd8f4b07df70319d16990a9417067066",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "7e1595e400534b8688b91e8a78cdbd987d2bb37b8fb2530380ea4e6dbd0c038f",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "24eea10ca79c697763a07d159848a84bd42a1977e4e69903dbe896c4c288a22e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "90c8e89a8ae598e5a0a2aa53e3ccb7b3b695c2111449f332d8371f02970672c2",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "ac792bdc20750291cd90212ff5688f449b1911fe0e582f93de092e60064e5f2b",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "eed51977d4a0ad4fb1c14a8593d3813d2dca27a5829cdbba0a0fb2539230fc87",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "3789ad866166b92c91cd8fa5b32392ce77c834d711733492aafe8253aa46c1ac",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "f493d64803954f80c22db7cecf892c2d57051d25a58c2ec230420578be7f4d39",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "10c4e0070a7345008b7a4a2ff6779db273a2c1b90aee100be0d9f91f9609a0e5",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "145a566b87e9fd5daf87e70718d6eb4cef09ecda7dab3ec8c4fb321a038b0c8a",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "cc147de6c5a065b398837f094bdb421bcbec244d7db01d16ebf44ea73956411e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "b0b9b41330f1748b13a1d72ec2991fb9f6c3d3e2e378e75d276e1c27b14875db",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "91f778816377377e9695b318c97aa2f1e34756693b35b580c3cba9bf73e62722",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_every_zonal_web_compiles_into_real_members_and_connected_ir"
+    },
+    {
+      "nodeid_sha256": "6df35c8e3f07a4dbd82b827e58ab2ba357e0bf8ab9caacf686aa7cdb15a0c467",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_four_layers_and_measured_local_tower_repair"
+    },
+    {
+      "nodeid_sha256": "fb03f2bee924c59e5d39cc271b0031fb95d1a11a1a2ccce188a1c1f6a88da37d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "210f1e7bdeb8ffe1f0169d2307f2c27f1477a33bb206646978aa277b0fe3a865",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "f5dd9f2c4c2518c463a2366ecac433b08a5a07b7dd25193bb868ff73cfee651b",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "355e20f58b853c23f31d69607fef6a7514da6dfb608dbe51dc5311f4e9bdf65c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "3fd5d2183e2e4f2b0e4bf79eb8c635e3fd01360e17de4b2a17d7ea0d19ae7f81",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "1059ba654da6d4f89be1c56952007310175e3d6121aaf9876f431097f14f1f7a",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "4176d880d9ccd7416f523f22d6981b0b6ca801d6754ab970723405544f45f0fb",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "e6d7df576a6d37ada62c961b43cdda6954e694601f566001bfd7dea0210d3a02",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "5fc53b67611ce44dcf1491772700b4404c30b1ff0178904f9a2d244ed4d7ed02",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "b60dbdfab4a689fa7d91b096f3b69ea92c851187cabead52bd53564af7de8741",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "89cb5055b5055a72b4b9241ea6bc14c334042b607b03b5107f7ff4f51c0a0b11",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "70c2515f14dbc6e2ac533de0beeeecdad7cecb84b5f7e07d06e46798daf80360",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "1e8c7313f3c029067c78561373601173d4433a67dae2d58e56ac2d3b72360599",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "98702ac0e625caca7596211008168507ee51a7b2dfa6a387032aadda93872603",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "b18fb2f0ab2d109c351d4f884b5d43ac375ed5d467c47c804f1a3b2937ba6e56",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "dbf3a44a1fe2a0f106faee3e122b9b8bca60bcf0facf70f651825f049c0e6ced",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "e92b4250c0627b3c9809935568d95263e99d30361b0b2a13b2bca2d68f063766",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "416f2a092032de2bcdaf632ee798f61682128342f1fb611f966d305289c046cc",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "ece832460a150fc224cae834d110b396311ce83b8f7a39259026d9a1ee41d181",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "de0fe728fcd6f34bbbb808e20b554a223962343cc767d82252dd98cfcb1bfb1d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "5ce8ab98eb3e98bdd725de7181ca2101095b30b3bd6e8647168645ff838b1df4",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "ffbd0a61ee2b8ec5e266bcb1e72906947bda0b15d53c895a9b422dddce06993c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "645d345225211d55ea0c0121e2573e2f38c7e6a9e6681b91a9b2f2b90c4370bb",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "5167c45a4f98b6c521c986c9922e958e3f504fed40e0dda13c4149f11a397b46",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "d8ae09c0bb2f08177b5322facb6bc81a25a8db1baa74c807d48e6dda171b5724",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "4a62a34a8ae7ea2d3e32094a7c322f3de75c43ec09e1b6cde6a9336d780b50eb",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "08b3d638715db4e99838e08810aff35d61b8a18ebc691a2d71f8c9e0e2fe61a5",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "dfc71509d149d92df343697ac71a6d46eeda7fcc140d51b2b97622ab4f7bbbf7",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "704c7e3f8172fe6c34cbb5c6740c075f3da7d36dcd2b71bd62b0899ad81728a3",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "aab4daa0cc2607851bd661698f8c2c6f5a00bd68e71a6cd13e6a7775eaf3ff9f",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "ab8148a8b1942a8bdeeb1864f68f6eb2d9f1ebd9b7f6edf8d8dbececf48202ce",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "dc56633c2f3c0878b55c800987a1b6ede0261ec03526890c5596c572fbe2fe32",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "3d03dc9ac7255c22bbebc7032d540089de0a02b1897646045e6ef9a60b6e51d7",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "1d3a02ea03ef9914d5dfba523430ba5c38e6e377601c4c0a35fa795c2d7a5ee4",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "9619107002a2bf4df209d2d0c3ad807493d99422c71845cb3cb6ed5f3f955e39",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_strict_parser_rejects_invalid_programs"
+    },
+    {
+      "nodeid_sha256": "f5748d747b2d54240269f084f8d9dde7132e3aba264200268e8175b1813c522d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_program_order_budget_and_release_lock"
+    },
+    {
+      "nodeid_sha256": "0605e91f334a3f49bd93d93a559de6d634fce31c67526a23dd951f8c249e9bdd",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_program_snapshots_mutable_json_arrays"
+    },
+    {
+      "nodeid_sha256": "e20a638113a43afd8a972f3f2dedeb8bc0c046f800352a5595eb3cbec58017a4",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_norm_blocked_waiver_bad_digest_and_resealed_relaxation"
+    },
+    {
+      "nodeid_sha256": "17ac36f1ba69b7e5e4ee81568c0976b0e7012951e801dc9fee4dc297dae433b0",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_measured_geometry_and_payload_are_checked_before_cad"
+    },
+    {
+      "nodeid_sha256": "ce15fc433599cd17b2204d25666bfa518f7f76b72a05a6660ae7128e5debe857",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_measured_geometry_and_payload_are_checked_before_cad"
+    },
+    {
+      "nodeid_sha256": "d65d9308c65be8d040e416cf6e1099f5a61f7dded4d98aaa34ccca721d838b4c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_measured_geometry_and_payload_are_checked_before_cad"
+    },
+    {
+      "nodeid_sha256": "f81c7177b99bec7e7d8dcfad996eb757f13a6e2934afcf60a0e8c930a4c525e1",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_measured_geometry_and_payload_are_checked_before_cad"
+    },
+    {
+      "nodeid_sha256": "c051300b2040891276711855497dc2e56e9e6d7f1d677548df5dbf3ffa92173a",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_measured_geometry_and_payload_are_checked_before_cad"
+    },
+    {
+      "nodeid_sha256": "1aed1136ad2f3b5a119c77b0ea8b4e2519dcbe4a9495228aafcba756e77ee89b",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_cage_threshold_is_inclusive_and_ladder_evidence_is_side_specific"
+    },
+    {
+      "nodeid_sha256": "1a34933364a22756dbb86a19cc19839059a40f12c8442a5d3c5398980cb4d0ed",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_parking_wind_below_floor_prunes_an_otherwise_clash_free_graph"
+    },
+    {
+      "nodeid_sha256": "f9cbe16d13f6afac5ac5351d414d2b7bc43b5505cf185b8586900c4bf172276b",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_direct_dataclasses_cannot_bypass_preflight"
+    },
+    {
+      "nodeid_sha256": "3914f2e09f704d9682b6adb8e27aefc2fb533e617a3dbf9f24ad2ece26aae1ea",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "ce4dfbc689e5634403446233cc6a63bb64c7d4c1c66864196068e447655e62ed",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "baa332870825b7103d11feb51f738fe504de90c6d2405091e143e678f380252c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "e4d1e65cf00c15c21c58ea13a09fcf9cf8cf9afa6531dbdaa50d18539eb636a8",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "9d5e71df9f586177ad2a29f15581b12df003b1dd095c305abd6ca9048702bade",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "5f1fd0f29907d11e7693516d48adec3ba019d089a3e60444d255034f871cb3cd",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "f43aa9b6113d2685b9fe8e6f9a87c900d39e9333ba9e3c65f8e05aa75ec559f2",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "81b5663b51cc5d7d57cb9c59c6993655f108b4d6c5cb340ed59bbb1876a694c7",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "b94de1a1189e88752f4493b6e829ef7abea231df3e02d5283c3692b034721347",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_invalid_obstacle_fails_closed"
+    },
+    {
+      "nodeid_sha256": "11d022ffcec6c1f2e1da1d144acb622a908e5b8bd0c1938601f2e67693734735",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_empty_scene_and_far_z_do_not_trigger_edits"
+    },
+    {
+      "nodeid_sha256": "7bd59481d4964cc4bba881c0447ab4c1d8129a4a004b86c3a9f8d922ccef065e",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_actual_mitered_diagonal_and_zonal_web_avoidance"
+    },
+    {
+      "nodeid_sha256": "fcbdbaf942048ccdb44c93958d1e0f53d7cca8302bd80272f44f8ba288604a24",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_unresolved_clash_prunes_before_cad"
+    },
+    {
+      "nodeid_sha256": "072abe7f730309c73751ddae18cd21e4aa772a207e29dc0c00fb76aa23f47d24",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_clear_of_the_steel_but_blocking_the_walkway_is_pruned"
+    },
+    {
+      "nodeid_sha256": "6a66cdf6fddba39c921cb5ba04a2e1f6673a51a5b66d64578455cc5e9fcb09e0",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_combined_haunch_and_left_tower_repair_preserves_right_side"
+    },
+    {
+      "nodeid_sha256": "f3ad9b306b6dd5508a534e73b8cbad5f5196c04cb87bd091204b7424fad93667",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_neutral_source_and_optional_track_boundary"
+    },
+    {
+      "nodeid_sha256": "1101585dcec1d7458c4a5ca0c2cbec95cadc2aeaf131d8787047b1df2f49412f",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_tower_raise_has_real_platform_and_ladder_geometry"
+    },
+    {
+      "nodeid_sha256": "1b68f58484956f501bb903f9eee133a474ba90bac76ad588756fed6552a5bc7c",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_tower_ring_local_repair_needs_no_interface_move"
+    },
+    {
+      "nodeid_sha256": "8d0707c79a0186906d0f71a6656173b51aa458e223070e3c395fd990edac99d4",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_hatch_clearance_requires_a_coordinated_arm_and_height_change"
+    },
+    {
+      "nodeid_sha256": "ce9936de37cb076ef539deacefccb663ed20f79f225172a9cd5403381916dafb",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_round_hardware_distance_and_zero_margin_contact"
+    },
+    {
+      "nodeid_sha256": "5e4bab418aea0bc71b78dd568b23a81e8134509d4a9de12c14c42103622bdb47",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_concave_shop_profile_keeps_the_open_notch_and_finite_caps"
+    },
+    {
+      "nodeid_sha256": "645d51d37c60c3519935ccb322aab8985e38401133ec032f241e014781c52ef5",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_ballast_rejects_interference_and_unsupported_trays"
+    },
+    {
+      "nodeid_sha256": "2162bfb363a947974b054cae47bb7c3b699c13a9144d6c04193b6148ddf7bdaa",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_supported_ballast_realizes_target_with_whole_layers"
+    },
+    {
+      "nodeid_sha256": "108e4163bffd9158315aa7ed8770d2888a1de63652c542647d916d85a2848929",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_supported_ballast_realizes_target_with_whole_layers"
+    },
+    {
+      "nodeid_sha256": "b6415bfba55f58d3cad9f37ab2e6f2f9d05a28ef0eeb9d32001c8bacd7fe19d0",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_multiple_conflicts_on_one_side_and_reuse_of_the_repaired_graph"
+    },
+    {
+      "nodeid_sha256": "8daec8017c151a0cc80884e6d046a588660658794f06601e240625854eff0d8d",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_partly_overlapping_xy_projections_preserve_distinct_finite_boxes"
+    },
+    {
+      "nodeid_sha256": "5cafef840609e60d6e2386fdd542b47859785f43f961e8514277d47a9de56c28",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_composed_portal_and_zonal_bracing_with_rigid_supports"
+    },
+    {
+      "nodeid_sha256": "1ae5163cb7eb88cac5edbcc64a115265e281cd3a829dba93fe6ac6b047a4cd66",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_a_frame_uses_the_existing_level3_realization"
+    },
+    {
+      "nodeid_sha256": "2091c275f8b0d886faf87b53175e3feeb8150b52d3c504cc75aca94c3866c182",
+      "stage": "call",
+      "status": "passed",
+      "test": "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py::test_all_six_section_edits_reach_the_fabricated_stock"
+    }
+  ],
+  "ended_utc": "2027-01-02T10:10:17.670026+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "failed": 0,
+  "files": {
+    "IntelligentDesignEngine/tests/test_m4_cad_sw.py": "37c696c8e5828fc71b3f392580b722b0efccd3d2289ec616762451622230ada7",
+    "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py": "58588066aaf77a1f1091ada27e80fce4a8f6f9a6ab62c7382f5801f292d1fb69"
+  },
+  "offline_only": true,
+  "parameter_labels": "Exclude raw path fixtures. The SHA-256 of each unabridged pytest node ID identifies each parameter combination.",
+  "passed": 155,
+  "pytest_version": "9.2.0",
+  "real_software_launched": false,
+  "seconds": 764.532,
+  "skipped": 0,
+  "started_utc": "2027-01-02T09:57:33.129739+00:00",
+  "workers": 1
+}

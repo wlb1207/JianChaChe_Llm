@@ -1,0 +1,2252 @@
+{
+  "case_id": "V5-B07",
+  "chords": [
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -19466.000000000084,
+            940.1728395059781,
+            -650.0000000000002
+          ],
+          "centerline_error_mm": 2.509170500071897e-10,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -13025.999999999909,
+            -2868.17283950598,
+            -650.0000000000002
+          ],
+          "centerline_error_mm": 2.539837234326959e-10,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": -30.59828813664324,
+      "centerline_y_at_module_ends_mm": [
+        951.9999999997543,
+        -2879.999999999752
+      ],
+      "id": "P00001",
+      "kind": "outer chord",
+      "module_x_mm": [
+        -19486.0,
+        -13006.0
+      ],
+      "position": "lower",
+      "section": "RHS 100x80x4",
+      "z_mm": -650.0000000000002
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -19465.999999999964,
+            2461.3456790123073,
+            -650.0
+          ],
+          "centerline_error_mm": 2.7288630351317802e-11,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -13026.000000000042,
+            -969.3456790123057,
+            -650.0
+          ],
+          "centerline_error_mm": 2.7057467377744615e-11,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": -28.044944421223274,
+      "centerline_y_at_module_ends_mm": [
+        2471.999999999981,
+        -979.9999999999823
+      ],
+      "id": "P00002",
+      "kind": "outer chord",
+      "module_x_mm": [
+        -19486.0,
+        -13006.0
+      ],
+      "position": "upper",
+      "section": "RHS 100x80x4",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -19466.000000000084,
+            940.1728395059781,
+            649.9999999999998
+          ],
+          "centerline_error_mm": 2.509170500071897e-10,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -13025.999999999909,
+            -2868.17283950598,
+            649.9999999999998
+          ],
+          "centerline_error_mm": 2.539837234326959e-10,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": -30.59828813664324,
+      "centerline_y_at_module_ends_mm": [
+        951.9999999997543,
+        -2879.999999999752
+      ],
+      "id": "P00012",
+      "kind": "outer chord",
+      "module_x_mm": [
+        -19486.0,
+        -13006.0
+      ],
+      "position": "lower",
+      "section": "RHS 100x80x4",
+      "z_mm": 649.9999999999998
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -19465.999999999964,
+            2461.3456790123073,
+            650.0
+          ],
+          "centerline_error_mm": 2.7288630351317802e-11,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -13026.000000000042,
+            -969.3456790123057,
+            650.0
+          ],
+          "centerline_error_mm": 2.7057467377744615e-11,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": -28.044944421223274,
+      "centerline_y_at_module_ends_mm": [
+        2471.999999999981,
+        -979.9999999999823
+      ],
+      "id": "P00013",
+      "kind": "outer chord",
+      "module_x_mm": [
+        -19486.0,
+        -13006.0
+      ],
+      "position": "upper",
+      "section": "RHS 100x80x4",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -12986.0,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -10781.0,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00028",
+      "kind": "mid chord",
+      "module_x_mm": [
+        -13006.0,
+        -10756.0
+      ],
+      "position": "lower",
+      "section": "RHS 100x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -12986.0,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -10781.0,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00029",
+      "kind": "mid chord",
+      "module_x_mm": [
+        -13006.0,
+        -10756.0
+      ],
+      "position": "upper",
+      "section": "RHS 100x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -12986.0,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -10781.0,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00043",
+      "kind": "mid chord",
+      "module_x_mm": [
+        -13006.0,
+        -10756.0
+      ],
+      "position": "lower",
+      "section": "RHS 100x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -12986.0,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -10781.0,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00044",
+      "kind": "mid chord",
+      "module_x_mm": [
+        -13006.0,
+        -10756.0
+      ],
+      "position": "upper",
+      "section": "RHS 100x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -10731.000000001304,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -2385.130434781304,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00061",
+      "kind": "root chord",
+      "module_x_mm": [
+        -10756.0,
+        -2360.130434782608
+      ],
+      "position": "lower",
+      "section": "RHS 140x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -10731.000000001304,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -2385.130434781304,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00062",
+      "kind": "root chord",
+      "module_x_mm": [
+        -10756.0,
+        -2360.130434782608
+      ],
+      "position": "upper",
+      "section": "RHS 140x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -10731.000000001304,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -2385.130434781304,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00076",
+      "kind": "root chord",
+      "module_x_mm": [
+        -10756.0,
+        -2360.130434782608
+      ],
+      "position": "lower",
+      "section": "RHS 140x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -10731.000000001304,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            -2385.130434781304,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00077",
+      "kind": "root chord",
+      "module_x_mm": [
+        -10756.0,
+        -2360.130434782608
+      ],
+      "position": "upper",
+      "section": "RHS 140x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -2335.1304347810865,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            7610.521739128914,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 9.094947017729282e-13,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00098",
+      "kind": "root chord",
+      "module_x_mm": [
+        -2360.130434782608,
+        7635.521739130436
+      ],
+      "position": "lower",
+      "section": "RHS 140x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -2335.1304347810865,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            7610.521739128914,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 9.094947017729282e-13,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00099",
+      "kind": "root chord",
+      "module_x_mm": [
+        -2360.130434782608,
+        7635.521739130436
+      ],
+      "position": "upper",
+      "section": "RHS 140x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -2335.1304347810865,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            7610.521739128914,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 9.094947017729282e-13,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00115",
+      "kind": "root chord",
+      "module_x_mm": [
+        -2360.130434782608,
+        7635.521739130436
+      ],
+      "position": "lower",
+      "section": "RHS 140x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            -2335.1304347810865,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            7610.521739128914,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 9.094947017729282e-13,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00116",
+      "kind": "root chord",
+      "module_x_mm": [
+        -2360.130434782608,
+        7635.521739130436
+      ],
+      "position": "upper",
+      "section": "RHS 140x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            7660.521739130218,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            12264.000000000218,
+            -2880.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00140",
+      "kind": "root chord",
+      "module_x_mm": [
+        7635.521739130436,
+        12284.0
+      ],
+      "position": "lower",
+      "section": "RHS 140x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            7660.521739130218,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            12264.000000000218,
+            -980.0,
+            -650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00141",
+      "kind": "root chord",
+      "module_x_mm": [
+        7635.521739130436,
+        12284.0
+      ],
+      "position": "upper",
+      "section": "RHS 140x80x5",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            7660.521739130218,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            12264.000000000218,
+            -2880.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -2880.0,
+        -2880.0
+      ],
+      "id": "P00149",
+      "kind": "root chord",
+      "module_x_mm": [
+        7635.521739130436,
+        12284.0
+      ],
+      "position": "lower",
+      "section": "RHS 140x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            7660.521739130218,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            12264.000000000218,
+            -980.0,
+            650.0
+          ],
+          "centerline_error_mm": 0.0,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 0.0,
+      "centerline_y_at_module_ends_mm": [
+        -980.0,
+        -980.0
+      ],
+      "id": "P00150",
+      "kind": "root chord",
+      "module_x_mm": [
+        7635.521739130436,
+        12284.0
+      ],
+      "position": "upper",
+      "section": "RHS 140x80x5",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            12303.999999999909,
+            -2868.1728395059804,
+            -650.0
+          ],
+          "centerline_error_mm": 2.5406828503731163e-10,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            18744.000000000084,
+            940.1728395059782,
+            -650.0
+          ],
+          "centerline_error_mm": 2.506897886953975e-10,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 30.59828813664324,
+      "centerline_y_at_module_ends_mm": [
+        -2879.999999999752,
+        951.999999999754
+      ],
+      "id": "P00162",
+      "kind": "outer chord",
+      "module_x_mm": [
+        12284.0,
+        18764.0
+      ],
+      "position": "lower",
+      "section": "RHS 100x80x4",
+      "z_mm": -650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            12304.000000000045,
+            -969.3456790123062,
+            -650.0000000000002
+          ],
+          "centerline_error_mm": 2.5467881690830566e-11,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            18743.999999999964,
+            2461.345679012307,
+            -650.0000000000002
+          ],
+          "centerline_error_mm": 3.012422332208676e-11,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 28.04494442122329,
+      "centerline_y_at_module_ends_mm": [
+        -979.9999999999847,
+        2471.999999999981
+      ],
+      "id": "P00163",
+      "kind": "outer chord",
+      "module_x_mm": [
+        12284.0,
+        18764.0
+      ],
+      "position": "upper",
+      "section": "RHS 100x80x4",
+      "z_mm": -650.0000000000002
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            12303.999999999909,
+            -2868.1728395059804,
+            650.0
+          ],
+          "centerline_error_mm": 2.5406828503731163e-10,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            18744.000000000084,
+            940.1728395059782,
+            650.0
+          ],
+          "centerline_error_mm": 2.506897886953975e-10,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 30.59828813664324,
+      "centerline_y_at_module_ends_mm": [
+        -2879.999999999752,
+        951.999999999754
+      ],
+      "id": "P00173",
+      "kind": "outer chord",
+      "module_x_mm": [
+        12284.0,
+        18764.0
+      ],
+      "position": "lower",
+      "section": "RHS 100x80x4",
+      "z_mm": 650.0
+    },
+    {
+      "actual_cut_faces": [
+        {
+          "center_mm": [
+            12304.000000000045,
+            -969.3456790123062,
+            649.9999999999998
+          ],
+          "centerline_error_mm": 2.5467881690830566e-11,
+          "vertices": 8
+        },
+        {
+          "center_mm": [
+            18743.999999999964,
+            2461.345679012307,
+            649.9999999999998
+          ],
+          "centerline_error_mm": 3.012422332208676e-11,
+          "vertices": 8
+        }
+      ],
+      "angle_deg": 28.04494442122329,
+      "centerline_y_at_module_ends_mm": [
+        -979.9999999999847,
+        2471.999999999981
+      ],
+      "id": "P00174",
+      "kind": "outer chord",
+      "module_x_mm": [
+        12284.0,
+        18764.0
+      ],
+      "position": "upper",
+      "section": "RHS 100x80x4",
+      "z_mm": 649.9999999999998
+    }
+  ],
+  "diagonals": [
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00008",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 0.6278009404024929,
+      "splice_id": null,
+      "x_mm": [
+        -19012.56579219748,
+        -17726.880774235815
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00009",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.816678247979156,
+      "splice_id": null,
+      "x_mm": [
+        -17559.754471171833,
+        -16236.096917612038
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00010",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 0.7574074074073689,
+      "splice_id": null,
+      "x_mm": [
+        -16071.18415506942,
+        -14778.103308287853
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00011",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.9462847149840274,
+      "splice_id": null,
+      "x_mm": [
+        -14617.121741449402,
+        -13288.497922523637
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00019",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 0.6278009404024929,
+      "splice_id": null,
+      "x_mm": [
+        -19012.56579219748,
+        -17726.880774235815
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00020",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.816678247979156,
+      "splice_id": null,
+      "x_mm": [
+        -17559.754471171833,
+        -16236.096917612038
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00021",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 0.7574074074073689,
+      "splice_id": null,
+      "x_mm": [
+        -16071.18415506942,
+        -14778.103308287853
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00022",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.9462847149840274,
+      "splice_id": null,
+      "x_mm": [
+        -14617.121741449402,
+        -13288.497922523637
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "through",
+      "id": "P00033",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": 2.451612903225855,
+      "splice_id": null,
+      "x_mm": [
+        -12732.605009873634,
+        -11944.394990126373
+      ],
+      "z_mm": -650.0000000000001,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00035",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.4516129032258602,
+      "splice_id": "P00034",
+      "x_mm": [
+        -12333.100050656883,
+        -11944.394990126333
+      ],
+      "z_mm": -650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00037",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.451612903225854,
+      "splice_id": "P00036",
+      "x_mm": [
+        -12732.605009873672,
+        -12343.899949343122
+      ],
+      "z_mm": -650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "through",
+      "id": "P00038",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": 2.451612903225855,
+      "splice_id": null,
+      "x_mm": [
+        -11817.605009873632,
+        -11029.394990126371
+      ],
+      "z_mm": -650.0000000000001,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00040",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.4516129032258602,
+      "splice_id": "P00039",
+      "x_mm": [
+        -11418.100050656882,
+        -11029.394990126331
+      ],
+      "z_mm": -650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00042",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.451612903225854,
+      "splice_id": "P00041",
+      "x_mm": [
+        -11817.605009873672,
+        -11428.899949343122
+      ],
+      "z_mm": -650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "through",
+      "id": "P00048",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": 2.451612903225855,
+      "splice_id": null,
+      "x_mm": [
+        -12732.605009873634,
+        -11944.394990126373
+      ],
+      "z_mm": 649.9999999999999,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00050",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.4516129032258602,
+      "splice_id": "P00049",
+      "x_mm": [
+        -12333.100050656883,
+        -11944.394990126333
+      ],
+      "z_mm": 650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00052",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.451612903225854,
+      "splice_id": "P00051",
+      "x_mm": [
+        -12732.605009873672,
+        -12343.899949343122
+      ],
+      "z_mm": 650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "through",
+      "id": "P00053",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": 2.451612903225855,
+      "splice_id": null,
+      "x_mm": [
+        -11817.605009873632,
+        -11029.394990126371
+      ],
+      "z_mm": 649.9999999999999,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00055",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.4516129032258602,
+      "splice_id": "P00054",
+      "x_mm": [
+        -11418.100050656882,
+        -11029.394990126331
+      ],
+      "z_mm": 650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": "split",
+      "id": "P00057",
+      "pattern": "x_brace",
+      "section": "RHS 50x40x4",
+      "slope_dy_dx": -2.451612903225854,
+      "splice_id": "P00056",
+      "x_mm": [
+        -11817.605009873672,
+        -11428.899949343122
+      ],
+      "z_mm": 650.0,
+      "zone": "mid_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00070",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.554828150572753,
+      "splice_id": null,
+      "x_mm": [
+        -10460.70322277552,
+        -9269.29677722448
+      ],
+      "z_mm": -650.0000000000001,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00071",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.6063932244760384,
+      "splice_id": null,
+      "x_mm": [
+        -9099.872399073392,
+        -7945.353687883129
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00072",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.6063932244760377,
+      "splice_id": null,
+      "x_mm": [
+        -7777.098486029913,
+        -6622.579774839651
+      ],
+      "z_mm": -650.0000000000001,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00073",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.606393224476038,
+      "splice_id": null,
+      "x_mm": [
+        -6454.324572986436,
+        -5299.805861796173
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00074",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.6063932244760386,
+      "splice_id": null,
+      "x_mm": [
+        -5131.550659942956,
+        -3977.0319487526945
+      ],
+      "z_mm": -650.0000000000001,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00075",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.606393224476038,
+      "splice_id": null,
+      "x_mm": [
+        -3808.7767468994784,
+        -2654.2580357092156
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00085",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.554828150572753,
+      "splice_id": null,
+      "x_mm": [
+        -10460.70322277552,
+        -9269.29677722448
+      ],
+      "z_mm": 649.9999999999999,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00086",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.6063932244760384,
+      "splice_id": null,
+      "x_mm": [
+        -9099.872399073392,
+        -7945.353687883129
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00087",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.6063932244760377,
+      "splice_id": null,
+      "x_mm": [
+        -7777.098486029913,
+        -6622.579774839651
+      ],
+      "z_mm": 649.9999999999999,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00088",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.606393224476038,
+      "splice_id": null,
+      "x_mm": [
+        -6454.324572986436,
+        -5299.805861796173
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00089",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.6063932244760386,
+      "splice_id": null,
+      "x_mm": [
+        -5131.550659942956,
+        -3977.0319487526945
+      ],
+      "z_mm": 649.9999999999999,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00090",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.606393224476038,
+      "splice_id": null,
+      "x_mm": [
+        -3808.7767468994784,
+        -2654.2580357092156
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00108",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 2.031943830934764,
+      "splice_id": null,
+      "x_mm": [
+        -2073.544185626728,
+        -1151.6514665471855
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00109",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -2.0319438309347646,
+      "splice_id": null,
+      "x_mm": [
+        -998.4789682354234,
+        -76.58624915588092
+      ],
+      "z_mm": -650.0,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00110",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.412529818278209,
+      "splice_id": null,
+      "x_mm": [
+        88.92568349486612,
+        1396.1786643312214
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00111",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.412529818278209,
+      "splice_id": null,
+      "x_mm": [
+        1574.0300313209536,
+        2881.283012157309
+      ],
+      "z_mm": -650.0,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00112",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.4125298182782091,
+      "splice_id": null,
+      "x_mm": [
+        3059.134379147041,
+        4366.387359983396
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00113",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.4125298182782093,
+      "splice_id": null,
+      "x_mm": [
+        4544.238726973128,
+        5851.491707809482
+      ],
+      "z_mm": -650.0,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00114",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.4125298182782093,
+      "splice_id": null,
+      "x_mm": [
+        6029.343074799215,
+        7336.59605563557
+      ],
+      "z_mm": -649.9999999999998,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00125",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 2.031943830934764,
+      "splice_id": null,
+      "x_mm": [
+        -2073.544185626728,
+        -1151.6514665471855
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00126",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -2.0319438309347646,
+      "splice_id": null,
+      "x_mm": [
+        -998.4789682354234,
+        -76.58624915588092
+      ],
+      "z_mm": 650.0,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00127",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.412529818278209,
+      "splice_id": null,
+      "x_mm": [
+        88.92568349486612,
+        1396.1786643312214
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00128",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.412529818278209,
+      "splice_id": null,
+      "x_mm": [
+        1574.0300313209536,
+        2881.283012157309
+      ],
+      "z_mm": 650.0,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00129",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.4125298182782091,
+      "splice_id": null,
+      "x_mm": [
+        3059.134379147041,
+        4366.387359983396
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00130",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.4125298182782093,
+      "splice_id": null,
+      "x_mm": [
+        4544.238726973128,
+        5851.491707809482
+      ],
+      "z_mm": 650.0,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00131",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.4125298182782093,
+      "splice_id": null,
+      "x_mm": [
+        6029.343074799215,
+        7336.59605563557
+      ],
+      "z_mm": 650.0000000000002,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00146",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.5853437329945816,
+      "splice_id": null,
+      "x_mm": [
+        7930.118197743422,
+        9099.403541387017
+      ],
+      "z_mm": -650.0000000000005,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00147",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.455938697317966,
+      "splice_id": null,
+      "x_mm": [
+        9271.749999999945,
+        10541.250000000055
+      ],
+      "z_mm": -650.0000000000001,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00148",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.4559386973179664,
+      "splice_id": null,
+      "x_mm": [
+        10716.749999999945,
+        11986.250000000055
+      ],
+      "z_mm": -649.9999999999997,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00155",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.5853437329945816,
+      "splice_id": null,
+      "x_mm": [
+        7930.118197743422,
+        9099.403541387017
+      ],
+      "z_mm": 649.9999999999995,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00156",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.455938697317966,
+      "splice_id": null,
+      "x_mm": [
+        9271.749999999945,
+        10541.250000000055
+      ],
+      "z_mm": 649.9999999999999,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00157",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -1.4559386973179664,
+      "splice_id": null,
+      "x_mm": [
+        10716.749999999945,
+        11986.250000000055
+      ],
+      "z_mm": 650.0000000000003,
+      "zone": "root_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00169",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.9462847149840266,
+      "splice_id": null,
+      "x_mm": [
+        12566.497922523637,
+        13895.121741449402
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00170",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -0.7574074074073686,
+      "splice_id": null,
+      "x_mm": [
+        14056.103308287853,
+        15349.18415506942
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00171",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.8166782479791577,
+      "splice_id": null,
+      "x_mm": [
+        15514.096917612036,
+        16837.75447117183
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00172",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -0.6278009404024931,
+      "splice_id": null,
+      "x_mm": [
+        17004.88077423581,
+        18290.565792197478
+      ],
+      "z_mm": -650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00180",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.9462847149840266,
+      "splice_id": null,
+      "x_mm": [
+        12566.497922523637,
+        13895.121741449402
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00181",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -0.7574074074073686,
+      "splice_id": null,
+      "x_mm": [
+        14056.103308287853,
+        15349.18415506942
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00182",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": 1.8166782479791577,
+      "splice_id": null,
+      "x_mm": [
+        15514.096917612036,
+        16837.75447117183
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    },
+    {
+      "actual_longitudinal_edges": 8,
+      "crossing": null,
+      "id": "P00183",
+      "pattern": "warren",
+      "section": "RHS 50x80x4",
+      "slope_dy_dx": -0.6278009404024931,
+      "splice_id": null,
+      "x_mm": [
+        17004.88077423581,
+        18290.565792197478
+      ],
+      "z_mm": 650.0,
+      "zone": "outer_truss"
+    }
+  ],
+  "engineering_release": false,
+  "framing_mode": "uniform",
+  "max_measured_axis_residual_mm": 2.5406828503731163e-10,
+  "method": "STEP end-face centers measured on actual chord miter faces. Depth at nominal module ends is extrapolated across the flange thickness. Verify longitudinal tube edges against each sealed axis.",
+  "nominal_depth_mm": 1900,
+  "portal_stay_instances": [
+    {
+      "bounds_mm": [
+        [
+          -9782.784394843626,
+          -910.0000000000969,
+          -690.0
+        ],
+        [
+          -9253.99999999989,
+          -466.50341077632356,
+          -610.0
+        ]
+      ],
+      "id": "P01756",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          -9114.00000000011,
+          -910.0000000000973,
+          -690.0
+        ],
+        [
+          -8585.215605156374,
+          -466.503410776324,
+          -610.0
+        ]
+      ],
+      "id": "P01757",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          -9782.784394843626,
+          -910.0000000000969,
+          610.0
+        ],
+        [
+          -9253.99999999989,
+          -466.50341077632356,
+          690.0
+        ]
+      ],
+      "id": "P01762",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          -9114.00000000011,
+          -910.0000000000973,
+          610.0
+        ],
+        [
+          -8585.215605156374,
+          -466.503410776324,
+          690.0
+        ]
+      ],
+      "id": "P01763",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          -598.784394843626,
+          -910.0000000000973,
+          -690.0
+        ],
+        [
+          -69.99999999989137,
+          -466.503410776324,
+          -610.0
+        ]
+      ],
+      "id": "P01768",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          69.99999999989132,
+          -910.0000000000973,
+          -690.0
+        ],
+        [
+          598.7843948436262,
+          -466.503410776324,
+          -610.0
+        ]
+      ],
+      "id": "P01769",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          -598.784394843626,
+          -910.0000000000973,
+          610.0
+        ],
+        [
+          -69.99999999989137,
+          -466.503410776324,
+          690.0
+        ]
+      ],
+      "id": "P01774",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          69.99999999989132,
+          -910.0000000000973,
+          610.0
+        ],
+        [
+          598.7843948436262,
+          -466.503410776324,
+          690.0
+        ]
+      ],
+      "id": "P01775",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          8585.215605156374,
+          -910.0000000000973,
+          -690.0
+        ],
+        [
+          9114.00000000011,
+          -466.503410776324,
+          -610.0
+        ]
+      ],
+      "id": "P01780",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          9253.99999999989,
+          -910.0000000000969,
+          -690.0
+        ],
+        [
+          9782.784394843626,
+          -466.50341077632356,
+          -610.0
+        ]
+      ],
+      "id": "P01781",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          8585.215605156374,
+          -910.0000000000973,
+          610.0
+        ],
+        [
+          9114.00000000011,
+          -466.503410776324,
+          690.0
+        ]
+      ],
+      "id": "P01786",
+      "section": "RHS 80x80x6"
+    },
+    {
+      "bounds_mm": [
+        [
+          9253.99999999989,
+          -910.0000000000969,
+          610.0
+        ],
+        [
+          9782.784394843626,
+          -466.50341077632356,
+          690.0
+        ]
+      ],
+      "id": "P01787",
+      "section": "RHS 80x80x6"
+    }
+  ],
+  "portal_stays": "transverse_x",
+  "root_depth_delta_mm": 0.0,
+  "sections": [
+    {
+      "depth_at_module_ends_mm": [
+        1520.0000000002265,
+        1899.99999999977
+      ],
+      "kind": "outer chord",
+      "lower": "P00001",
+      "lower_angle_deg": -30.59828813664324,
+      "upper": "P00002",
+      "upper_angle_deg": -28.044944421223274,
+      "x_mm": [
+        -19486.0,
+        -13006.0
+      ],
+      "z_mm": -650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1520.0000000002265,
+        1899.99999999977
+      ],
+      "kind": "outer chord",
+      "lower": "P00012",
+      "lower_angle_deg": -30.59828813664324,
+      "upper": "P00013",
+      "upper_angle_deg": -28.044944421223274,
+      "x_mm": [
+        -19486.0,
+        -13006.0
+      ],
+      "z_mm": 650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "mid chord",
+      "lower": "P00028",
+      "lower_angle_deg": 0.0,
+      "upper": "P00029",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        -13006.0,
+        -10756.0
+      ],
+      "z_mm": -650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "mid chord",
+      "lower": "P00043",
+      "lower_angle_deg": 0.0,
+      "upper": "P00044",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        -13006.0,
+        -10756.0
+      ],
+      "z_mm": 650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "root chord",
+      "lower": "P00061",
+      "lower_angle_deg": 0.0,
+      "upper": "P00062",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        -10756.0,
+        -2360.130434782608
+      ],
+      "z_mm": -650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "root chord",
+      "lower": "P00076",
+      "lower_angle_deg": 0.0,
+      "upper": "P00077",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        -10756.0,
+        -2360.130434782608
+      ],
+      "z_mm": 650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "root chord",
+      "lower": "P00098",
+      "lower_angle_deg": 0.0,
+      "upper": "P00099",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        -2360.130434782608,
+        7635.521739130436
+      ],
+      "z_mm": -650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "root chord",
+      "lower": "P00115",
+      "lower_angle_deg": 0.0,
+      "upper": "P00116",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        -2360.130434782608,
+        7635.521739130436
+      ],
+      "z_mm": 650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "root chord",
+      "lower": "P00140",
+      "lower_angle_deg": 0.0,
+      "upper": "P00141",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        7635.521739130436,
+        12284.0
+      ],
+      "z_mm": -650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1900.0,
+        1900.0
+      ],
+      "kind": "root chord",
+      "lower": "P00149",
+      "lower_angle_deg": 0.0,
+      "upper": "P00150",
+      "upper_angle_deg": 0.0,
+      "x_mm": [
+        7635.521739130436,
+        12284.0
+      ],
+      "z_mm": 650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1899.9999999997676,
+        1520.000000000227
+      ],
+      "kind": "outer chord",
+      "lower": "P00162",
+      "lower_angle_deg": 30.59828813664324,
+      "upper": "P00163",
+      "upper_angle_deg": 28.04494442122329,
+      "x_mm": [
+        12284.0,
+        18764.0
+      ],
+      "z_mm": -650.0
+    },
+    {
+      "depth_at_module_ends_mm": [
+        1899.9999999997676,
+        1520.000000000227
+      ],
+      "kind": "outer chord",
+      "lower": "P00173",
+      "lower_angle_deg": 30.59828813664324,
+      "upper": "P00174",
+      "upper_angle_deg": 28.04494442122329,
+      "x_mm": [
+        12284.0,
+        18764.0
+      ],
+      "z_mm": 650.0
+    }
+  ],
+  "source_step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+  "splice_plates": [
+    {
+      "id": "P00034",
+      "section": "PL10 crossing",
+      "through_id": "P00033",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00036",
+      "section": "PL10 crossing",
+      "through_id": "P00033",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00039",
+      "section": "PL10 crossing",
+      "through_id": "P00038",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00041",
+      "section": "PL10 crossing",
+      "through_id": "P00038",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00049",
+      "section": "PL10 crossing",
+      "through_id": "P00048",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00051",
+      "section": "PL10 crossing",
+      "through_id": "P00048",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00054",
+      "section": "PL10 crossing",
+      "through_id": "P00053",
+      "zone": "mid_truss"
+    },
+    {
+      "id": "P00056",
+      "section": "PL10 crossing",
+      "through_id": "P00053",
+      "zone": "mid_truss"
+    }
+  ],
+  "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+  "web_topology": [
+    "warren",
+    "x_brace",
+    "warren"
+  ],
+  "web_zones": {
+    "mid_truss": {
+      "diagonal_pieces": 12,
+      "negative_z": 6,
+      "paired_pads": 8,
+      "pattern": "x_brace",
+      "positive_z": 6,
+      "split": 8,
+      "through": 4
+    },
+    "outer_truss": {
+      "diagonal_pieces": 16,
+      "negative_z": 8,
+      "paired_pads": 0,
+      "pattern": "warren",
+      "positive_z": 8,
+      "split": 0,
+      "through": 0
+    },
+    "root_truss": {
+      "diagonal_pieces": 32,
+      "negative_z": 16,
+      "paired_pads": 0,
+      "pattern": "warren",
+      "positive_z": 16,
+      "split": 0,
+      "through": 0
+    }
+  }
+}

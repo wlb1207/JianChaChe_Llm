@@ -1,0 +1,116 @@
+{
+  "selected": {
+    "P01065": {
+      "station_id": "P01065",
+      "prying_factor": 1.0,
+      "submodel_id": "v52_p01065_proof105_base/P01065",
+      "result_sha256": "03dc13a49bb5234a7a38b6579d09456b71a3eb3604423ef50c812e0fd48ee234",
+      "max_bolt_tension_kn": 163.0021875,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four elastic M20 shanks. Two fixed external states per run. No independent slip or prying certification."
+    },
+    "P01083": {
+      "station_id": "P01083",
+      "prying_factor": 1.0,
+      "submodel_id": "v52_p01083_working_base/P01083",
+      "result_sha256": "6a9d27214be5c681ecf05d89cee48a9cb7883cc1d12e423d6af796b201215974",
+      "max_bolt_tension_kn": 154.999390625,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four elastic M20 shanks. Two fixed external states per run. No independent slip or prying certification."
+    },
+    "P01101": {
+      "station_id": "P01101",
+      "prying_factor": 1.0,
+      "submodel_id": "v52_p01101_proof105_base/P01101",
+      "result_sha256": "2e65e4c6d033ba8c687cdf0ac7a3f356ed61cc8e785d930cfe8548530bbe14b1",
+      "max_bolt_tension_kn": 163.020859375,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four elastic M20 shanks. Two fixed external states per run. No independent slip or prying certification."
+    },
+    "P00759": {
+      "station_id": "P00759",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p00759_working/P00759",
+      "result_sha256": "3e27ee8e8144a1bb102b2f56d83a1c6f92f1416a39ebd54244b8257af491246c",
+      "max_bolt_tension_kn": 155.000625,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    },
+    "P00795": {
+      "station_id": "P00795",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p00795_working/P00795",
+      "result_sha256": "d38e0ecc431a6a380efa553265f7e5090f0a227da73f4711e9bd61c2d0b12d77",
+      "max_bolt_tension_kn": 155.000609375,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    },
+    "P00777": {
+      "station_id": "P00777",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p00777_proof105/P00777",
+      "result_sha256": "8a0720c3f000a91bd2e82a163f86c3f5dcaa9a1e0e4c73a8b033036da5c53d05",
+      "max_bolt_tension_kn": 162.538375,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    },
+    "P00813": {
+      "station_id": "P00813",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p00813_proof105/P00813",
+      "result_sha256": "fa030066e83b973377c2c680aaf22a00f624168b844fd629fc360690d4aa710a",
+      "max_bolt_tension_kn": 162.5329375,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    },
+    "P00975": {
+      "station_id": "P00975",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p00975_working/P00975",
+      "result_sha256": "0843febae08bb7db8fc8c62868eba9c23ba51b81d95d5459d1c4dcd8d9dafe98",
+      "max_bolt_tension_kn": 154.998890625,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    },
+    "P01011": {
+      "station_id": "P01011",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p01011_working/P01011",
+      "result_sha256": "6525dbd7769d1ebb30567775f2f06841cd8831c17893f7fbc11c8e17b559d75a",
+      "max_bolt_tension_kn": 154.998890625,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    },
+    "P01047": {
+      "station_id": "P01047",
+      "prying_factor": 1.0,
+      "submodel_id": "v5_p01047_working/P01047",
+      "result_sha256": "4efdde35c54b658a2338cedc7d0dfe9f41a9d047341aba5f5f04c4ac8b8b6088",
+      "max_bolt_tension_kn": 154.999390625,
+      "ansys_zero_error": true,
+      "shell181_contact_verified": true,
+      "engineering_release": false,
+      "stiffened_flange_note": "Four M20 shanks. Station-specific clamped response only. No independent slip or prying test."
+    }
+  },
+  "units": "mm-N-MPa-tonne-s",
+  "engineering_release": false
+}

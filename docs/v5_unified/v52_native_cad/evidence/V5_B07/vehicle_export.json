@@ -1,0 +1,34 @@
+{
+  "engineering_release": false,
+  "force_rebuild3": true,
+  "open_from_zero": true,
+  "open_mask": 0,
+  "physical": {
+    "density_kg_m3": 7830.067800712758,
+    "mass_kg": 11525.846376166,
+    "volume_mm3": 1471998285.2660384
+  },
+  "rebuild": {
+    "by_depth": {
+      "0": 22,
+      "1": 29
+    },
+    "clean": true,
+    "error_count": 0,
+    "errors": [],
+    "scanned": 51,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "sha256": "38d1f90d8bc61b990cbeeb8b446fdcb90562604a71e02faad922dc4df9351114",
+  "source": "@CAD/V5_B07/V5-B07.SLDASM",
+  "source_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+  "step": {
+    "bytes": 11358889,
+    "error_mask": 0,
+    "ok": true,
+    "path": "@CAD/V5_B07/V5-B07.STEP",
+    "warning_mask": 0
+  },
+  "units": "MMGS"
+}

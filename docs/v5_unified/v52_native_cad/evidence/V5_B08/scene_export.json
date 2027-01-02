@@ -1,0 +1,35 @@
+{
+  "clearances": [],
+  "engineering_release": false,
+  "force_rebuild3": true,
+  "open_from_zero": true,
+  "open_mask": 0,
+  "physical": {
+    "density_kg_m3": 2419.3659242993976,
+    "mass_kg": 1259160.2661917342,
+    "volume_mm3": 520450525298.8397
+  },
+  "rebuild": {
+    "by_depth": {
+      "0": 16,
+      "1": 11
+    },
+    "clean": true,
+    "error_count": 0,
+    "errors": [],
+    "scanned": 27,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "sha256": "43bf7e90524b0d9203b718c863f9928f3dafd80b0f88de40262bcd4859aa6430",
+  "source": "@CAD/V5_B08/V5-B08_BridgeScene.SLDASM",
+  "source_sha256": "84345fb3d702bf0ed27808319a03882da49b2f3c2650adbdd530395bedcf12d9",
+  "step": {
+    "bytes": 12205352,
+    "error_mask": 0,
+    "ok": true,
+    "path": "@CAD/V5_B08/V5-B08_BridgeScene.STEP",
+    "warning_mask": 0
+  },
+  "units": "MMGS"
+}

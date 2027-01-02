@@ -197,6 +197,83 @@ def test_v51_reversal_matches_validated_edit_sequence_only():
         assert n.normalize_proposal(request, prefs, {"other": wire}) is None
 
 
+def test_v52_second_turn_name_and_sparse_weights_keep_owner_locks():
+    case = n.scenarios()[5]
+    menu = n._menu(case)
+    programs = {name: n._wire(p) for name, p in menu.items()}
+    prefs = n.extract_preferences(case.messages)
+    prompts = []
+
+    class Owner:
+        def call(self, arm, case_id, turn, *, prompt, normalize, **kwargs):
+            prompts.append(prompt)
+            if turn == 1:
+                return normalize(dict(candidate_id="warren", weights={"fab_hours": 1},
+                                      hard_constraints=prompt["locked_constraints"]))
+            return normalize(dict(candidate_id="alloy_warren", weights={"mass_kg": 9, "fab_hours": 1},
+                                  hard_constraints={"cut_mass": True, "forbidden_materials": "Q460C"}))
+
+    first, second = n._extract_turns(Owner(), case, menu)
+    assert first["weights"]["fab_hours"] == 1 and second["weights"]["mass_kg"] == pytest.approx(.9)
+    assert second["candidate_id"] == "alloy_warren" and second["edit_program"] == programs["alloy_warren"]
+    assert "极致省工时" not in prompts[1]["current_request"]
+    assert prompts[1]["previous_choice"] == first["candidate_id"]
+    assert prompts[1]["locked_constraints"] == prefs["hard_constraints"] == second["hard_constraints"]
+    assert second["hard_constraints"] == {"buckling_lambda_min": 2.2, "cut_mass": True,
+                                          "forbidden_materials": ["Q460C"]}
+    raw = dict(candidate_id="lean", weights={"mass_kg": 1}, hard_constraints=prefs["hard_constraints"])
+    for bad in ({"cut_mass": 1}, {"cut_mass": False}, {"forbidden_materials": []},
+                {"buckling_lambda_min": 1.6}, {"invented": 1}):
+        reasons = []
+        assert n.normalize_proposal(dict(raw, hard_constraints=bad), prefs, programs,
+                                    on_reject=reasons.append) is None
+        assert reasons == ["hard_constraints"]
+    assert n.normalize_proposal(dict(raw, candidate_id="absent"), prefs, programs) is None
+    assert n.normalize_proposal(dict(raw, custom_edit_program=programs["lean"]), prefs, programs) is None
+
+
+def test_v52_custom_measured_program_joins_common_candidates(experiment, tmp_path, monkeypatch):
+    _, _, _, measured, _ = experiment
+    cases = n.scenarios()
+    case = cases[5]
+    original = n._mock_extract
+    program = n._program(case.base_graph, dict(
+        root_truss="Q355B", root=(140, 80, 5), deck_walkway="6082-T6",
+        web_topology=("warren", "x_brace", "warren")))
+    wire = n._wire(program)
+    assert all(n._proposal_ops(wire) != n._proposal_ops(n._wire(p)) for p in n._menu(case).values())
+
+    def offer(prompt):
+        if len(prompt["messages"]) == 1:
+            return original(prompt)
+        assert "section_material" in prompt["primitives"]
+        return dict(n.extract_preferences(prompt["messages"]), custom_edit_program=wire)
+
+    monkeypatch.setattr(n, "_mock_extract", offer)
+    with budget.BudgetGuard(tmp_path, max_api_calls=3, mock_llm=True, model="offline") as guard:
+        # Reuse only the already measured menu. The custom graph must be computed here.
+        guard.measurements.update(measured)
+        group = n.negotiate_scenario(guard, case, probes=n.obstacle_probes(cases))
+        trial = group[-1]
+        assert trial["status"] == n.STATUS_PASS and not trial["proposal_rejections"]
+        first, second = trial["preference_turns"]
+        assert first["weights"]["fab_hours"] > second["weights"]["fab_hours"]
+        assert second["custom_edit_program"] == wire and second["candidate_id"].startswith("custom_")
+        row = next(r for r in trial["candidates"] if r["candidate_id"] == second["candidate_id"])
+        assert row["measurement_id"] not in measured and row["measurement_id"] in guard.measurements
+        assert row["edit_program"] == wire and row["physical_states"] > 0
+        assert all(row in t["candidates"] and t["normative_review"]["pack_count"] == 18 for t in group)
+        assert row["feasible"] and row["native_input_preflight"] == "PASS"
+        assert "Q460C" not in row["materials"].values()
+        assert row["candidate_id"] in trial["pareto_frontier"]
+        assert guard.summary()["http_attempts"] == 0
+    prefs = n.extract_preferences(case.messages)
+    programs = {k: n._wire(p) for k, p in n._menu(case).items()}
+    for invalid in (dict(wire, engineering_release=True), dict(wire, score=0), {"ops": []},
+                    dict(wire, ops=wire["ops"]*2)):
+        assert n.normalize_proposal(dict(prefs, custom_edit_program=invalid), prefs, programs) is None
+
+
 def test_v51_select_accepts_only_frontier_and_optional_false():
     case = n.scenarios()[5]
     prefs = n.extract_preferences(case.messages)

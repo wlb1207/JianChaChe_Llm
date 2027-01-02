@@ -1,0 +1,1853 @@
+{
+  "engineering_release": false,
+  "field_overlay": {
+    "all_member_state_pairs": 507168,
+    "all_members_sha256": "92ffc1f8d0f5f8cab22c1c443505ec5201eccee4d9e1e44858fd3937af65e73c",
+    "case_id": "V5-B07",
+    "check": "Complete vehicle projection bound from archived translations and rotations. Separately build convex outer envelopes from measured tube corners at each beam station and measure to the unchanged scene cable with OCCT. These are station-model witnesses for the controlling post only.",
+    "checked_solids": 1296,
+    "dynamic_travel_sweep_covered": false,
+    "engineering_release": false,
+    "load": "-0.4/105LC6RW+1S+1",
+    "loaded_lower_mm": 181.80790508576112,
+    "margin_mm": 121.80790508576112,
+    "minimum_control_member_witness": {
+      "approach_mm": 18.19209491423889,
+      "case": "-0.4/105LC6RW+1S+1",
+      "control_outer_envelope_below_all_other_bounds": true,
+      "controlling_segment": {
+        "distance_mm": 183.59694727867858,
+        "i": 499,
+        "j": 500,
+        "member_point_mm": [
+          19980.404279436487,
+          2822.6711488763885,
+          643.100417922996
+        ],
+        "reference_point_mm": [
+          20164.0,
+          2822.0,
+          643.100417922996
+        ],
+        "solutions": 1,
+        "volume_mm3": 0.0
+      },
+      "engineering_release": false,
+      "envelope_to_other_bounds_gap_mm": 23.62772192322717,
+      "loaded_outer_envelope_distance_mm": 183.59694727867858,
+      "lower_mm": 181.80790508576112,
+      "margin_mm": 121.80790508576112,
+      "member": "P02110",
+      "native_field_sha256": "814bc46dc8f1a84f7f89e62ff6b0b3d1de79c1bc4e8c0fa84b68f990b5cf928b",
+      "other_min_bound_id": "P02287",
+      "other_min_bound_mm": 207.22466920190575,
+      "overlap_mm3": 0.0,
+      "set": 216
+    },
+    "minimum_spacing_to_other_bounds_mm": 20.45738251751189,
+    "native_field_sha256": "bc912cae27e80b41edae9207a6b3f157bf303b9da73dd81ad3e44c39d75d9899",
+    "node_state_vectors": 119664,
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "obstacle": {
+      "clearance_margin_mm": 60.0,
+      "name": "V5-B07-cable",
+      "x_max_mm": 20384.0,
+      "x_min_mm": 20164.0,
+      "y_max_mm": 2822,
+      "y_min_mm": 2502,
+      "z_max_mm": 720.0,
+      "z_min_mm": 610.0,
+      "zone": "right_tower_under"
+    },
+    "occt_control_points": {
+      "distance_mm": 183.59694727867858,
+      "i": 499,
+      "j": 500,
+      "member_point_mm": [
+        19980.404279436487,
+        2822.6711488763885,
+        643.100417922996
+      ],
+      "reference_point_mm": [
+        20164.0,
+        2822.0,
+        643.100417922996
+      ],
+      "solutions": 1,
+      "volume_mm3": 0.0
+    },
+    "occt_control_witness_mm": 183.59694727867858,
+    "record_sha256": "338dadca0b581db62d8ddb292c2365be87d629e6f74efbc25e45475d43353df3",
+    "reference_name": "Ref_Obstacle_V5_B07_cable",
+    "required_mm": 60.0,
+    "rst_sha256": "8e28d55ff33fc0f50268bea738ad064a9b64c83ab020d51f8ea09eff570540b7",
+    "scene_step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+    "separate_full_load_book_match": true,
+    "separation_count": 216,
+    "set": 216,
+    "signed_approach_mm": 18.19209491423889,
+    "solver_started": false,
+    "source_nodes": 554,
+    "stage3a_field_witness_mm": 183.59694727867858,
+    "states_checked": 216,
+    "states_record_sha256": "abf22c4aacfe4a7013031c40e29cc0820c2b4af3f40797cb50c680a42a7eec4d",
+    "static_mm": 200.0,
+    "static_points": {
+      "distance_mm": 200.0,
+      "member_point_mm": [
+        19964.0,
+        2502.0,
+        610.0
+      ],
+      "reference_point_mm": [
+        20164.0,
+        2502.0,
+        610.0
+      ],
+      "solutions": 4
+    },
+    "station_member": "P02110",
+    "station_segments": 6,
+    "units": "mm, rad",
+    "validated": true,
+    "witness_order_not_resolved_sets": []
+  },
+  "manufacturing": {
+    "consistency": {
+      "closed_outlines": 193,
+      "cnc_files": 193,
+      "cnc_text_entities": 0,
+      "cut_instances": 1818,
+      "dimension_entities": 429,
+      "dimensioned_files": 193,
+      "engineering_release": false,
+      "errors": [],
+      "excluded_instances": 0,
+      "manifest_sha256": "d890f9d56296968a58e2d79e6588703ffc6f8353361d695da4c1ac80353825b1",
+      "mass_kg": 11525.846376,
+      "member_drawings": 103,
+      "member_instances": 600,
+      "member_templates": 116,
+      "miter_blank_minus_axis_mm": {
+        "maximum": 87.240695,
+        "mean": 36.102491,
+        "minimum": 9.746169,
+        "total": 6787.268294
+      },
+      "miter_instances": 188,
+      "passed": true,
+      "plate_drawings": 90,
+      "plate_instances": 1218,
+      "plate_templates": 126,
+      "purchased_instances": 530,
+      "source_tables_sha256": "55d1c2f3967be1b40b59842d912c829a264d8cee4ce15cac80442fce8d4f14f4",
+      "status": "PASS",
+      "through_drills": 23,
+      "unique_drawings": 193,
+      "vehicle_instances": 2348
+    },
+    "engineering_release": false,
+    "files": 785,
+    "inventory_sha256": "cf5213833d51c533d03c70888708bbe87fcbcd6ed4acbf9771746b66ae960e4f",
+    "mass_balance_kg": {
+      "assembly": 11525.846376,
+      "cut": 11207.089351489,
+      "purchased_modelled": 318.757024668
+    },
+    "safety_modules": {
+      "anti_derail_hooks": {
+        "clause": "JT/T 1430—2022 6.1.4",
+        "count": 12,
+        "mass_kg": 67.347074729
+      },
+      "drive_motor_mounts": {
+        "clause": "JT/T 1430—2022 6.1.2 / GB/T 4208—2017 IP65",
+        "count": 6,
+        "mass_kg": 189.390583956
+      },
+      "end_buffers_and_limits": {
+        "clause": "JT/T 1430—2022 6.3 / 6.4",
+        "count": 6,
+        "mass_kg": 56.174894113
+      },
+      "wind_lock_clamps": {
+        "clause": "JT/T 1430—2022 6.1.3",
+        "count": 12,
+        "mass_kg": 48.599771791
+      }
+    },
+    "tables": {
+      "cut_list.csv": {
+        "rows": 193,
+        "sha256": "274aa88a1cf1799fca633ecbcb7aba9916085726bb77bdfb587f95b05bb1d02a"
+      },
+      "purchased_bom.csv": {
+        "rows": 17,
+        "sha256": "ed28551e775b3acbb5e66fce97f93ce31e122c5d3419e885f05adef3e3043345"
+      }
+    },
+    "unmodelled_item_codes": [
+      "SS-A4",
+      "HOOK",
+      "LOCK",
+      "DRIVE",
+      "LIMIT",
+      "CTRL",
+      "WIND"
+    ]
+  },
+  "occt": {
+    "ap214": {
+      "cadquery": "2.6.1",
+      "common_tests": 1000,
+      "component_sizes": [
+        2348
+      ],
+      "engineering_release": false,
+      "internal_mm3": 0.0,
+      "kernel": "7.8.1.1.post1",
+      "max_bounds_error_mm": 5.000001692678779e-07,
+      "max_volume_relative_error": 6.460803114727298e-09,
+      "receipts": {
+        "contacts": "8a5ab8406120a6f8e7edeb4853ca95bd982263a2b9e093a9b99bc9881227eb8b",
+        "cut": "b0722ab5b15873dc8a9371136bd4f0a7e3d0ac8747a22930a8d1918acc28640e",
+        "index": "e1a45c0ef17521248f34f372e2efce84630c939dc16ee7f068384d187c1c8879",
+        "occt": "cee7aace1b98ddd14c78441dae428583c4dda8bc560cf413909a0cd6da4a58d8",
+        "parts": "aa840ac3cbaf3d1c55fea2a7099cb1ed067cfb85c3ec1eabef0036f6af7f43cf"
+      },
+      "reference_reference_mm3": 0.0,
+      "reference_solids": 26,
+      "sha256": "a452eff969855120e425b83f84554a49aacb3ce043a0b82f5fb6b5e0751e97c3",
+      "solids": 2374,
+      "step": "@CAD/V5_B07/occt/V5-B07.step",
+      "vehicle_references_mm3": 0.0,
+      "vehicle_solids": 2348
+    },
+    "by_reference": [
+      {
+        "id": "P02367",
+        "kind": "concrete",
+        "min_mm": 50.0,
+        "part": "P01500"
+      },
+      {
+        "id": "P02368",
+        "kind": "suspended duct",
+        "min_mm": 1195.1687007105154,
+        "part": "P00209"
+      },
+      {
+        "id": "P02369",
+        "kind": "duct hanger",
+        "min_mm": 1460.9699558504665,
+        "part": "P00209"
+      },
+      {
+        "id": "P02370",
+        "kind": "duct hanger",
+        "min_mm": 1460.9699558504658,
+        "part": "P00219"
+      },
+      {
+        "id": "P02371",
+        "kind": "duct hanger",
+        "min_mm": 1438.9946131531424,
+        "part": "P00209"
+      },
+      {
+        "id": "P02372",
+        "kind": "duct hanger",
+        "min_mm": 1438.9946131531417,
+        "part": "P00219"
+      },
+      {
+        "id": "P02373",
+        "kind": "parapet base",
+        "min_mm": 405.2468383590426,
+        "part": "P01871"
+      }
+    ],
+    "engineering_release": false,
+    "interference": {
+      "bbox_guard_mm": 1e-05,
+      "common_calls": 7971,
+      "engineering_release": false,
+      "groups": {
+        "reference_reference": {
+          "excluded_disjoint_bounds": 291,
+          "occt_common": 34,
+          "pairs": 325,
+          "volume_mm3": 0.0
+        },
+        "vehicle_bridge": {
+          "excluded_disjoint_bounds": 16230,
+          "occt_common": 206,
+          "pairs": 16436,
+          "volume_mm3": 0.0
+        },
+        "vehicle_obstacle": {
+          "excluded_disjoint_bounds": 2348,
+          "occt_common": 0,
+          "pairs": 2348,
+          "volume_mm3": 0.0
+        },
+        "vehicle_track": {
+          "excluded_disjoint_bounds": 42042,
+          "occt_common": 222,
+          "pairs": 42264,
+          "volume_mm3": 0.0
+        },
+        "vehicle_vehicle": {
+          "excluded_disjoint_bounds": 2747869,
+          "occt_common": 7509,
+          "pairs": 2755378,
+          "volume_mm3": 0.0
+        }
+      },
+      "hits": [],
+      "total_pairs": 2816751,
+      "volume_method": "BRepAlgoAPI_Common, sum of absolute solid volumes, no positive-volume filter"
+    },
+    "kernel": "7.8.1.1.post1",
+    "matches": {
+      "independent": {
+        "ambiguous": 0,
+        "engineering_release": false,
+        "invalid": 0,
+        "matched": 2374,
+        "max_bounds_error_mm": 4.5438355300575495e-09,
+        "max_centroid_error_mm": 0.0,
+        "max_volume_relative_error": 0.0,
+        "mode": "independent",
+        "step": "@CAD/V5_B07/occt/V5-B07.step",
+        "step_sha256": "a452eff969855120e425b83f84554a49aacb3ce043a0b82f5fb6b5e0751e97c3",
+        "unassigned": 0
+      },
+      "scene": {
+        "ambiguous": 0,
+        "engineering_release": false,
+        "invalid": 0,
+        "matched": 2374,
+        "max_bounds_error_mm": 6.5956555772572756e-09,
+        "max_centroid_error_mm": 7.76895867973933e-08,
+        "max_volume_relative_error": 7.676390634259178e-10,
+        "mode": "scene",
+        "step": "@CAD/V5_B07/V5-B07_BridgeScene.STEP",
+        "step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+        "unassigned": 0
+      },
+      "vehicle": {
+        "ambiguous": 0,
+        "engineering_release": false,
+        "invalid": 0,
+        "matched": 2348,
+        "max_bounds_error_mm": 6.5956555772572756e-09,
+        "max_centroid_error_mm": 7.76895867973933e-08,
+        "max_volume_relative_error": 7.676390634259178e-10,
+        "mode": "vehicle",
+        "step": "@CAD/V5_B07/V5-B07.STEP",
+        "step_sha256": "38d1f90d8bc61b990cbeeb8b446fdcb90562604a71e02faad922dc4df9351114",
+        "unassigned": 0
+      }
+    },
+    "no_pruning": {
+      "boxes": [
+        {
+          "common_calls": 2348,
+          "distance_calls": 2348,
+          "minimum_mm": 200.0,
+          "reference_id": "OBS01",
+          "tied_ids": [
+            "P02110"
+          ],
+          "volume_mm3": 0.0
+        }
+      ],
+      "controls": {
+        "diagonal_3_4_12_mm": 13.0,
+        "known_overlap_mm3": 23.999999999999996,
+        "touch_volume_mm3": 0.0
+      },
+      "details_sha256": "b66c5a2114734957edf015fced8ba93370d4927d9e1ee37cae8d780541949b32",
+      "engineering_release": false,
+      "screened_out": 0,
+      "step_sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3"
+    },
+    "obstacles": [
+      {
+        "ap214_mm": 200.0,
+        "box": {
+          "clearance_margin_mm": 60.0,
+          "name": "V5-B07-cable",
+          "x_max_mm": 20384.0,
+          "x_min_mm": 20164.0,
+          "y_max_mm": 2822,
+          "y_min_mm": 2502,
+          "z_max_mm": 720.0,
+          "z_min_mm": 610.0,
+          "zone": "right_tower_under"
+        },
+        "common_pairs": 2348,
+        "engineering_release": false,
+        "exact_pairs": 2348,
+        "id": "OBS01",
+        "margin_mm": 140.0,
+        "nearest_id": "P02110",
+        "nearest_kind": "tower post",
+        "nearest_skipped_lower_mm": 220.22715545545242,
+        "occt_mm": 200.0,
+        "passes_60mm": true,
+        "pruned_confirmation_pairs": 1,
+        "reference_name": "Ref_Obstacle_V5_B07_cable",
+        "required_mm": 60.0,
+        "screened": 2348,
+        "signed_delta_mm": 0.0,
+        "sw_mm": 200.00000000000284,
+        "ties": [
+          "P02110"
+        ],
+        "v5_mm": 200.0,
+        "v5_nearest_id": "P02110",
+        "witness": {
+          "distance_mm": 200.0,
+          "id": "P02110",
+          "kind": "tower post",
+          "lower_mm": 200.0,
+          "member_point_mm": [
+            19964.0,
+            2502.0,
+            610.0
+          ],
+          "reference_point_mm": [
+            20164.0,
+            2502.0,
+            610.0
+          ],
+          "solutions": 4
+        },
+        "zone": "right_tower_under"
+      }
+    ],
+    "positive_controls": {
+      "diagonal_3_4_12_mm": 13.0,
+      "known_overlap_mm3": 23.999999999999996,
+      "touch_volume_mm3": 0.0
+    },
+    "receipts": {
+      "boxes": "d96d1274e3cf0af1bb5bca147c4b8431ded55ecf23be3d87533706806c7bbec3",
+      "independent": "83b6a1f0a4b37f8d71b47cc312e32b783038c31de15bebc97719cb875b5cad64",
+      "scene": "d4764b7e3220ae2507a12847147daa916f926ae55d77cb34ea99417bcc7992ca",
+      "vehicle": "cbc81f7e8aee48978d8fe661a0ad72c83135edc673512ef284022ed8b029b310"
+    },
+    "vehicle_interference": {
+      "bbox_guard_mm": 1e-05,
+      "common_calls": 7509,
+      "engineering_release": false,
+      "groups": {
+        "reference_reference": {
+          "excluded_disjoint_bounds": 0,
+          "occt_common": 0,
+          "pairs": 0,
+          "volume_mm3": 0.0
+        },
+        "vehicle_obstacle": {
+          "excluded_disjoint_bounds": 0,
+          "occt_common": 0,
+          "pairs": 0,
+          "volume_mm3": 0.0
+        },
+        "vehicle_vehicle": {
+          "excluded_disjoint_bounds": 2747869,
+          "occt_common": 7509,
+          "pairs": 2755378,
+          "volume_mm3": 0.0
+        }
+      },
+      "hits": [],
+      "total_pairs": 2755378,
+      "volume_method": "BRepAlgoAPI_Common, sum of absolute solid volumes, no positive-volume filter"
+    },
+    "vehicle_mass_readback": {
+      "independent": {
+        "difference_kg": 3.9248334360308945e-08,
+        "engineering_release": false,
+        "excluded": 26,
+        "included": 2348,
+        "mass_kg": 11525.846376205249
+      },
+      "scene": {
+        "difference_kg": 1.9281287677586079e-10,
+        "engineering_release": false,
+        "excluded": 26,
+        "included": 2348,
+        "mass_kg": 11525.846376166193
+      },
+      "vehicle": {
+        "difference_kg": 1.9281287677586079e-10,
+        "engineering_release": false,
+        "excluded": 0,
+        "included": 2348,
+        "mass_kg": 11525.846376166193
+      }
+    },
+    "volumes_mm3": {
+      "reference_reference": 0.0,
+      "vehicle_bridge": 0.0,
+      "vehicle_bridge_incl_track": 0.0,
+      "vehicle_obstacle": 0.0,
+      "vehicle_track": 0.0,
+      "vehicle_vehicle": 0.0
+    }
+  },
+  "replay": {
+    "analysis_input_sha256": "e97d7de93343eb0e01a8bd01a8d05a6bea0ca19b9fdd305e9ce086307bf28370",
+    "assembly_documents": 24,
+    "case_id": "V5-B07",
+    "compiler_mass_kg": 11525.846376,
+    "contract_sha256": "f2f302842d0a445b08019f9ea8990846198325e8349e342a5c6ab0433f8af967",
+    "cut_list_sha256": "5099dee75ae4a34831851b2cae6b63befff107abc0563b617663bdc2cb07d27d",
+    "design_id": "V5-B07",
+    "engineering_release": false,
+    "framing_mode": "uniform",
+    "gate_journals": {
+      "P02069": {
+        "center_mm": [
+          -19874.181818,
+          4607.0,
+          -370.45454500000005
+        ],
+        "local_hole_mm": [
+          21.2727275,
+          0.0,
+          16.0,
+          20.0
+        ],
+        "offset_mm": 21.2727275,
+        "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+        "pin_id": "P02065"
+      },
+      "P02070": {
+        "center_mm": [
+          -19874.181818,
+          4737.0,
+          -370.45454500000005
+        ],
+        "local_hole_mm": [
+          21.2727275,
+          0.0,
+          16.0,
+          20.0
+        ],
+        "offset_mm": 21.2727275,
+        "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+        "pin_id": "P02065"
+      },
+      "P02365": {
+        "center_mm": [
+          19152.181818,
+          4272.0,
+          -370.45454500000005
+        ],
+        "local_hole_mm": [
+          21.2727275,
+          0.0,
+          16.0,
+          20.0
+        ],
+        "offset_mm": 21.2727275,
+        "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+        "pin_id": "P02361"
+      },
+      "P02366": {
+        "center_mm": [
+          19152.181818,
+          4402.0,
+          -370.45454500000005
+        ],
+        "local_hole_mm": [
+          21.2727275,
+          0.0,
+          16.0,
+          20.0
+        ],
+        "offset_mm": 21.2727275,
+        "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+        "pin_id": "P02361"
+      }
+    },
+    "identical_graph_and_compiler_seal": true,
+    "identical_vehicle_parts_mates_and_poses": true,
+    "normative_status": "PASS",
+    "obstacles": [
+      {
+        "bounds_mm": [
+          [
+            20164.0,
+            2502,
+            610.0
+          ],
+          [
+            20384.0,
+            2822,
+            720.0
+          ]
+        ],
+        "box": {
+          "clearance_margin_mm": 60.0,
+          "name": "V5-B07-cable",
+          "x_max_mm": 20384.0,
+          "x_min_mm": 20164.0,
+          "y_max_mm": 2822,
+          "y_min_mm": 2502,
+          "z_max_mm": 720.0,
+          "z_min_mm": 610.0,
+          "zone": "right_tower_under"
+        },
+        "engineering_release": false,
+        "id": "OBS01",
+        "reference_name": "Ref_Obstacle_V5_B07_cable",
+        "v5": {
+          "clearance_margin_mm": 60.0,
+          "clearance_mm": 200.0,
+          "engineering_release": false,
+          "intersects": false,
+          "margin_mm": 140.0,
+          "member_point_mm": [
+            19964.0,
+            2613.6461916461917,
+            656.3157894736842
+          ],
+          "name": "V5-B07-cable",
+          "nearest_part_id": "P02110",
+          "nearest_part_kind": "tower post",
+          "nearest_part_zone": "end_tower",
+          "obstacle_point_mm": [
+            20164.0,
+            2613.6461916461917,
+            656.3157894736842
+          ],
+          "passed": true,
+          "zone": "right_tower_under"
+        }
+      }
+    ],
+    "occt_input_sha256": "aa840ac3cbaf3d1c55fea2a7099cb1ed067cfb85c3ec1eabef0036f6af7f43cf",
+    "original_flat_ir_entries": 2348,
+    "package_sha256": "d7801626101dfac0f2d10a3a4e7a6ba078d7532b37f44ba89d0608d5bb4cb09d",
+    "physics_sha256": "728b75585e3f2676be060f6a0460212cdbff1117607fd702264bf726e29d9882",
+    "rails_mm": [
+      -9184.0,
+      0.0,
+      9184.0
+    ],
+    "reference_counts": {
+      "HN200 rail": 3,
+      "concrete": 1,
+      "duct hanger": 4,
+      "hanger sole": 9,
+      "obstacle envelope": 1,
+      "parapet base": 1,
+      "running strip": 6,
+      "suspended duct": 1
+    },
+    "reference_datum_radius_mm": 1800.0001,
+    "reference_instances": 26,
+    "reference_sha256": "a9c44be5a071783d11e31c3226e97c381e12aed6121ed6e6e302342f42a0c7d6",
+    "reference_templates": 9,
+    "relocated_manifest_sha256": "d890f9d56296968a58e2d79e6588703ffc6f8353361d695da4c1ac80353825b1",
+    "scene_assembly": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+    "selection_file_sha256": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+    "selection_json_pointer": "/candidates/1/level3_graph",
+    "selection_sha256": "8bbb7c84f3920a93796f721969a72e7637daa6a3573eba24bbc22e665defd3b3",
+    "source_version": "V5.1",
+    "span_mm": 37450.0,
+    "stage3a_mass_kg": 11525.8463754385,
+    "stage3a_source_sha256": "bdbaac1a1399ac901be39e94774b55d370a278369806bd6a45487019654d5cc5",
+    "stock_sha256": "a02a11e00bce4a1418c8c1b1a22c971b5296d1f268da45d63b926e0c05a721b9",
+    "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+    "sw_manifest_sha256": "13f892c01a2b31ea64aa7395c96497e526daaa9c091ef22ba5e6d1e1822e50d0",
+    "units": "MMGS",
+    "v5_mass_kg": 11525.846376171112,
+    "vehicle_assembly": "@CAD/V5_B07/V5-B07.SLDASM",
+    "vehicle_instances": 2348,
+    "vehicle_templates": 256,
+    "web_topology": [
+      "warren",
+      "x_brace",
+      "warren"
+    ]
+  },
+  "sw": {
+    "assembly_files": 24,
+    "case_id": "V5-B07",
+    "engineering_release": false,
+    "exports": {
+      "scene": {
+        "bytes": 11627688,
+        "error_mask": 0,
+        "ok": true,
+        "open_mask": 0,
+        "path": "@CAD/V5_B07/V5-B07_BridgeScene.STEP",
+        "sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+        "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+        "warning_mask": 0
+      },
+      "vehicle": {
+        "bytes": 11358889,
+        "error_mask": 0,
+        "ok": true,
+        "open_mask": 0,
+        "path": "@CAD/V5_B07/V5-B07.STEP",
+        "sha256": "38d1f90d8bc61b990cbeeb8b446fdcb90562604a71e02faad922dc4df9351114",
+        "source_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+        "warning_mask": 0
+      }
+    },
+    "features": {
+      "assembly_build_checks": 24,
+      "assembly_build_features": 5724,
+      "cold_reopen_checks": 24,
+      "cold_reopen_features": 5724,
+      "cold_template_checks": 265,
+      "cold_template_features": 7599,
+      "export_checks": 2,
+      "export_features": 78,
+      "part_checks": 265,
+      "part_features": 7599,
+      "post_save_checks": 24,
+      "post_save_features": 5724,
+      "rebuild_errors": 0,
+      "rebuild_warnings": 0
+    },
+    "files": 289,
+    "inventory_sha256": "fdc9731c0180af54998baf73011987b416ef369f9f1610b1a612a36df82543b6",
+    "masks": {
+      "cold_reopen": {
+        "32": 21
+      },
+      "preload": {
+        "32": 23
+      }
+    },
+    "mass": {
+      "delta_stage3a_kg": 7.275011739693582e-07,
+      "native_reference_kg": 955000.9624620002,
+      "native_scene_kg": 966526.8088381796,
+      "native_vehicle_kg": 11525.846376166,
+      "scene_less_reference_kg": 11525.846376179368,
+      "signed_relative_to_stage3a_pct": 6.3119065529804175e-09,
+      "signed_relative_to_v5_pct": -4.434230760352875e-11,
+      "stage3a_kg": 11525.8463754385,
+      "subtraction_difference_kg": 1.33677531266585e-08,
+      "v5_kg": 11525.846376171112
+    },
+    "mate_types": {
+      "reference": {
+        "Lock": 25
+      },
+      "scene_direct": {
+        "Coincident": 3
+      },
+      "vehicle": {
+        "Coincident": 57,
+        "Concentric": 386,
+        "Distance": 386,
+        "Lock": 1942
+      }
+    },
+    "native_clearances": [
+      {
+        "checked": 1,
+        "engineering_release": false,
+        "id": "OBS01",
+        "method": "IModelDoc2.ClosestDistance",
+        "minimum_mm": 200.00000000000284,
+        "nearest_skipped_lower_mm": 220.22715545545242,
+        "pairs": [
+          {
+            "distance_mm": 200.00000000000284,
+            "id": "P02110",
+            "kind": "tower post",
+            "lower_mm": 200.0,
+            "member_point_mm": [
+              19964.0,
+              2502.0,
+              655.3225806451612
+            ],
+            "obstacle_point_mm": [
+              20164.0,
+              2502.0,
+              655.3225806451612
+            ]
+          }
+        ],
+        "screened": 2348
+      }
+    ],
+    "property_fields_covered": [
+      {
+        "field": "AxisLengthMm",
+        "templates": 265
+      },
+      {
+        "field": "BOM",
+        "templates": 265
+      },
+      {
+        "field": "BOMExclude",
+        "templates": 265
+      },
+      {
+        "field": "CoatingSpec",
+        "templates": 265
+      },
+      {
+        "field": "CorrosionEnv",
+        "templates": 265
+      },
+      {
+        "field": "CutAnglesDeg",
+        "templates": 265
+      },
+      {
+        "field": "FastenerGrade",
+        "templates": 265
+      },
+      {
+        "field": "FinishedOverallLengthMm",
+        "templates": 265
+      },
+      {
+        "field": "MaterialGrade",
+        "templates": 265
+      },
+      {
+        "field": "MfgDrawingId",
+        "templates": 265
+      },
+      {
+        "field": "MiterOrientation",
+        "templates": 265
+      },
+      {
+        "field": "NormClauseIds",
+        "templates": 265
+      },
+      {
+        "field": "PartNo",
+        "templates": 265
+      },
+      {
+        "field": "RefOnly",
+        "templates": 265
+      },
+      {
+        "field": "Ref_Only",
+        "templates": 265
+      },
+      {
+        "field": "ReferenceName",
+        "templates": 9
+      },
+      {
+        "field": "SawBlankLengthMm",
+        "templates": 265
+      },
+      {
+        "field": "SectionSpec",
+        "templates": 265
+      },
+      {
+        "field": "StockLengthMm",
+        "templates": 265
+      },
+      {
+        "field": "ToleranceSpec",
+        "templates": 265
+      },
+      {
+        "field": "WeldGrade",
+        "templates": 265
+      },
+      {
+        "field": "engineering_release",
+        "templates": 265
+      },
+      {
+        "field": "material_grade",
+        "templates": 265
+      },
+      {
+        "field": "part_key",
+        "templates": 265
+      },
+      {
+        "field": "part_sha256",
+        "templates": 265
+      },
+      {
+        "field": "section_callout",
+        "templates": 265
+      },
+      {
+        "field": "units",
+        "templates": 265
+      }
+    ],
+    "root_chord_readbacks": [
+      {
+        "extrude_mm": 9945.65217391,
+        "inner_hw_mm": [
+          130.0,
+          70.0
+        ],
+        "instance_ids": [
+          "P00098",
+          "P00099",
+          "P00115",
+          "P00116"
+        ],
+        "outer_hw_mm": [
+          140.0,
+          80.0
+        ],
+        "part_key": "PRT_root_chord_rhs_422aa9b99d",
+        "section_spec": "RHS 140x80x5 / GB/T 6728—2025",
+        "thickness_mm": 5.0
+      },
+      {
+        "extrude_mm": 4603.47826087,
+        "inner_hw_mm": [
+          130.0,
+          70.0
+        ],
+        "instance_ids": [
+          "P00140",
+          "P00141",
+          "P00149",
+          "P00150"
+        ],
+        "outer_hw_mm": [
+          140.0,
+          80.0
+        ],
+        "part_key": "PRT_root_chord_rhs_b0c2661d56",
+        "section_spec": "RHS 140x80x5 / GB/T 6728—2025",
+        "thickness_mm": 5.0
+      },
+      {
+        "extrude_mm": 8345.86956522,
+        "inner_hw_mm": [
+          130.0,
+          70.0
+        ],
+        "instance_ids": [
+          "P00061",
+          "P00062",
+          "P00076",
+          "P00077"
+        ],
+        "outer_hw_mm": [
+          140.0,
+          80.0
+        ],
+        "part_key": "PRT_root_chord_rhs_de33482434",
+        "section_spec": "RHS 140x80x5 / GB/T 6728—2025",
+        "thickness_mm": 5.0
+      }
+    ],
+    "roots": {
+      "reference": {
+        "ForceRebuild3": true,
+        "cold_reopened": true,
+        "engineering_release": false,
+        "file": "@CAD/V5_B07/subassemblies/SubAsm_Ref_Bridge_And_Rails.SLDASM",
+        "instances": 26,
+        "interference": {
+          "all_pairs": [],
+          "ignore_hidden_bodies": false,
+          "treat_coincidence_as_interference": false,
+          "treat_subassemblies_as_components": false,
+          "volume_mm3": {
+            "reference_reference": 0.0,
+            "vehicle": 0.0,
+            "vehicle_bridge": 0.0
+          }
+        },
+        "max_extent_error_mm": 2.9075954444124363e-07,
+        "max_translation_mm": 0.0,
+        "name": "SubAsm_Ref_Bridge_And_Rails",
+        "needs_rebuild_after": 0,
+        "obstacles": {
+          "OBS01": {
+            "bom": "Exclude",
+            "bounds_mm": [
+              [
+                20164.0,
+                2502.0,
+                610.0
+              ],
+              [
+                20384.0,
+                2822.0,
+                720.0000000000001
+              ]
+            ],
+            "file": "@CAD/V5_B07/subassemblies/parts/Ref_Obstacle_V5_B07_cable.SLDPRT",
+            "native_bom_exclusion": true,
+            "reference": "Ref_Obstacle_V5_B07_cable",
+            "rgb": [
+              255,
+              85,
+              8
+            ],
+            "transparency": 0.24
+          }
+        },
+        "open_mask": 32,
+        "physical": {
+          "density_kg_m3": 2400.652425164872,
+          "mass_kg": 955000.9624620002,
+          "volume_mm3": 397808925795.0003
+        },
+        "rebuild": {
+          "by_depth": {
+            "0": 40,
+            "1": 33
+          },
+          "clean": true,
+          "error_count": 0,
+          "errors": [],
+          "scanned": 73,
+          "warning_count": 0,
+          "warnings": []
+        },
+        "receipt_sha256": "cd71db46184db5c922f385011d69dbc2683a4450eba2bbf85a96d99af5436451",
+        "sha256": "83b2556697e6d35ec2e98f46cc72de65775fd8a8065d71a1a172632fe61378fd",
+        "templates": 9
+      },
+      "scene": {
+        "ForceRebuild3": true,
+        "cold_reopened": true,
+        "engineering_release": false,
+        "file": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+        "instances": 2374,
+        "interference": {
+          "all_pairs": [],
+          "ignore_hidden_bodies": false,
+          "treat_coincidence_as_interference": false,
+          "treat_subassemblies_as_components": false,
+          "volume_mm3": {
+            "reference_reference": 0.0,
+            "vehicle": 0.0,
+            "vehicle_bridge": 0.0
+          }
+        },
+        "max_abs_wheel_gap_mm": 0.0,
+        "max_extent_error_mm": 5.000001692678779e-07,
+        "max_translation_mm": 1.834389489403321e-12,
+        "name": "V5-B07_BridgeScene",
+        "needs_rebuild_after": 0,
+        "open_mask": 0,
+        "physical": {
+          "density_kg_m3": 2420.668633405308,
+          "mass_kg": 966526.8088381796,
+          "volume_mm3": 399280924080.2633
+        },
+        "rail_count": 3,
+        "rebuild": {
+          "by_depth": {
+            "0": 16,
+            "1": 11
+          },
+          "clean": true,
+          "error_count": 0,
+          "errors": [],
+          "scanned": 27,
+          "warning_count": 0,
+          "warnings": []
+        },
+        "receipt_sha256": "786550578becff2fba638ec4e76cc9419793b2d00561f50ecf491cdd5fad9a20",
+        "sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+        "templates": 265,
+        "wheel_contact_count": 24
+      },
+      "vehicle": {
+        "ForceRebuild3": true,
+        "cold_reopened": true,
+        "engineering_release": false,
+        "file": "@CAD/V5_B07/V5-B07.SLDASM",
+        "instances": 2348,
+        "interference": {
+          "all_pairs": [],
+          "ignore_hidden_bodies": false,
+          "treat_coincidence_as_interference": false,
+          "treat_subassemblies_as_components": false,
+          "volume_mm3": {
+            "reference_reference": 0.0,
+            "vehicle": 0.0,
+            "vehicle_bridge": 0.0
+          }
+        },
+        "max_extent_error_mm": 5.000001692678779e-07,
+        "max_translation_mm": 1.834389489403321e-12,
+        "name": "V5-B07",
+        "needs_rebuild_after": 0,
+        "open_mask": 0,
+        "physical": {
+          "density_kg_m3": 7830.067800712758,
+          "mass_kg": 11525.846376166,
+          "volume_mm3": 1471998285.2660384
+        },
+        "rebuild": {
+          "by_depth": {
+            "0": 22,
+            "1": 29
+          },
+          "clean": true,
+          "error_count": 0,
+          "errors": [],
+          "scanned": 51,
+          "warning_count": 0,
+          "warnings": []
+        },
+        "receipt_sha256": "b8de487d0ee89f5de4436921ecdd4cd58ced4253ad70ae1a9dcbbe48fef2e840",
+        "sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+        "templates": 256
+      }
+    },
+    "sessions": [
+      {
+        "after": [],
+        "before": [],
+        "connected_utc": "2027-01-02T09:01:53.396352+00:00",
+        "ended_utc": "2027-01-02T09:35:28.590582+00:00",
+        "engineering_release": false,
+        "event_counts": {
+          "assembly_save": 24,
+          "audited": 24,
+          "build_part": 265,
+          "capture": 46,
+          "closing_session": 1,
+          "connected": 1,
+          "drill": 18,
+          "exit_requested": 1,
+          "export_step": 2,
+          "extrude": 265,
+          "inserted": 13,
+          "interference": 3,
+          "interference_start": 3,
+          "launch": 1,
+          "leaf_readback": 18,
+          "mated": 34,
+          "material": 265,
+          "material_registered": 1,
+          "material_search_restored": 1,
+          "miter": 65,
+          "native_distances": 1,
+          "new_assembly": 24,
+          "part_rebuild": 265,
+          "part_save": 265,
+          "parts_progress": 26,
+          "parts_ready": 1,
+          "rebuilding": 24,
+          "reopen": 24,
+          "session_scratch": 2,
+          "shutdown_verified": 1,
+          "sketch_dimensions": 265,
+          "step_ready": 2,
+          "version": 1
+        },
+        "events": "@EVIDENCE/evidence/V5_B07/session/build_27676_1798880494429385500.jsonl",
+        "events_sha256": "9d90656bb22c18aa6d264d8b68b7e47520339bd650a4de4897c4270a447a0015",
+        "exit_app_returned": true,
+        "exit_code": 0,
+        "finished_operations": true,
+        "header": {
+          "base": "sw2018_SP0",
+          "build": "d171006.001",
+          "display_version": "26.100.5031",
+          "ok": true,
+          "pid": 29652,
+          "revision": "26.0.0",
+          "templates": {
+            "1": "gb_part.prtdot",
+            "2": "gb_assembly.asmdot"
+          }
+        },
+        "mode": "build",
+        "owner": {
+          "active": true,
+          "exit_code": 259,
+          "name": "SLDWORKS.exe",
+          "pid": 29652,
+          "ppid": 27676,
+          "signaled": false,
+          "threads": 42
+        },
+        "package_sha256": "d7801626101dfac0f2d10a3a4e7a6ba078d7532b37f44ba89d0608d5bb4cb09d",
+        "parent_pid": 27676,
+        "pid": 29652,
+        "record": "@EVIDENCE/evidence/V5_B07/session/build_27676_1798880494429385500.json",
+        "record_sha256": "d4a291c48ea5616c6c8a26219e7bad6d3c1b1279fcdb31a53320ced4b48b28a2",
+        "started_utc": "2027-01-02T09:01:34.429385+00:00",
+        "stopped": true,
+        "temporary": "@TMP"
+      }
+    ],
+    "stats": {
+      "addmate5": 2799,
+      "cold_read_mates": 2799,
+      "fixed_datums": 24,
+      "fully_constrained_direct": 2397,
+      "reference_addmate5": 25,
+      "reference_part_files": 9,
+      "scene_direct_addmate5": 3,
+      "vehicle_addmate5": 2771,
+      "vehicle_part_files": 256
+    },
+    "templates": 265,
+    "units": "MMGS"
+  },
+  "views": [
+    {
+      "amber_pixels": 321,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        615,
+        126,
+        3226,
+        1880
+      ],
+      "camera": {
+        "center_mm": [
+          401.117001194718,
+          938.2340023894358,
+          -537.1170011947178
+        ],
+        "display_mode": 4,
+        "eye": [
+          -1.0,
+          1.0,
+          1.0
+        ],
+        "height_mm": 24851.17658274163,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_01_iso_full.png",
+      "file_bytes": 176406,
+      "foreground_pixels": 1394474,
+      "format": "PNG",
+      "frame_key": "scene_iso_left",
+      "frame_name": "01_iso_full",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "30f290725394414af37318ed7efe7492a6df40c07f4c40e69e50407f3b0874cb",
+      "obstacle_projections": {
+        "OBS01": {
+          "amber_pixels": 321,
+          "expected_xyxy_px": [
+            3205,
+            277,
+            3226,
+            313
+          ],
+          "pad_px": 9
+        }
+      },
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_01_iso_full.png",
+      "review": "含桥和电缆槽等轴测。两端塔及三轨位置完整，橙色参考体位于右塔外侧。",
+      "scope": "scene",
+      "sha256": "f0e30284108731e6581d18fc3cdbe4f148a8af3709cc9024a70b0710a071216b",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "6adfb58b15f1f5baafacda0acdfd4e8a8af4acf045d5f9ac4b0a353c6e0e1a0d",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.8318776523919753
+    },
+    {
+      "amber_pixels": 0,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        135,
+        733,
+        3668,
+        1426
+      ],
+      "camera": {
+        "center_mm": [
+          -151.0,
+          988.5,
+          0.0
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 24840.72580645161,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_02_elev_front.png",
+      "file_bytes": 92685,
+      "foreground_pixels": 246669,
+      "format": "PNG",
+      "frame_key": "vehicle_car_front",
+      "frame_name": "02_elev_front",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "20cf1a8003c94f330b0a871f424385e94d625a44d6e33e39b4f7b70bf36b8604",
+      "obstacle_projections": {},
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_02_elev_front.png",
+      "review": "纯车正立面。可辨左侧坡脚的青色双 X 短段及两侧灰蓝色 Warren 腹杆。",
+      "scope": "vehicle",
+      "sha256": "905dbb9661ac2030df076c31d0971badc3134976d7c3ada17bb98012efd4b211",
+      "source_assembly_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+      "source_bmp_sha256": "0c546d738053880100b99e084ca605116565892f5d84353c91945bb0149e4884",
+      "source_scene": "@CAD/V5_B07/V5-B07.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.9702607783564815
+    },
+    {
+      "amber_pixels": 0,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        0,
+        0,
+        3839,
+        1968
+      ],
+      "camera": {
+        "center_mm": [
+          -11700,
+          -1510,
+          530
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 3610.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P00054"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_03_mixed_joint.png",
+      "file_bytes": 168734,
+      "foreground_pixels": 2187069,
+      "format": "PNG",
+      "frame_key": "scene_mix_front",
+      "frame_name": "03_mixed_joint",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "670c3ccd61d7c06f27b2ec19a12a465c5639cbb3cad67dafdf362e6b991f2e82",
+      "obstacle_projections": {},
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_03_mixed_joint.png",
+      "review": "Warren 与 X 形腹杆的两处过渡。坡脚、两格 X、主跨斜杆和上下弦拼接板位于同一正投影。",
+      "scope": "scene",
+      "sha256": "bfe741f56a99e449cee8c147e32b317f6b2ebb11c81d53c91a440a711d581a52",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "8c3130ac4b278152e5d5a50e484c39dff2c3dc4677964d028b70891fa81441fe",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.7363198061342593
+    },
+    {
+      "amber_pixels": 414641,
+      "black_fraction": 0.010803071952160494,
+      "bounds_px": [
+        0,
+        0,
+        2641,
+        2159
+      ],
+      "camera": {
+        "center_mm": [
+          20074,
+          2662,
+          640
+        ],
+        "eye": [
+          -0.43,
+          0.17,
+          1.0
+        ],
+        "height_mm": 950.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "OBS01"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_04_cable_gap.png",
+      "file_bytes": 264784,
+      "foreground_pixels": 2724241,
+      "format": "PNG",
+      "frame_key": "scene_cable_edge",
+      "frame_name": "04_cable_gap",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "df5ffb70d75f2b479a0c5f2446d530afa23ea2c064065a7c2d22bc3b20e73e0b",
+      "obstacle_projections": {
+        "OBS01": {
+          "amber_pixels": 414641,
+          "expected_xyxy_px": [
+            2081,
+            667,
+            2640,
+            1453
+          ],
+          "pad_px": 9
+        }
+      },
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_04_cable_gap.png",
+      "review": "右塔三维净空特写。右塔柱和橙色电缆槽之间留有清晰白带，可见槽体厚度及其相对位置。",
+      "scope": "scene",
+      "sha256": "e21aa63e862e5bcd103e4888da7679e4c390694e4cf7e69523021dca6ff14d31",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "57e1662ad07745b527be4dd3aa6980192188e44b937d6c726ce88aa7d4706f95",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 5,
+      "white_fraction": 0.6715565923996913
+    },
+    {
+      "amber_pixels": 0,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "camera": {
+        "center_mm": [
+          9184,
+          -215,
+          962
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.53,
+          0.57,
+          1.0
+        ],
+        "height_mm": 1070.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P01735"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_05_wheel_safety.png",
+      "file_bytes": 243022,
+      "foreground_pixels": 5029794,
+      "format": "PNG",
+      "frame_key": "vehicle_wheel",
+      "frame_name": "05_wheel_safety",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "ad9500e090180c440b1e53b2a37df4d2b62c54fa05b7d1f18f86374235fa99d9",
+      "obstacle_projections": {},
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_05_wheel_safety.png",
+      "review": "行走轮组俯视特写。纯车视角可见轮缘、钩夹、螺栓、驱动包络与斜撑。",
+      "scope": "vehicle",
+      "sha256": "2d1e088426c6832df003893b35ecd420a74f1fb3eef23d9df0ec0265a0ab8822",
+      "source_assembly_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+      "source_bmp_sha256": "12c25894da2a111fb144fb002a4c17db1312ee128db2f97d54c55775c05368a6",
+      "source_scene": "@CAD/V5_B07/V5-B07.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.39271303530092594
+    },
+    {
+      "amber_pixels": 522652,
+      "black_fraction": 0.004536675347222222,
+      "bounds_px": [
+        0,
+        0,
+        2761,
+        2159
+      ],
+      "camera": {
+        "center_mm": [
+          20076,
+          2662,
+          650
+        ],
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 791.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "OBS01"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_06_cable_front.png",
+      "file_bytes": 82273,
+      "foreground_pixels": 1845526,
+      "format": "PNG",
+      "frame_key": "scene_cable_ortho",
+      "frame_name": "06_cable_front",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "f889ddf1729d47d0a8eade7e7c92322db3f0843e17c82a27193f0d0cf0e05a67",
+      "obstacle_projections": {
+        "OBS01": {
+          "amber_pixels": 522652,
+          "expected_xyxy_px": [
+            2160,
+            643,
+            2762,
+            1517
+          ],
+          "pad_px": 9
+        }
+      },
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_06_cable_front.png",
+      "review": "净空正投影。右塔柱与槽体相对两面平行，适合沿 X 方向标注静态实测尺寸。",
+      "scope": "scene",
+      "sha256": "7db36ba3b24d44522719dae8bb016e43ae39b5044dedcfc5d49fb1285c818bda",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "1fe3f6938032e501d39591d1da48a296c573f7b9717daaeb4291c76e3dd9a091",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 5,
+      "white_fraction": 0.7774973476080247
+    },
+    {
+      "amber_pixels": 0,
+      "black_fraction": 0.016765528549382715,
+      "bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "camera": {
+        "center_mm": [
+          -12366,
+          -1890,
+          650
+        ],
+        "eye": [
+          -0.31,
+          0.22,
+          1.0
+        ],
+        "height_mm": 850.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P00049"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_07_crossing.png",
+      "file_bytes": 189061,
+      "foreground_pixels": 6116180,
+      "format": "PNG",
+      "frame_key": "vehicle_pad_cut",
+      "frame_name": "07_crossing",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "4ebc979ff9dadd705cee548eca0b606c7ee09737df61579ff9e1276ee64f0e39",
+      "obstacle_projections": {},
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_07_crossing.png",
+      "review": "交叉拼接节点。青色贯通杆、分段斜杆和连接板在交点处可辨。",
+      "scope": "vehicle",
+      "sha256": "2e08eb45c414444493982435852edeaa268fc136fb34b202db7b6f7995525bb5",
+      "source_assembly_sha256": "b43f33b89a92da61ba9b8d53487c9e1e91f8a35c3b4d7d424259ad79bd6ab200",
+      "source_bmp_sha256": "4779bc5a497db06834348e614137ff0b489229a2ca2a35d885b141c995def6a6",
+      "source_scene": "@CAD/V5_B07/V5-B07.SLDASM",
+      "view_mode": 5,
+      "white_fraction": 0.26261332947530863
+    },
+    {
+      "amber_pixels": 588,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        135,
+        733,
+        3706,
+        1426
+      ],
+      "camera": {
+        "center_mm": [
+          -151.0,
+          988.5,
+          0.0
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height_mm": 24840.72580645161,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_08_bridge_front.png",
+      "file_bytes": 97815,
+      "foreground_pixels": 1062951,
+      "format": "PNG",
+      "frame_key": "scene_front",
+      "frame_name": "08_bridge_front",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "6bf448273a20c36efb75f3cf45d95e36677849c897c6e4145a55e6f8560a28da",
+      "obstacle_projections": {
+        "OBS01": {
+          "amber_pixels": 588,
+          "expected_xyxy_px": [
+            3686,
+            920,
+            3706,
+            949
+          ],
+          "pad_px": 9
+        }
+      },
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_08_bridge_front.png",
+      "review": "含桥正立面。电缆槽与梁下既有管道分开显示，三处门架和两侧塔均在画内。",
+      "scope": "scene",
+      "sha256": "2eb442e3a1e9a1c0bacc4b7cc85f79c0a0f2bc992370a2d4c0728de11f5949c9",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "5d0f6ee20e2be37ff7cc0a0f4d346596db4a5b4723520631016e72e169d45c42",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.8718471498842593
+    },
+    {
+      "amber_pixels": 764,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        178,
+        86,
+        3663,
+        1883
+      ],
+      "camera": {
+        "center_mm": [
+          -420.3918887148904,
+          997.5070862300789,
+          360.37421630113994
+        ],
+        "display_mode": 4,
+        "eye": [
+          -0.78,
+          -0.69,
+          1.0
+        ],
+        "height_mm": 20598.909909097656,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "all"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_09_underside.png",
+      "file_bytes": 230824,
+      "foreground_pixels": 2136466,
+      "format": "PNG",
+      "frame_key": "scene_underside",
+      "frame_name": "09_underside",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "c542e987adcd9d9cf6e493edfc46ba5101596dbc5ece76ce4ed6cabced44e57c",
+      "obstacle_projections": {
+        "OBS01": {
+          "amber_pixels": 764,
+          "expected_xyxy_px": [
+            3638,
+            1532,
+            3664,
+            1573
+          ],
+          "pad_px": 9
+        }
+      },
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_09_underside.png",
+      "review": "桥底斜仰视。三处门架、主跨底部支撑、左侧混合腹杆与右塔槽体同框。",
+      "scope": "scene",
+      "sha256": "cb8f5b9a199e542569c9da7b7b424ea543dcb98872d7e07b6a869f94fc410aea",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "8454fb05134190235447372b3b76bc2813951ecdc59ad25d26d37d91d5478362",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.7424206693672839
+    },
+    {
+      "amber_pixels": 0,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        0,
+        0,
+        3839,
+        2159
+      ],
+      "camera": {
+        "center_mm": [
+          9184,
+          -608,
+          603
+        ],
+        "display_mode": 4,
+        "eye": [
+          0.68,
+          -0.31,
+          1.0
+        ],
+        "height_mm": 1900.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "P01786"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_10_portal_stays.png",
+      "file_bytes": 186919,
+      "foreground_pixels": 6872450,
+      "format": "PNG",
+      "frame_key": "scene_stays_wide",
+      "frame_name": "10_portal_stays",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "aa894696630c5d14f2b79bbddb306835f224f4b7af53b39a0e2f9abd309f8ade",
+      "obstacle_projections": {},
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_10_portal_stays.png",
+      "review": "桥下门架。轮轨、轨端件及青色空间斜撑的连接位置可辨。",
+      "scope": "scene",
+      "sha256": "6be141da146ce81ba2ebc77708778671e58fc96a6c45552eec16a749d51b46d4",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "30671ff28cbb60b42f1cac76d7ef389acec92a3c11f2a7dce67fcb2a89854d64",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.17143494405864199
+    },
+    {
+      "amber_pixels": 57437,
+      "black_fraction": 0.0,
+      "bounds_px": [
+        0,
+        0,
+        2585,
+        2159
+      ],
+      "camera": {
+        "center_mm": [
+          19590,
+          2549,
+          594
+        ],
+        "display_mode": 4,
+        "eye": [
+          -0.34,
+          0.21,
+          1.0
+        ],
+        "height_mm": 2570.0,
+        "output_px": [
+          3840,
+          2160
+        ],
+        "primary": "OBS01"
+      },
+      "engineering_release": false,
+      "file": "@CAD/V5_B07/renders/v5_b07_11_cable_tower.png",
+      "file_bytes": 277991,
+      "foreground_pixels": 3258425,
+      "format": "PNG",
+      "frame_key": "scene_cable_tower",
+      "frame_name": "11_cable_tower",
+      "lossless_rgb_match": true,
+      "native_rgb_sha256": "c73f1de10a247a7d44828c61164ce3eb0d276ed079e7bd8a1756435d1e1ef781",
+      "obstacle_projections": {
+        "OBS01": {
+          "amber_pixels": 57437,
+          "expected_xyxy_px": [
+            2381,
+            815,
+            2586,
+            1109
+          ],
+          "pad_px": 9
+        }
+      },
+      "px": [
+        3840,
+        2160
+      ],
+      "relative_path": "renders/v5_b07_11_cable_tower.png",
+      "review": "右塔与坡段定位。可辨上、下层平台之间的塔柱、回栏、梯道及电缆槽相对位置。",
+      "scope": "scene",
+      "sha256": "60e3820acbe44590a3d36a5be9d6f83d90f66d97e86c586e5d27180173fade02",
+      "source_assembly_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+      "source_bmp_sha256": "c1261f8e92ecb90d2c9010981996004436f1bb4a88d4e5b37e28c525d5f9f736",
+      "source_scene": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+      "view_mode": 4,
+      "white_fraction": 0.607153621720679
+    }
+  ]
+}

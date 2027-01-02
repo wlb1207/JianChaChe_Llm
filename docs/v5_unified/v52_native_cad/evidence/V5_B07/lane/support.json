@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B07",
+  "ended_utc": "2027-01-02T09:39:13.262429+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 22824,
+  "minimum_sampled_available_bytes": 4673982464,
+  "operation": "support",
+  "other_apps": [],
+  "output": "occt/cable_planes.json",
+  "output_sha256": "612e63b3b791a8de650302dfb3d33cd6ea3bae9bebedc035da792aa293985da6",
+  "peak_sampled_process_tree_bytes": 402731008,
+  "started_utc": "2027-01-02T09:38:59.736172+00:00"
+}

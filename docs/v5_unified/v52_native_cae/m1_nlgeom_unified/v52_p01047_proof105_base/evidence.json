@@ -1,0 +1,2504 @@
+{
+  "job": "v52_p01047_proof105_base",
+  "units": "mm-N-MPa-tonne-s",
+  "engineering_release": false,
+  "solver_exe_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc",
+  "log_summary": {
+    "sequence": 19,
+    "group": "m1_nlgeom_unified",
+    "job": "v52_p01047_proof105_base",
+    "launcher_pid": 11372,
+    "worker_pid": 432,
+    "release": "18.0",
+    "smp_processes": 1,
+    "threads": 2,
+    "started_utc": "2027-01-02T06:22:08.887971+00:00",
+    "finished_utc": "2027-01-02T06:35:39.330244+00:00",
+    "checked_utc": "2027-01-02T06:36:14.576773+00:00",
+    "wall_s": 810.4380949000042,
+    "min_available_mib": 1907,
+    "samples": 373,
+    "peak_launchers": 1,
+    "peak_workers": 1,
+    "other_jobs_observed": 0,
+    "same_worker_last_poll_ancestry_lost": false,
+    "post_exit_processes": 0,
+    "work_drive": "E",
+    "scratch_drive": "E",
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "states": 0,
+    "load_steps": 3,
+    "substeps": {
+      "1": 4,
+      "2": 4,
+      "3": 4
+    },
+    "archived": 4,
+    "pending": 0,
+    "input_sha256": "dfd86eacfd232ce04405da39048608e865a3ed98da983a148820bc9ef2d1c674",
+    "executed_sha256": "dfd86eacfd232ce04405da39048608e865a3ed98da983a148820bc9ef2d1c674",
+    "err_raw_sha256": "bbff5b2ed36cbfa6b30d4a6183df6789778499fa0dcc2a37c97729f06b8caa64",
+    "err_lf_sha256": "04da8a2a63f8589775c43e562e65705e43cc83b385219a2527adc9a9ead3ced0",
+    "output_sha256": "a93975cae0993071d20fba3b3dccc145c35c2e0e7b33796436e0fff6a8bdc5c0",
+    "proof_lf_sha256": "bc3792dbdb67aabc52719395f21e7f5ddbb582eecd8372c4337b47a0a9d5ed13",
+    "trace_raw_sha256": "b83f9187fd250c35db8f51c03b50513662fe7abd1e0d1363217db22ad71cb214",
+    "archive_sha256": "66122d14846295de4676d8fc6da78238fc657699e0f6d05bbbc5debfe56e0835",
+    "accepted_sha256": "8b1fda9209a3d9ea0e4a36a146683f31ff2f1ab572495b973110646d12f1f593",
+    "engineering_release": false
+  },
+  "final_exit_observation": null,
+  "original_export_sha256": {
+    "cut_check.txt": "52318470293bcdabed430b5cee876dbaed88242199d798efb97b21a1767ae1f8",
+    "cut_original.txt": "3fd69d8d4c8752e85d9c2c40acaaf4e9e3cd655711665cfd391a2b520dc24fb2",
+    "results_summary.txt": "d6f47b5faba29e4b4d678ad9d9a8d3911a25bb4a16bb7b759503045443edf8b0"
+  },
+  "export_lf_sha256": {
+    "cut_check.txt": "c7d91212030cb2148b316e599b96511cb3d4d11da8a4e202e0bfd0445e179d45",
+    "cut_original.txt": "c9bd5d1938b76acc3190a6fe811d4f1d18f0137b004cd19a8036dd382f189408",
+    "results_summary.txt": "78afa4c1a3898d82d2317568ae0354240013e0fec96e452499e40ec66de34dd2"
+  },
+  "submitted": 4,
+  "unconfirmed": 0,
+  "accepted_warnings": 1,
+  "registered_pending": 0,
+  "station_id": "P01047",
+  "scenario": "proof105",
+  "variant": "base",
+  "provenance": {
+    "load_set": 216,
+    "tare_set": 180,
+    "load_case_id": "-0.4/105LC6RW+1S+1",
+    "matched_tare_id": "-0.4/DW+1S+1",
+    "historical_transfer_reproduced": true,
+    "boundary_source": "V4 offline Timoshenko field",
+    "native_rst_opened": false,
+    "global_rst_sha256": "9a0ccf01291f57c17f0f24833dbcc4bd3b48b74acfa60c39185f623870d6f3e1",
+    "transfer_sha256": "c3c4d482a95a491d1de38c0f215a6c584eb2c464dd1f3522355c6f4e900472f2",
+    "engineering_release": false
+  },
+  "load_steps": 3,
+  "NLGEOM": "ON",
+  "steel_nu": 0.3,
+  "bolt_material": "Q355B",
+  "friction": 0.3,
+  "FKN": 10.0,
+  "FTOLN": 0.001,
+  "mesh_refinement": 1.0,
+  "shell_nodes": 21332,
+  "shell_elements": 20954,
+  "mesh_size_mm": 1.6,
+  "max_aspect_ratio": 7.055621891127551,
+  "min_corner_angle_deg": 16.162064116049173,
+  "preload_n": 155000.0,
+  "fabrication_sha256": "4dae5b4b3334ffb401b7e291ac4e4170d61db188d54a02481896e053f4d4f532",
+  "deck_checks": {
+    "status": "PASS",
+    "contact_sha256": "eac3b3ca7f4205509b8710b5ec43c25449a64694ec5afc5ccb3929e0221174cb",
+    "controls_sha256": "771a8b7a0214df1df00908d91cf20ca984a9c64b65deae7be314c7975e4727e5",
+    "step_sha256": "fc0745f3a73d9bc576a6de4c52e5e2d6834529c8829746ffa097548c857e6a48",
+    "cut_check_sha256": "d9f39db3f9b99ecc1e3a30329e34d48bd6245c332663606b768cd4abbefad776",
+    "engineering_release": false
+  },
+  "source_field_table_sha256": "bcbc8784a53f9826e07c036d144c0c3a061d7009954c650de5f892e6378d96d3",
+  "global_rst_verified": true,
+  "native_global_rst_sha256": "9a0ccf01291f57c17f0f24833dbcc4bd3b48b74acfa60c39185f623870d6f3e1",
+  "boundary_states": [
+    {
+      "source_set": 216,
+      "load_case_id": "-0.4/105LC6RW+1S+1",
+      "field_sha256": "7af767df8199fcf37f1677d71958a001e238923d65ed14a05d9b363bdbc7220b",
+      "native_field_sha256": "276ec2263ab227ea63142249f785a09800d624a59ec8c16d648a6113c3fda4ad",
+      "conditions": {
+        "live_kn": 23.1,
+        "baseline": "DW+1S+1",
+        "proof": true,
+        "wind_n": 11650.617277269885,
+        "slope_rad": 0.019997333973150535,
+        "boundary": "walking",
+        "brake_g": 0,
+        "drive_g": 0.0
+      },
+      "transfer": {
+        "design_id": "M1_L3_FISHBELLY_35_4M",
+        "structural_graph_sha256": "d7340e55f73d49ff34e4d9db0234e2797e3ada686353b1cd4053ee4f75663f90",
+        "load_case_id": "-0.4/105LC6RW+1S+1",
+        "stations": [
+          {
+            "station_name": "CM_CUT_CHORD_L",
+            "cut_axis": "X",
+            "cut_coord_mm": -180.0,
+            "center_mm": [
+              -180.0,
+              -21.0526316,
+              0.0
+            ],
+            "ux_mm": -2.380470102525326,
+            "uy_mm": -8.729863114311174,
+            "uz_mm": 0.07954979105481959,
+            "rotx_rad": 9.260956310335661e-05,
+            "roty_rad": 0.0001989251749663335,
+            "rotz_rad": -0.003270527498411367,
+            "bounding_box_mm": null
+          },
+          {
+            "station_name": "CM_CUT_CHORD_R",
+            "cut_axis": "X",
+            "cut_coord_mm": 180.0,
+            "center_mm": [
+              180.0,
+              99.2592593,
+              0.0
+            ],
+            "ux_mm": -2.1464023641584404,
+            "uy_mm": -9.830025597066413,
+            "uz_mm": 0.07523259718869213,
+            "rotx_rad": 0.0001308348939221144,
+            "roty_rad": -6.240689986844544e-05,
+            "rotz_rad": -0.002366528683402628,
+            "bounding_box_mm": null
+          }
+        ],
+        "global_model_source": "m2_core.mechanics Timoshenko",
+        "units": "mm-N-MPa-tonne-s",
+        "engineering_release": false
+      },
+      "max_abs_field_difference_mm": 2.4005918225489253e-08,
+      "max_abs_field_difference_rad": 3.01561694452529e-12
+    },
+    {
+      "source_set": 180,
+      "load_case_id": "-0.4/DW+1S+1",
+      "field_sha256": "429b32c79168ccd9e33edd56801233c97c64254d4b2201a8a80e046a8e7b64f1",
+      "native_field_sha256": "ab769078bcd5ca66f8cf2e3050647f80d8c809a222e145dc2cd3437095492dfb",
+      "conditions": {
+        "live_kn": 0.0,
+        "baseline": null,
+        "proof": false,
+        "wind_n": 11650.617277269885,
+        "slope_rad": 0.019997333973150535,
+        "boundary": "walking",
+        "brake_g": 0,
+        "drive_g": 0.0
+      },
+      "transfer": {
+        "design_id": "M1_L3_FISHBELLY_35_4M",
+        "structural_graph_sha256": "d7340e55f73d49ff34e4d9db0234e2797e3ada686353b1cd4053ee4f75663f90",
+        "load_case_id": "-0.4/DW+1S+1",
+        "stations": [
+          {
+            "station_name": "CM_CUT_CHORD_L",
+            "cut_axis": "X",
+            "cut_coord_mm": -180.0,
+            "center_mm": [
+              -180.0,
+              -21.0526316,
+              0.0
+            ],
+            "ux_mm": -0.9912426067271263,
+            "uy_mm": -4.811353350421551,
+            "uz_mm": 0.06642281439492481,
+            "rotx_rad": 7.432599879095067e-05,
+            "roty_rad": 0.00011341334669386367,
+            "rotz_rad": -0.0018263737746665066,
+            "bounding_box_mm": null
+          },
+          {
+            "station_name": "CM_CUT_CHORD_R",
+            "cut_axis": "X",
+            "cut_coord_mm": 180.0,
+            "center_mm": [
+              180.0,
+              99.2592593,
+              0.0
+            ],
+            "ux_mm": -0.8500955158633281,
+            "uy_mm": -5.445773472038405,
+            "uz_mm": 0.06402955075847963,
+            "rotx_rad": 8.98296173076546e-05,
+            "roty_rad": -2.343387707939096e-05,
+            "rotz_rad": -0.0013809895356583343,
+            "bounding_box_mm": null
+          }
+        ],
+        "global_model_source": "m2_core.mechanics Timoshenko",
+        "units": "mm-N-MPa-tonne-s",
+        "engineering_release": false
+      },
+      "max_abs_field_difference_mm": 1.2929245250814514e-08,
+      "max_abs_field_difference_rad": 1.6121090600689295e-12
+    }
+  ],
+  "full_verified_sha256": "697a19c1e6824cc957a1a6e9ee6762eb74154ff66e3f27e2921d636e9e214abf",
+  "results": {
+    "binary": {
+      "outward_quads": 20954,
+      "min_edge_mm": 0.6734189768315388,
+      "max_edge_mm": 5.585169938122668,
+      "max_edge_ratio": 6.205239071350564,
+      "bolt_groups": 4,
+      "pretension_nodes": [
+        21336,
+        21341,
+        21346,
+        21351
+      ],
+      "washer_surfaces": 8,
+      "sets": 3,
+      "max_cut_du_mm": 7.105427357601002e-15,
+      "max_cut_drot_rad": 4.336808689942018e-18,
+      "rst_bytes": 155713536,
+      "rst_sha256": "97f769158773561f285588e8599a36932158dff4bb738cc432e9f281782466dd",
+      "engineering_release": false
+    },
+    "independent": {
+      "clamp": [
+        {
+          "max_pressure_mpa": 249.29336547851562,
+          "max_penetration_mm": 0.0004840647743549198,
+          "max_reported_gap_mm": 0.0011220815358683467,
+          "max_reported_slide_mm": 3.3598214940867174e-05,
+          "axial_n": [
+            154999.984375,
+            154999.984375,
+            154999.984375,
+            154999.984375
+          ],
+          "engineering_release": false
+        },
+        {
+          "max_pressure_mpa": 251.94610595703125,
+          "max_penetration_mm": 0.0004892157157883048,
+          "max_reported_gap_mm": 0.0045707873068749905,
+          "max_reported_slide_mm": 0.014826253829562883,
+          "axial_n": [
+            154998.171875,
+            154998.5625,
+            154999.21875,
+            154999.40625
+          ],
+          "engineering_release": false
+        },
+        {
+          "max_pressure_mpa": 249.70396423339844,
+          "max_penetration_mm": 0.00048486204468645155,
+          "max_reported_gap_mm": 0.0020322506316006184,
+          "max_reported_slide_mm": 0.012595204283171754,
+          "axial_n": [
+            154999.484375,
+            154999.546875,
+            154999.796875,
+            154999.84375
+          ],
+          "engineering_release": false
+        }
+      ],
+      "sets": [
+        {
+          "reactions": {
+            "CM_CUT_CHORD_L": {
+              "count": 96,
+              "force_n": [
+                188358.49928773966,
+                63952.33707858071,
+                -584.9702891988588
+              ],
+              "moment_nmm": [
+                -95324.51630232844,
+                524195.3459145441,
+                -9613511.340956213
+              ]
+            },
+            "CM_CUT_CHORD_R": {
+              "count": 104,
+              "force_n": [
+                -188358.4992874092,
+                -63952.333428526195,
+                584.9685388535595
+              ],
+              "moment_nmm": [
+                95859.13650866637,
+                -524976.6181656251,
+                9842161.151380835
+              ]
+            }
+          },
+          "surface_peaks": {
+            "BOT": {
+              "xyz_mm": [
+                -90.4105904,
+                67.9604301,
+                0.0
+              ],
+              "seqv_mpa": 180.15540652006925
+            },
+            "TOP": {
+              "xyz_mm": [
+                -4.00008,
+                76.0502068,
+                36.0
+              ],
+              "seqv_mpa": 191.4423950490708
+            }
+          },
+          "node_averaged_peak_apdl_delta_mpa": {
+            "BOT": 1.5493074556616193e-07,
+            "TOP": 1.070787902790471e-09
+          },
+          "engineering_release": false
+        },
+        {
+          "reactions": {
+            "CM_CUT_CHORD_L": {
+              "count": 96,
+              "force_n": [
+                98596.2759150652,
+                36666.939576677214,
+                -340.50828132823847
+              ],
+              "moment_nmm": [
+                -43348.72106394799,
+                275138.40275371063,
+                -4846100.507020989
+              ]
+            },
+            "CM_CUT_CHORD_R": {
+              "count": 104,
+              "force_n": [
+                -98596.27594239108,
+                -36666.94076009016,
+                340.5075142461259
+              ],
+              "moment_nmm": [
+                43501.61175142139,
+                -275276.32028812455,
+                4916011.667515488
+              ]
+            }
+          },
+          "surface_peaks": {
+            "BOT": {
+              "xyz_mm": [
+                -90.4105904,
+                67.9604301,
+                0.0
+              ],
+              "seqv_mpa": 90.67254463890659
+            },
+            "TOP": {
+              "xyz_mm": [
+                -4.00008,
+                76.0502068,
+                36.0
+              ],
+              "seqv_mpa": 99.6716757619893
+            }
+          },
+          "node_averaged_peak_apdl_delta_mpa": {
+            "BOT": 1.179341779788956e-08,
+            "TOP": 6.893117188155884e-10
+          },
+          "engineering_release": false
+        }
+      ],
+      "preload_reactions": {
+        "CM_CUT_CHORD_L": {
+          "count": 96,
+          "force_n": [
+            264.77677005189275,
+            56.760301308030044,
+            7.237481502997412e-08
+          ],
+          "moment_nmm": [
+            -0.00010477550131327007,
+            1.9013956976010604e-05,
+            -436.290567289259
+          ]
+        },
+        "CM_CUT_CHORD_R": {
+          "count": 104,
+          "force_n": [
+            -264.7767706745203,
+            -56.76030161787935,
+            -4.899738065711895e-08
+          ],
+          "moment_nmm": [
+            9.90968240001111e-05,
+            -1.3655024491798784e-05,
+            436.78765802568915
+          ]
+        }
+      },
+      "rst_sha256": "97f769158773561f285588e8599a36932158dff4bb738cc432e9f281782466dd",
+      "engineering_release": false
+    },
+    "pretension": {
+      "control_nodes": [
+        21336,
+        21341,
+        21346,
+        21351
+      ],
+      "extensions_mm": [
+        [
+          0.09653586104741448,
+          0.09653586104351314,
+          0.09653608960285036,
+          0.09653608960269756
+        ],
+        [
+          0.09653586104741448,
+          0.09653586104351314,
+          0.09653608960285036,
+          0.09653608960269756
+        ],
+        [
+          0.09653586104741448,
+          0.09653586104351314,
+          0.09653608960285036,
+          0.09653608960269756
+        ]
+      ],
+      "locked_reactions_n": [
+        [
+          154998.14485291496,
+          154998.5290663,
+          154997.8332038406,
+          154997.87965334838
+        ],
+        [
+          154999.5201470032,
+          154999.59202589787,
+          154999.33248657087,
+          154999.33203442706
+        ]
+      ],
+      "engineering_release": false,
+      "max_lock_drift_mm": 0.0,
+      "max_axial_difference_n": 1.5265966516162734
+    },
+    "cuts": [
+      {
+        "step": 1,
+        "rst_original_about_origin": {
+          "CM_CUT_CHORD_L": {
+            "count": 96,
+            "force_n": [
+              264.77677005189275,
+              56.760301308030044,
+              7.237481502997412e-08
+            ],
+            "moment_nmm": [
+              -0.00010477550131327007,
+              1.9013956976010604e-05,
+              -436.290567289259
+            ]
+          },
+          "CM_CUT_CHORD_R": {
+            "count": 104,
+            "force_n": [
+              -264.7767706745203,
+              -56.76030161787935,
+              -4.899738065711895e-08
+            ],
+            "moment_nmm": [
+              9.90968240001111e-05,
+              -1.3655024491798784e-05,
+              436.78765802568915
+            ]
+          }
+        },
+        "rst_deformed_about_origin": [
+          [
+            264.77677005189275,
+            56.760301308030044,
+            7.237481502997412e-08,
+            -0.00010477550131327007,
+            1.9013956976010604e-05,
+            -436.290567289259
+          ],
+          [
+            -264.7767706745203,
+            -56.76030161787935,
+            -4.899738065711895e-08,
+            9.90968240001111e-05,
+            -1.3655024491798784e-05,
+            436.78765802568915
+          ]
+        ],
+        "moved_plate_center_mm": [
+          2.5643788205664865e-05,
+          -6.776037361795286e-05,
+          3.902445408776353e-13
+        ],
+        "center_nodes": [
+          7823,
+          12471
+        ],
+        "rst_deformed_about_center": {
+          "CM_CUT_CHORD_L": {
+            "count": 96,
+            "force_n": [
+              264.77677005189275,
+              56.760301308030044,
+              7.237481502997412e-08
+            ],
+            "moment_nmm": [
+              -0.00010477547425872784,
+              1.901385550428597e-05,
+              -436.3099642112683
+            ]
+          },
+          "CM_CUT_CHORD_R": {
+            "count": 104,
+            "force_n": [
+              -264.7767706745203,
+              -56.76030161787935,
+              -4.899738065711895e-08
+            ],
+            "moment_nmm": [
+              9.909679852963245e-05,
+              -1.3654922420587929e-05,
+              436.8070549477486
+            ]
+          }
+        },
+        "net_deformed": [
+          -6.226275672815973e-07,
+          -3.098493053244056e-07,
+          2.3377434372855166e-08,
+          -5.678677313158964e-06,
+          5.35893248421182e-06,
+          0.49709073643015245
+        ],
+        "rf_relative_force": 2.3515188499937136e-09,
+        "rf_relative_moment": 0.0011380603991354458,
+        "engineering_release": false,
+        "fsum_total": [
+          5.1246024668217e-07,
+          7.9465098679066e-07,
+          -1.2694363249466e-07,
+          7.608316292762e-06,
+          -6.3963554566726e-05,
+          -0.49706643708107
+        ],
+        "fsum_cuts": [
+          [
+            -264.77677071095,
+            -56.76030127285,
+            -1.7881393432617e-07,
+            0.00010465842960272,
+            -6.2179227825254e-05,
+            436.29051489602
+          ],
+          [
+            264.77677122341,
+            56.760302067501,
+            5.1870301831514e-08,
+            -9.705011327088e-05,
+            -1.7843267414719e-06,
+            -436.78758133311
+          ]
+        ],
+        "apdl_negative_rf": [
+          [
+            6.2262764587151e-07,
+            3.0984929055844e-07,
+            -2.3377434372855e-08,
+            5.6786772044681e-06,
+            -5.35893289344e-06,
+            -0.49709073642304
+          ],
+          [
+            -264.77677005189,
+            -56.76030130803,
+            -7.2374815029974e-08,
+            0.00010477550133414,
+            -1.9013957057723e-05,
+            436.29056728926
+          ],
+          [
+            264.77677067452,
+            56.760301617879,
+            4.8997380657119e-08,
+            -9.9096824108802e-05,
+            1.3655024164283e-05,
+            -436.78765802569
+          ]
+        ],
+        "fsum_relative_force": 3.00121110745081e-09,
+        "fsum_relative_moment": 0.0011380049670001702,
+        "fsum_vs_rf_force_max_n": 6.590572638742742e-07,
+        "fsum_vs_rf_undeformed_moment_max_nmm": 7.669257917086725e-05,
+        "fsum_vs_rf_deformed_moment_max_nmm": 7.669257917086725e-05,
+        "post_rf_vs_rst_abs_max": 2.7284841053187847e-12,
+        "original_post_rf_vs_rst_abs_max": 7.11242176265614e-12
+      },
+      {
+        "step": 2,
+        "rst_original_about_origin": {
+          "CM_CUT_CHORD_L": {
+            "count": 96,
+            "force_n": [
+              188358.49928773966,
+              63952.33707858071,
+              -584.9702891988588
+            ],
+            "moment_nmm": [
+              -95324.51630232844,
+              524195.3459145441,
+              -9613511.340956213
+            ]
+          },
+          "CM_CUT_CHORD_R": {
+            "count": 104,
+            "force_n": [
+              -188358.4992874092,
+              -63952.333428526195,
+              584.9685388535595
+            ],
+            "moment_nmm": [
+              95859.13650866637,
+              -524976.6181656251,
+              9842161.151380835
+            ]
+          }
+        },
+        "rst_deformed_about_origin": [
+          [
+            188358.49928773966,
+            63952.33707858071,
+            -584.9702891988588,
+            -95257.60252915333,
+            538114.9922212061,
+            -8122130.088812388
+          ],
+          [
+            -188358.4992874092,
+            -63952.333428526195,
+            584.9685388535595,
+            95253.54720411211,
+            -538117.0975425255,
+            8122319.654281687
+          ]
+        ],
+        "moved_plate_center_mm": [
+          -2.3525043636277143,
+          -9.341915753365864,
+          0.060231592139873266
+        ],
+        "center_nodes": [
+          7823,
+          12471
+        ],
+        "rst_deformed_about_center": {
+          "CM_CUT_CHORD_L": {
+            "count": 96,
+            "force_n": [
+              188358.49928773966,
+              63952.33707858071,
+              -584.9702891988588
+            ],
+            "moment_nmm": [
+              -96870.39460576237,
+              528146.0050739612,
+              -9731311.168547325
+            ]
+          },
+          "CM_CUT_CHORD_R": {
+            "count": 104,
+            "force_n": [
+              -188358.4992874092,
+              -63952.333428526195,
+              584.9685388535595
+            ],
+            "moment_nmm": [
+              96866.32314899142,
+              -528148.1062776056,
+              9731500.742600305
+            ]
+          }
+        },
+        "net_deformed": [
+          3.3044489100575447e-07,
+          0.0036500545174931176,
+          -0.0017503452993423707,
+          -4.055325041219476,
+          -2.1053213194245473,
+          189.56546929944307
+        ],
+        "rf_relative_force": 1.937823103972193e-08,
+        "rf_relative_moment": 2.3338833900671896e-05,
+        "engineering_release": false,
+        "fsum_total": [
+          0.0005645751953125,
+          -0.0038669109344482,
+          0.0017478913068771,
+          4.0601247385348,
+          2.1080199881217,
+          -189.63606595951
+        ],
+        "fsum_cuts": [
+          [
+            -188358.49902344,
+            -63952.337068558,
+            584.97034077346,
+            95257.609379082,
+            -538115.00110339,
+            8122130.1042111
+          ],
+          [
+            188358.49958801,
+            63952.333201647,
+            -584.96859288216,
+            -95253.549254343,
+            538117.10912338,
+            -8122319.7402771
+          ]
+        ],
+        "apdl_negative_rf": [
+          [
+            -3.3041351343854e-07,
+            -0.0036500545588751,
+            0.0017503453005929,
+            4.0553250410157,
+            2.1053213194245,
+            -189.56546930806
+          ],
+          [
+            -188358.49928774,
+            -63952.337078581,
+            584.97028919886,
+            95257.602529153,
+            -538114.99222121,
+            8122130.0888124
+          ],
+          [
+            188358.49928741,
+            63952.333428526,
+            -584.96853885356,
+            -95253.547204112,
+            538117.09754253,
+            -8122319.6542817
+          ]
+        ],
+        "fsum_relative_force": 2.052952716711038e-08,
+        "fsum_relative_moment": 2.3347525340468855e-05,
+        "fsum_vs_rf_force_max_n": 0.0003006007755175233,
+        "fsum_vs_rf_undeformed_moment_max_nmm": 1719841.4111037347,
+        "fsum_vs_rf_deformed_moment_max_nmm": 0.08599541336297989,
+        "post_rf_vs_rst_abs_max": 1.30385160446167e-08,
+        "original_post_rf_vs_rst_abs_max": 3.5390257835388184e-08
+      },
+      {
+        "step": 3,
+        "rst_original_about_origin": {
+          "CM_CUT_CHORD_L": {
+            "count": 96,
+            "force_n": [
+              98596.2759150652,
+              36666.939576677214,
+              -340.50828132823847
+            ],
+            "moment_nmm": [
+              -43348.72106394799,
+              275138.40275371063,
+              -4846100.507020989
+            ]
+          },
+          "CM_CUT_CHORD_R": {
+            "count": 104,
+            "force_n": [
+              -98596.27594239108,
+              -36666.94076009016,
+              340.5075142461259
+            ],
+            "moment_nmm": [
+              43501.61175142139,
+              -275276.32028812455,
+              4916011.667515488
+            ]
+          }
+        },
+        "rst_deformed_about_origin": [
+          [
+            98596.2759150652,
+            36666.939576677214,
+            -340.50828132823847,
+            -44121.364126096814,
+            281408.6359207687,
+            -4408378.016534062
+          ],
+          [
+            -98596.27594239108,
+            -36666.94076009016,
+            340.5075142461259,
+            44119.95653110746,
+            -281409.04323978606,
+            4408481.68482189
+          ]
+        ],
+        "moved_plate_center_mm": [
+          -0.9732366278473945,
+          -5.159986807378832,
+          0.05542002911775633
+        ],
+        "center_nodes": [
+          7823,
+          12471
+        ],
+        "rst_deformed_about_center": {
+          "CM_CUT_CHORD_L": {
+            "count": 96,
+            "force_n": [
+              98596.2759150652,
+              36666.939576677214,
+              -340.50828132823847
+            ],
+            "moment_nmm": [
+              -43846.299506555304,
+              276275.8225701275,
+              -4881447.890885392
+            ]
+          },
+          "CM_CUT_CHORD_R": {
+            "count": 104,
+            "force_n": [
+              -98596.27594239108,
+              -36666.94076009016,
+              340.5075142461259
+            ],
+            "moment_nmm": [
+              43844.88788784759,
+              -276276.229141078,
+              4881551.558162481
+            ]
+          }
+        },
+        "net_deformed": [
+          -2.732587745413184e-05,
+          -0.0011834129472845234,
+          -0.0007670821125884686,
+          -1.4075949893522193,
+          -0.40731901733670384,
+          103.66828782763332
+        ],
+        "rf_relative_force": 1.2002613039624144e-08,
+        "rf_relative_moment": 2.3515644441612712e-05,
+        "engineering_release": false,
+        "fsum_total": [
+          6.866455078125e-05,
+          0.0012527108192444,
+          0.00087341666221619,
+          1.4197410558536,
+          0.41343620987027,
+          -103.6809145554
+        ],
+        "fsum_cuts": [
+          [
+            -98596.275970459,
+            -36666.939561367,
+            340.50833579898,
+            44121.366356566,
+            -281408.61832977,
+            4408378.0147411
+          ],
+          [
+            98596.276039124,
+            36666.940814078,
+            -340.50746238232,
+            -44119.94661551,
+            281409.03176598,
+            -4408481.6956557
+          ]
+        ],
+        "apdl_negative_rf": [
+          [
+            2.7325832661518e-05,
+            0.0011834129491035,
+            0.00076708211247478,
+            1.4075949893668,
+            0.40731901748222,
+            -103.66828783072
+          ],
+          [
+            -98596.275915065,
+            -36666.939576677,
+            340.50828132824,
+            44121.364126097,
+            -281408.63592077,
+            4408378.0165341
+          ],
+          [
+            98596.275942391,
+            36666.94076009,
+            -340.50751424613,
+            -44119.956531107,
+            281409.04323979,
+            -4408481.6848219
+          ]
+        ],
+        "fsum_relative_force": 1.2705457747180143e-08,
+        "fsum_relative_moment": 2.3518508573500818e-05,
+        "fsum_vs_rf_force_max_n": 9.673292515799403e-05,
+        "fsum_vs_rf_undeformed_moment_max_nmm": 507529.9718597885,
+        "fsum_vs_rf_deformed_moment_max_nmm": 0.01759099873015657,
+        "post_rf_vs_rst_abs_max": 3.818422555923462e-08,
+        "original_post_rf_vs_rst_abs_max": 1.210719347000122e-08
+      }
+    ],
+    "flanges": [
+      {
+        "step": 1,
+        "peak_mpa": 2.808213352686015,
+        "nominal_mpa": 0.5791385393508184,
+        "peak_location": {
+          "side": "L",
+          "surface": "TOP",
+          "element": 9524,
+          "local_xyz_mm": [
+            -0.0001,
+            -66.8143048,
+            88.6351173
+          ],
+          "washer_edge_mm": -7.499999968542616,
+          "joint_line_node_mm": 52.635300844235395,
+          "edge_mm": 26.364882699999995,
+          "corner": 2,
+          "node": 6903,
+          "near_features": [
+            "bore_or_washer_MPC"
+          ]
+        },
+        "nominal_location": {
+          "side": "L",
+          "surface": "BOT",
+          "element": 8155,
+          "local_xyz_mm": [
+            -0.0001,
+            21.520690549999998,
+            -82.5
+          ],
+          "washer_edge_mm": 20.060436405062376,
+          "joint_line_node_mm": 46.56144097374004,
+          "edge_mm": 32.5
+        },
+        "by_plate_and_surface": [
+          {
+            "side": "L",
+            "face": "BOT",
+            "plate_elements": 4256,
+            "nominal_elements": 1286,
+            "nominal_area_fraction": 0.3580351343326109,
+            "peak_mpa": 2.747954913951736,
+            "nominal_mpa": 0.5791385393508184,
+            "nominal_p95_mpa": 0.4420107616606212,
+            "nominal_area_mean_mpa": 0.20900201440396957,
+            "centroid_max_all_mpa": 2.495975255418639,
+            "peak_location": {
+              "side": "L",
+              "surface": "BOT",
+              "element": 9524,
+              "local_xyz_mm": [
+                -0.0001,
+                -66.8143048,
+                88.6351173
+              ],
+              "washer_edge_mm": -7.499999968542616,
+              "joint_line_node_mm": 52.635300844235395,
+              "edge_mm": 26.364882699999995,
+              "corner": 2,
+              "node": 6903,
+              "near_features": [
+                "bore_or_washer_MPC"
+              ]
+            },
+            "nominal_location": {
+              "side": "L",
+              "surface": "BOT",
+              "element": 8155,
+              "local_xyz_mm": [
+                -0.0001,
+                21.520690549999998,
+                -82.5
+              ],
+              "washer_edge_mm": 20.060436405062376,
+              "joint_line_node_mm": 46.56144097374004,
+              "edge_mm": 32.5
+            }
+          },
+          {
+            "side": "R",
+            "face": "BOT",
+            "plate_elements": 4432,
+            "nominal_elements": 1350,
+            "nominal_area_fraction": 0.3385903695698211,
+            "peak_mpa": 2.431592596207975,
+            "nominal_mpa": 0.546184741807158,
+            "nominal_p95_mpa": 0.4182202360769731,
+            "nominal_area_mean_mpa": 0.19423699108625242,
+            "centroid_max_all_mpa": 2.1866541155111614,
+            "peak_location": {
+              "side": "R",
+              "surface": "BOT",
+              "element": 16564,
+              "local_xyz_mm": [
+                0.0001,
+                -68.042118,
+                -87.5049542
+              ],
+              "washer_edge_mm": -7.500000024089923,
+              "joint_line_node_mm": 51.50777749701288,
+              "edge_mm": 27.4950458,
+              "corner": 4,
+              "node": 11509,
+              "near_features": [
+                "bore_or_washer_MPC"
+              ]
+            },
+            "nominal_location": {
+              "side": "R",
+              "surface": "BOT",
+              "element": 18786,
+              "local_xyz_mm": [
+                0.0001,
+                -21.6972996,
+                -87.5
+              ],
+              "washer_edge_mm": 20.530076324959445,
+              "joint_line_node_mm": 51.55639668917734,
+              "edge_mm": 27.5
+            }
+          },
+          {
+            "side": "L",
+            "face": "TOP",
+            "plate_elements": 4256,
+            "nominal_elements": 1286,
+            "nominal_area_fraction": 0.3580351343326109,
+            "peak_mpa": 2.808213352686015,
+            "nominal_mpa": 0.5774072990180297,
+            "nominal_p95_mpa": 0.45475432644187175,
+            "nominal_area_mean_mpa": 0.21198597382139603,
+            "centroid_max_all_mpa": 2.547939835629854,
+            "peak_location": {
+              "side": "L",
+              "surface": "TOP",
+              "element": 9524,
+              "local_xyz_mm": [
+                -0.0001,
+                -66.8143048,
+                88.6351173
+              ],
+              "washer_edge_mm": -7.499999968542616,
+              "joint_line_node_mm": 52.635300844235395,
+              "edge_mm": 26.364882699999995,
+              "corner": 2,
+              "node": 6903,
+              "near_features": [
+                "bore_or_washer_MPC"
+              ]
+            },
+            "nominal_location": {
+              "side": "L",
+              "surface": "TOP",
+              "element": 7758,
+              "local_xyz_mm": [
+                -0.0001,
+                -21.520713949999998,
+                82.5
+              ],
+              "washer_edge_mm": 20.06041305429345,
+              "joint_line_node_mm": 46.56144097374004,
+              "edge_mm": 32.5
+            }
+          },
+          {
+            "side": "R",
+            "face": "TOP",
+            "plate_elements": 4432,
+            "nominal_elements": 1350,
+            "nominal_area_fraction": 0.3385903695698211,
+            "peak_mpa": 2.390385477481413,
+            "nominal_mpa": 0.539552774253206,
+            "nominal_p95_mpa": 0.4151444139664263,
+            "nominal_area_mean_mpa": 0.19339734001329348,
+            "centroid_max_all_mpa": 2.1533950625276104,
+            "peak_location": {
+              "side": "R",
+              "surface": "TOP",
+              "element": 20613,
+              "local_xyz_mm": [
+                0.0001,
+                -71.0,
+                80.0
+              ],
+              "washer_edge_mm": -7.5,
+              "joint_line_node_mm": 44.019929533631064,
+              "edge_mm": 35.0,
+              "corner": 4,
+              "node": 11456,
+              "near_features": [
+                "bore_or_washer_MPC"
+              ]
+            },
+            "nominal_location": {
+              "side": "R",
+              "surface": "TOP",
+              "element": 18786,
+              "local_xyz_mm": [
+                0.0001,
+                -21.6972996,
+                -87.5
+              ],
+              "washer_edge_mm": 20.530076324959445,
+              "joint_line_node_mm": 51.55639668917734,
+              "edge_mm": 27.5
+            }
+          }
+        ],
+        "engineering_release": false
+      },
+      {
+        "step": 2,
+        "peak_mpa": 45.36915614116943,
+        "nominal_mpa": 22.510870670143387,
+        "peak_location": {
+          "side": "L",
+          "surface": "BOT",
+          "element": 8567,
+          "local_xyz_mm": [
+            -0.0001,
+            76.5180407,
+            36.0
+          ],
+          "washer_edge_mm": 28.498358147565718,
+          "joint_line_node_mm": 0.0,
+          "edge_mm": 68.4819593,
+          "corner": 1,
+          "node": 8994,
+          "near_features": [
+            "chord_or_rib_intersection"
+          ]
+        },
+        "nominal_location": {
+          "side": "R",
+          "surface": "BOT",
+          "element": 19539,
+          "local_xyz_mm": [
+            0.0001,
+            65.0921194,
+            2.25
+          ],
+          "washer_edge_mm": 59.416571921407424,
+          "joint_line_node_mm": 21.813704529884028,
+          "edge_mm": 79.9078806
+        },
+        "by_plate_and_surface": [
+          {
+            "side": "L",
+            "face": "BOT",
+            "plate_elements": 4256,
+            "nominal_elements": 1286,
+            "nominal_area_fraction": 0.3580351343326109,
+            "peak_mpa": 45.36915614116943,
+            "nominal_mpa": 13.263841162667388,
+            "nominal_p95_mpa": 8.557161800229057,
+            "nominal_area_mean_mpa": 3.5497344210797466,
+            "centroid_max_all_mpa": 31.108389110027684,
+            "peak_location": {
+              "side": "L",
+              "surface": "BOT",
+              "element": 8567,
+              "local_xyz_mm": [
+                -0.0001,
+                76.5180407,
+                36.0
+              ],
+              "washer_edge_mm": 28.498358147565718,
+              "joint_line_node_mm": 0.0,
+              "edge_mm": 68.4819593,
+              "corner": 1,
+              "node": 8994,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "L",
+              "surface": "BOT",
+              "element": 8419,
+              "local_xyz_mm": [
+                -0.0001,
+                54.99733845,
+                2.25
+              ],
+              "washer_edge_mm": 59.41077667809408,
+              "joint_line_node_mm": 21.63800187940548,
+              "edge_mm": 90.00266155
+            }
+          },
+          {
+            "side": "R",
+            "face": "BOT",
+            "plate_elements": 4432,
+            "nominal_elements": 1350,
+            "nominal_area_fraction": 0.3385903695698211,
+            "peak_mpa": 42.76583380242562,
+            "nominal_mpa": 22.510870670143387,
+            "nominal_p95_mpa": 9.541761177710104,
+            "nominal_area_mean_mpa": 4.218631166342469,
+            "centroid_max_all_mpa": 41.716599631454535,
+            "peak_location": {
+              "side": "R",
+              "surface": "BOT",
+              "element": 19623,
+              "local_xyz_mm": [
+                0.0001,
+                81.9678398,
+                4.5
+              ],
+              "washer_edge_mm": 60.131011601520584,
+              "joint_line_node_mm": 4.821634400000008,
+              "edge_mm": 63.03216020000001,
+              "corner": 3,
+              "node": 13690,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "R",
+              "surface": "BOT",
+              "element": 19539,
+              "local_xyz_mm": [
+                0.0001,
+                65.0921194,
+                2.25
+              ],
+              "washer_edge_mm": 59.416571921407424,
+              "joint_line_node_mm": 21.813704529884028,
+              "edge_mm": 79.9078806
+            }
+          },
+          {
+            "side": "L",
+            "face": "TOP",
+            "plate_elements": 4256,
+            "nominal_elements": 1286,
+            "nominal_area_fraction": 0.3580351343326109,
+            "peak_mpa": 33.325016508334805,
+            "nominal_mpa": 15.960390792933365,
+            "nominal_p95_mpa": 7.822358671438977,
+            "nominal_area_mean_mpa": 4.267839590533244,
+            "centroid_max_all_mpa": 32.1773588207621,
+            "peak_location": {
+              "side": "L",
+              "surface": "TOP",
+              "element": 8530,
+              "local_xyz_mm": [
+                -0.0001,
+                76.5180407,
+                0.0
+              ],
+              "washer_edge_mm": 63.18748783361413,
+              "joint_line_node_mm": 0.0,
+              "edge_mm": 68.4819593,
+              "corner": 3,
+              "node": 8986,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "L",
+              "surface": "TOP",
+              "element": 8419,
+              "local_xyz_mm": [
+                -0.0001,
+                54.99733845,
+                2.25
+              ],
+              "washer_edge_mm": 59.41077667809408,
+              "joint_line_node_mm": 21.63800187940548,
+              "edge_mm": 90.00266155
+            }
+          },
+          {
+            "side": "R",
+            "face": "TOP",
+            "plate_elements": 4432,
+            "nominal_elements": 1350,
+            "nominal_area_fraction": 0.3385903695698211,
+            "peak_mpa": 29.28588377721714,
+            "nominal_mpa": 19.58126146094468,
+            "nominal_p95_mpa": 7.546764459528487,
+            "nominal_area_mean_mpa": 4.161677329537038,
+            "centroid_max_all_mpa": 28.85740489863368,
+            "peak_location": {
+              "side": "R",
+              "surface": "TOP",
+              "element": 19623,
+              "local_xyz_mm": [
+                0.0001,
+                81.9678398,
+                4.5
+              ],
+              "washer_edge_mm": 60.131011601520584,
+              "joint_line_node_mm": 4.821634400000008,
+              "edge_mm": 63.03216020000001,
+              "corner": 3,
+              "node": 13690,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "R",
+              "surface": "TOP",
+              "element": 19539,
+              "local_xyz_mm": [
+                0.0001,
+                65.0921194,
+                2.25
+              ],
+              "washer_edge_mm": 59.416571921407424,
+              "joint_line_node_mm": 21.813704529884028,
+              "edge_mm": 79.9078806
+            }
+          }
+        ],
+        "engineering_release": false
+      },
+      {
+        "step": 3,
+        "peak_mpa": 22.560416118987465,
+        "nominal_mpa": 14.085568515129147,
+        "peak_location": {
+          "side": "L",
+          "surface": "BOT",
+          "element": 8567,
+          "local_xyz_mm": [
+            -0.0001,
+            76.5180407,
+            36.0
+          ],
+          "washer_edge_mm": 28.498358147565718,
+          "joint_line_node_mm": 0.0,
+          "edge_mm": 68.4819593,
+          "corner": 1,
+          "node": 8994,
+          "near_features": [
+            "chord_or_rib_intersection"
+          ]
+        },
+        "nominal_location": {
+          "side": "R",
+          "surface": "BOT",
+          "element": 19539,
+          "local_xyz_mm": [
+            0.0001,
+            65.0921194,
+            2.25
+          ],
+          "washer_edge_mm": 59.416571921407424,
+          "joint_line_node_mm": 21.813704529884028,
+          "edge_mm": 79.9078806
+        },
+        "by_plate_and_surface": [
+          {
+            "side": "L",
+            "face": "BOT",
+            "plate_elements": 4256,
+            "nominal_elements": 1286,
+            "nominal_area_fraction": 0.3580351343326109,
+            "peak_mpa": 22.560416118987465,
+            "nominal_mpa": 8.39030654819777,
+            "nominal_p95_mpa": 5.650099954021642,
+            "nominal_area_mean_mpa": 2.3626309415207043,
+            "centroid_max_all_mpa": 17.523559495249472,
+            "peak_location": {
+              "side": "L",
+              "surface": "BOT",
+              "element": 8567,
+              "local_xyz_mm": [
+                -0.0001,
+                76.5180407,
+                36.0
+              ],
+              "washer_edge_mm": 28.498358147565718,
+              "joint_line_node_mm": 0.0,
+              "edge_mm": 68.4819593,
+              "corner": 1,
+              "node": 8994,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "L",
+              "surface": "BOT",
+              "element": 8419,
+              "local_xyz_mm": [
+                -0.0001,
+                54.99733845,
+                2.25
+              ],
+              "washer_edge_mm": 59.41077667809408,
+              "joint_line_node_mm": 21.63800187940548,
+              "edge_mm": 90.00266155
+            }
+          },
+          {
+            "side": "R",
+            "face": "BOT",
+            "plate_elements": 4432,
+            "nominal_elements": 1350,
+            "nominal_area_fraction": 0.3385903695698211,
+            "peak_mpa": 22.451861342874214,
+            "nominal_mpa": 14.085568515129147,
+            "nominal_p95_mpa": 6.345890996915229,
+            "nominal_area_mean_mpa": 2.870380941402507,
+            "centroid_max_all_mpa": 22.356086371399165,
+            "peak_location": {
+              "side": "R",
+              "surface": "BOT",
+              "element": 19623,
+              "local_xyz_mm": [
+                0.0001,
+                77.1462054,
+                0.0
+              ],
+              "washer_edge_mm": 63.31682198435105,
+              "joint_line_node_mm": 9.643268800000001,
+              "edge_mm": 67.8537946,
+              "corner": 1,
+              "node": 13614,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "R",
+              "surface": "BOT",
+              "element": 19539,
+              "local_xyz_mm": [
+                0.0001,
+                65.0921194,
+                2.25
+              ],
+              "washer_edge_mm": 59.416571921407424,
+              "joint_line_node_mm": 21.813704529884028,
+              "edge_mm": 79.9078806
+            }
+          },
+          {
+            "side": "L",
+            "face": "TOP",
+            "plate_elements": 4256,
+            "nominal_elements": 1286,
+            "nominal_area_fraction": 0.3580351343326109,
+            "peak_mpa": 17.10810508589793,
+            "nominal_mpa": 8.332934463372828,
+            "nominal_p95_mpa": 4.291524763020282,
+            "nominal_area_mean_mpa": 2.3885655453641106,
+            "centroid_max_all_mpa": 16.517369640821883,
+            "peak_location": {
+              "side": "L",
+              "surface": "TOP",
+              "element": 8531,
+              "local_xyz_mm": [
+                -0.0001,
+                71.7356624,
+                0.0
+              ],
+              "washer_edge_mm": 62.35620428864303,
+              "joint_line_node_mm": 4.782378300000005,
+              "edge_mm": 73.2643376,
+              "corner": 1,
+              "node": 8883,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "L",
+              "surface": "TOP",
+              "element": 8419,
+              "local_xyz_mm": [
+                -0.0001,
+                54.99733845,
+                2.25
+              ],
+              "washer_edge_mm": 59.41077667809408,
+              "joint_line_node_mm": 21.63800187940548,
+              "edge_mm": 90.00266155
+            }
+          },
+          {
+            "side": "R",
+            "face": "TOP",
+            "plate_elements": 4432,
+            "nominal_elements": 1350,
+            "nominal_area_fraction": 0.3385903695698211,
+            "peak_mpa": 14.616136937867436,
+            "nominal_mpa": 10.404240819720624,
+            "nominal_p95_mpa": 4.675819982672663,
+            "nominal_area_mean_mpa": 2.5020766185872576,
+            "centroid_max_all_mpa": 14.486050015842855,
+            "peak_location": {
+              "side": "R",
+              "surface": "TOP",
+              "element": 19623,
+              "local_xyz_mm": [
+                0.0001,
+                77.1462054,
+                0.0
+              ],
+              "washer_edge_mm": 63.31682198435105,
+              "joint_line_node_mm": 9.643268800000001,
+              "edge_mm": 67.8537946,
+              "corner": 1,
+              "node": 13614,
+              "near_features": [
+                "chord_or_rib_intersection"
+              ]
+            },
+            "nominal_location": {
+              "side": "R",
+              "surface": "TOP",
+              "element": 19539,
+              "local_xyz_mm": [
+                0.0001,
+                65.0921194,
+                2.25
+              ],
+              "washer_edge_mm": 59.416571921407424,
+              "joint_line_node_mm": 21.813704529884028,
+              "edge_mm": 79.9078806
+            }
+          }
+        ],
+        "engineering_release": false
+      }
+    ],
+    "bolt": {
+      "tension_reference_kn": 124.0,
+      "shear_reference_kn": 48.824999999999996,
+      "max_loaded_axial_kn": 154.999421875,
+      "max_loaded_shear_kn": 0.35020540370643877,
+      "max_tension_util": 0.0,
+      "max_shear_util": 0.007149280325650587,
+      "combined_util": 0.007149280325650587,
+      "governing": {
+        "step": 2,
+        "shank": "P01062",
+        "element": 30433,
+        "end": "J",
+        "axial_kn": 154.99940625,
+        "shear_kn": 0.35020540370643877,
+        "transverse_components_kn": [
+          -0.012139641761779785,
+          -0.34999493408203125
+        ],
+        "axial_increment_kn": -0.0005781250000040927,
+        "shear_increment_kn": 0.3490636118998899,
+        "tension_util": 0.0,
+        "shear_util": 0.007149280325650587,
+        "combined_util": 0.007149280325650587,
+        "engineering_release": false
+      },
+      "steps": [
+        {
+          "step": 2,
+          "shank": "P01053",
+          "element": 29643,
+          "end": "I",
+          "axial_kn": 154.998171875,
+          "shear_kn": 0.22296436737949774,
+          "transverse_components_kn": [
+            0.004450926780700684,
+            0.22291993713378908
+          ],
+          "axial_increment_kn": -0.0018124999999997726,
+          "shear_increment_kn": 0.22380406226248292,
+          "tension_util": 0.0,
+          "shear_util": 0.004583800558371386,
+          "combined_util": 0.004583800558371386,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01053",
+          "element": 29643,
+          "end": "J",
+          "axial_kn": 154.998171875,
+          "shear_kn": 0.21877558843736847,
+          "transverse_components_kn": [
+            0.004366456985473633,
+            0.2187320098876953
+          ],
+          "axial_increment_kn": -0.0018124999999997726,
+          "shear_increment_kn": 0.21959909452658835,
+          "tension_util": 0.0,
+          "shear_util": 0.004497677307252194,
+          "combined_util": 0.004497677307252194,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01053",
+          "element": 29644,
+          "end": "I",
+          "axial_kn": 154.998171875,
+          "shear_kn": 0.21877560366456705,
+          "transverse_components_kn": [
+            0.004366455554962158,
+            0.21873202514648438
+          ],
+          "axial_increment_kn": -0.0018124999999997726,
+          "shear_increment_kn": 0.21959910948651867,
+          "tension_util": 0.0,
+          "shear_util": 0.004497677613651176,
+          "combined_util": 0.004497677613651176,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01053",
+          "element": 29644,
+          "end": "J",
+          "axial_kn": 154.998171875,
+          "shear_kn": 0.22297222306269507,
+          "transverse_components_kn": [
+            0.0044493465423583985,
+            0.22292782592773439
+          ],
+          "axial_increment_kn": -0.0018124999999997726,
+          "shear_increment_kn": 0.22381110410043897,
+          "tension_util": 0.0,
+          "shear_util": 0.004583944784443195,
+          "combined_util": 0.004583944784443195,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01056",
+          "element": 29906,
+          "end": "I",
+          "axial_kn": 154.9985625,
+          "shear_kn": 0.21900544882160353,
+          "transverse_components_kn": [
+            0.01201232624053955,
+            0.21867576599121094
+          ],
+          "axial_increment_kn": -0.001421875000005457,
+          "shear_increment_kn": 0.21986017970158414,
+          "tension_util": 0.0,
+          "shear_util": 0.0045030246738675716,
+          "combined_util": 0.0045030246738675716,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01056",
+          "element": 29906,
+          "end": "J",
+          "axial_kn": 154.9985625,
+          "shear_kn": 0.21488950779807262,
+          "transverse_components_kn": [
+            0.011785943984985352,
+            0.21456605529785155
+          ],
+          "axial_increment_kn": -0.001421875000005457,
+          "shear_increment_kn": 0.21572792749121322,
+          "tension_util": 0.0,
+          "shear_util": 0.004418390732026897,
+          "combined_util": 0.004418390732026897,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01056",
+          "element": 29907,
+          "end": "I",
+          "axial_kn": 154.9985625,
+          "shear_kn": 0.21488950779807262,
+          "transverse_components_kn": [
+            0.011785943984985352,
+            0.21456605529785155
+          ],
+          "axial_increment_kn": -0.001421875000005457,
+          "shear_increment_kn": 0.2157279273219642,
+          "tension_util": 0.0,
+          "shear_util": 0.0044183907285604545,
+          "combined_util": 0.0044183907285604545,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01056",
+          "element": 29907,
+          "end": "J",
+          "axial_kn": 154.9985625,
+          "shear_kn": 0.2190100549112368,
+          "transverse_components_kn": [
+            0.012011303901672363,
+            0.21868043518066407
+          ],
+          "axial_increment_kn": -0.001421875000005457,
+          "shear_increment_kn": 0.21986429880391573,
+          "tension_util": 0.0,
+          "shear_util": 0.004503109038482657,
+          "combined_util": 0.004503109038482657,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01059",
+          "element": 30169,
+          "end": "I",
+          "axial_kn": 154.99921875,
+          "shear_kn": 0.2941807186639448,
+          "transverse_components_kn": [
+            0.00795808744430542,
+            -0.29407305908203124
+          ],
+          "axial_increment_kn": -0.0007656249999854481,
+          "shear_increment_kn": 0.29304497236367744,
+          "tension_util": 0.0,
+          "shear_util": 0.006001945158498259,
+          "combined_util": 0.006001945158498259,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01059",
+          "element": 30169,
+          "end": "J",
+          "axial_kn": 154.999234375,
+          "shear_kn": 0.28865294551750326,
+          "transverse_components_kn": [
+            0.007812180042266846,
+            -0.28854721069335937
+          ],
+          "axial_increment_kn": -0.0007500000000106866,
+          "shear_increment_kn": 0.2875359661061784,
+          "tension_util": 0.0,
+          "shear_util": 0.005889113489117837,
+          "combined_util": 0.005889113489117837,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01059",
+          "element": 30170,
+          "end": "I",
+          "axial_kn": 154.999234375,
+          "shear_kn": 0.2886529456465558,
+          "transverse_components_kn": [
+            0.007812184810638428,
+            -0.28854721069335937
+          ],
+          "axial_increment_kn": -0.0007500000000106866,
+          "shear_increment_kn": 0.28753596451269087,
+          "tension_util": 0.0,
+          "shear_util": 0.005889113456481124,
+          "combined_util": 0.005889113456481124,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01059",
+          "element": 30170,
+          "end": "J",
+          "axial_kn": 154.99921875,
+          "shear_kn": 0.29418894816324404,
+          "transverse_components_kn": [
+            0.007965710639953614,
+            -0.29408108520507814
+          ],
+          "axial_increment_kn": -0.0007656249999854481,
+          "shear_increment_kn": 0.2930479210373631,
+          "tension_util": 0.0,
+          "shear_util": 0.006002005551200474,
+          "combined_util": 0.006002005551200474,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01062",
+          "element": 30432,
+          "end": "I",
+          "axial_kn": 154.99940625,
+          "shear_kn": 0.3501993559487024,
+          "transverse_components_kn": [
+            -0.0121297025680542,
+            -0.3499892272949219
+          ],
+          "axial_increment_kn": -0.0005781250000040927,
+          "shear_increment_kn": 0.34906288655997186,
+          "tension_util": 0.0,
+          "shear_util": 0.0071492654697382875,
+          "combined_util": 0.0071492654697382875,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01062",
+          "element": 30432,
+          "end": "J",
+          "axial_kn": 154.999421875,
+          "shear_kn": 0.34361711113043364,
+          "transverse_components_kn": [
+            -0.011906487464904785,
+            -0.3434107666015625
+          ],
+          "axial_increment_kn": -0.0005625000000009095,
+          "shear_increment_kn": 0.3424994017132422,
+          "tension_util": 0.0,
+          "shear_util": 0.007014836696635786,
+          "combined_util": 0.007014836696635786,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01062",
+          "element": 30433,
+          "end": "I",
+          "axial_kn": 154.999421875,
+          "shear_kn": 0.34361711132870515,
+          "transverse_components_kn": [
+            -0.011906493186950683,
+            -0.3434107666015625
+          ],
+          "axial_increment_kn": -0.0005625000000009095,
+          "shear_increment_kn": 0.3424994004260135,
+          "tension_util": 0.0,
+          "shear_util": 0.007014836670271655,
+          "combined_util": 0.007014836670271655,
+          "engineering_release": false
+        },
+        {
+          "step": 2,
+          "shank": "P01062",
+          "element": 30433,
+          "end": "J",
+          "axial_kn": 154.99940625,
+          "shear_kn": 0.35020540370643877,
+          "transverse_components_kn": [
+            -0.012139641761779785,
+            -0.34999493408203125
+          ],
+          "axial_increment_kn": -0.0005781250000040927,
+          "shear_increment_kn": 0.3490636118998899,
+          "tension_util": 0.0,
+          "shear_util": 0.007149280325650587,
+          "combined_util": 0.007149280325650587,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01053",
+          "element": 29643,
+          "end": "I",
+          "axial_kn": 154.999484375,
+          "shear_kn": 0.14910959976464624,
+          "transverse_components_kn": [
+            0.011236669540405274,
+            0.14868560791015625
+          ],
+          "axial_increment_kn": -0.0004999999999881766,
+          "shear_increment_kn": 0.14993521139082674,
+          "tension_util": 0.0,
+          "shear_util": 0.0030708696649426885,
+          "combined_util": 0.0030708696649426885,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01053",
+          "element": 29643,
+          "end": "J",
+          "axial_kn": 154.9995,
+          "shear_kn": 0.1463068853284177,
+          "transverse_components_kn": [
+            0.011026389122009277,
+            0.1458907928466797
+          ],
+          "axial_increment_kn": -0.00048437499998499334,
+          "shear_increment_kn": 0.1471164531328079,
+          "tension_util": 0.0,
+          "shear_util": 0.0030131378009791688,
+          "combined_util": 0.0030131378009791688,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01053",
+          "element": 29644,
+          "end": "I",
+          "axial_kn": 154.9995,
+          "shear_kn": 0.1463068853284177,
+          "transverse_components_kn": [
+            0.011026389122009277,
+            0.1458907928466797
+          ],
+          "axial_increment_kn": -0.00048437499998499334,
+          "shear_increment_kn": 0.1471164527756668,
+          "tension_util": 0.0,
+          "shear_util": 0.0030131377936644505,
+          "combined_util": 0.0030131377936644505,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01053",
+          "element": 29644,
+          "end": "J",
+          "axial_kn": 154.999484375,
+          "shear_kn": 0.14911199232103883,
+          "transverse_components_kn": [
+            0.011238738059997559,
+            0.14868785095214843
+          ],
+          "axial_increment_kn": -0.0004999999999881766,
+          "shear_increment_kn": 0.14993654567930043,
+          "tension_util": 0.0,
+          "shear_util": 0.00307089699291962,
+          "combined_util": 0.00307089699291962,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01056",
+          "element": 29906,
+          "end": "I",
+          "axial_kn": 154.999546875,
+          "shear_kn": 0.1547883653976697,
+          "transverse_components_kn": [
+            0.004115570068359375,
+            0.154733642578125
+          ],
+          "axial_increment_kn": -0.00043750000000386535,
+          "shear_increment_kn": 0.15563800674269127,
+          "tension_util": 0.0,
+          "shear_util": 0.003187670388995213,
+          "combined_util": 0.003187670388995213,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01056",
+          "element": 29906,
+          "end": "J",
+          "axial_kn": 154.999546875,
+          "shear_kn": 0.15187804306403674,
+          "transverse_components_kn": [
+            0.004036780834197998,
+            0.15182438659667968
+          ],
+          "axial_increment_kn": -0.00043750000000386535,
+          "shear_increment_kn": 0.1527114070906532,
+          "tension_util": 0.0,
+          "shear_util": 0.003127729791923261,
+          "combined_util": 0.003127729791923261,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01056",
+          "element": 29907,
+          "end": "I",
+          "axial_kn": 154.999546875,
+          "shear_kn": 0.15187804305136282,
+          "transverse_components_kn": [
+            0.00403678035736084,
+            0.15182438659667968
+          ],
+          "axial_increment_kn": -0.00043750000000386535,
+          "shear_increment_kn": 0.1527114068734835,
+          "tension_util": 0.0,
+          "shear_util": 0.0031277297874753407,
+          "combined_util": 0.0031277297874753407,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01056",
+          "element": 29907,
+          "end": "J",
+          "axial_kn": 154.99953125,
+          "shear_kn": 0.15478905223964556,
+          "transverse_components_kn": [
+            0.004112717151641846,
+            0.15473440551757814
+          ],
+          "axial_increment_kn": -0.0004531250000070486,
+          "shear_increment_kn": 0.15563808049765968,
+          "tension_util": 0.0,
+          "shear_util": 0.0031876718995936444,
+          "combined_util": 0.0031876718995936444,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01059",
+          "element": 30169,
+          "end": "I",
+          "axial_kn": 154.999796875,
+          "shear_kn": 0.18111047746123,
+          "transverse_components_kn": [
+            -0.004862289428710937,
+            -0.1810451965332031
+          ],
+          "axial_increment_kn": -0.00018750000000977707,
+          "shear_increment_kn": 0.1799817675347908,
+          "tension_util": 0.0,
+          "shear_util": 0.0036862625199137905,
+          "combined_util": 0.0036862625199137905,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01059",
+          "element": 30169,
+          "end": "J",
+          "axial_kn": 154.9998125,
+          "shear_kn": 0.17771000166135287,
+          "transverse_components_kn": [
+            -0.004769146919250488,
+            -0.17764599609375
+          ],
+          "axial_increment_kn": -0.00017187500000659384,
+          "shear_increment_kn": 0.1766000749748346,
+          "tension_util": 0.0,
+          "shear_util": 0.00361700102355012,
+          "combined_util": 0.00361700102355012,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01059",
+          "element": 30170,
+          "end": "I",
+          "axial_kn": 154.9998125,
+          "shear_kn": 0.17771000159736924,
+          "transverse_components_kn": [
+            -0.004769144535064697,
+            -0.17764599609375
+          ],
+          "axial_increment_kn": -0.00017187500000659384,
+          "shear_increment_kn": 0.17660007329497235,
+          "tension_util": 0.0,
+          "shear_util": 0.0036170009891443393,
+          "combined_util": 0.0036170009891443393,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01059",
+          "element": 30170,
+          "end": "J",
+          "axial_kn": 154.999796875,
+          "shear_kn": 0.18112100010695134,
+          "transverse_components_kn": [
+            -0.004858799934387207,
+            -0.18105581665039064
+          ],
+          "axial_increment_kn": -0.00018750000000977707,
+          "shear_increment_kn": 0.17998731252491507,
+          "tension_util": 0.0,
+          "shear_util": 0.00368637608857993,
+          "combined_util": 0.00368637608857993,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01062",
+          "element": 30432,
+          "end": "I",
+          "axial_kn": 154.99984375,
+          "shear_kn": 0.21133807323344755,
+          "transverse_components_kn": [
+            -0.0013023053407669068,
+            -0.2113340606689453
+          ],
+          "axial_increment_kn": -0.00014062500000022737,
+          "shear_increment_kn": 0.21020466165248422,
+          "tension_util": 0.0,
+          "shear_util": 0.004305267007731372,
+          "combined_util": 0.004305267007731372,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01062",
+          "element": 30432,
+          "end": "J",
+          "axial_kn": 154.999859375,
+          "shear_kn": 0.20736865390796774,
+          "transverse_components_kn": [
+            -0.0012805022001266479,
+            -0.2073647003173828
+          ],
+          "axial_increment_kn": -0.00012499999999704414,
+          "shear_increment_kn": 0.20625402185496874,
+          "tension_util": 0.0,
+          "shear_util": 0.0042243527261642344,
+          "combined_util": 0.0042243527261642344,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01062",
+          "element": 30433,
+          "end": "I",
+          "axial_kn": 154.999859375,
+          "shear_kn": 0.20736865392563458,
+          "transverse_components_kn": [
+            -0.0012805050611495972,
+            -0.2073647003173828
+          ],
+          "axial_increment_kn": -0.00012499999999704414,
+          "shear_increment_kn": 0.20625402043162816,
+          "tension_util": 0.0,
+          "shear_util": 0.004224352697012354,
+          "combined_util": 0.004224352697012354,
+          "engineering_release": false
+        },
+        {
+          "step": 3,
+          "shank": "P01062",
+          "element": 30433,
+          "end": "J",
+          "axial_kn": 154.99984375,
+          "shear_kn": 0.21134749103077524,
+          "transverse_components_kn": [
+            -0.0013077824115753174,
+            -0.21134344482421874
+          ],
+          "axial_increment_kn": -0.00014062500000022737,
+          "shear_increment_kn": 0.2102089141632043,
+          "tension_util": 0.0,
+          "shear_util": 0.004305354104725127,
+          "combined_util": 0.004305354104725127,
+          "engineering_release": false
+        }
+      ],
+      "reference_screening_only": true,
+      "engineering_release": false
+    },
+    "engineering_release": false
+  },
+  "derivation": {
+    "cuts": {
+      "CM_CUT_CHORD_L": {
+        "oriented_force_increment_n": [
+          -188093.72251768777,
+          -63895.57677727268,
+          584.9702892712337
+        ],
+        "oriented_moment_increment_nmm": [
+          95324.51619755293,
+          -524195.34589553013,
+          9613075.050388923
+        ],
+        "signed_rigid_bolt_kn": [
+          -5.330840796877899,
+          -8.607061708724963,
+          -85.43979955011892,
+          -88.716020461966
+        ],
+        "nominal_rigid_plane_bolt_tension_kn": 88.716020461966
+      },
+      "CM_CUT_CHORD_R": {
+        "oriented_force_increment_n": [
+          -188093.7225167347,
+          -63895.57312690832,
+          584.9685389025569
+        ],
+        "oriented_moment_increment_nmm": [
+          95859.13640956955,
+          -524976.6181519701,
+          9841724.363722809
+        ],
+        "signed_rigid_bolt_kn": [
+          -4.37569384861373,
+          -7.656797712063541,
+          -86.39006354630381,
+          -89.67116740975364
+        ],
+        "nominal_rigid_plane_bolt_tension_kn": 89.67116740975364
+      }
+    },
+    "nominal_rigid_plane_bolt_tension_kn": 89.67116740975364,
+    "raw_ratio": 0.0,
+    "prying_factor": 1.0,
+    "signed_max_rigid_bolt_kn": -4.37569384861373,
+    "station_id": "P01047",
+    "formula": "dF_i = (F_i,2 - F_i,1) / 1000 kN. dF = max(0, max_i dF_i). Subtract the preload reactions from step 2 at each cut, moments about the flange centre. T_rigid = max_cuts(|dFx|/4 + |dMy|/320 + |dMz|/240) / 1000 kN (forces N, moments N mm, four bolts at y = +/-60 mm and z = +/-80 mm). k = max(1, dF / T_rigid).",
+    "by_reference": {
+      "rst_original_about_origin": {
+        "cuts": {
+          "CM_CUT_CHORD_L": {
+            "oriented_force_increment_n": [
+              -188093.72251768777,
+              -63895.57677727268,
+              584.9702892712337
+            ],
+            "oriented_moment_increment_nmm": [
+              95324.51619755293,
+              -524195.34589553013,
+              9613075.050388923
+            ],
+            "signed_rigid_bolt_kn": [
+              -5.330840796877899,
+              -8.607061708724963,
+              -85.43979955011892,
+              -88.716020461966
+            ],
+            "nominal_rigid_plane_bolt_tension_kn": 88.716020461966
+          },
+          "CM_CUT_CHORD_R": {
+            "oriented_force_increment_n": [
+              -188093.7225167347,
+              -63895.57312690832,
+              584.9685389025569
+            ],
+            "oriented_moment_increment_nmm": [
+              95859.13640956955,
+              -524976.6181519701,
+              9841724.363722809
+            ],
+            "signed_rigid_bolt_kn": [
+              -4.37569384861373,
+              -7.656797712063541,
+              -86.39006354630381,
+              -89.67116740975364
+            ],
+            "nominal_rigid_plane_bolt_tension_kn": 89.67116740975364
+          }
+        },
+        "nominal_rigid_plane_bolt_tension_kn": 89.67116740975364,
+        "raw_ratio": 0.0,
+        "prying_factor": 1.0,
+        "signed_max_rigid_bolt_kn": -4.37569384861373
+      },
+      "rst_deformed_about_center": {
+        "cuts": {
+          "CM_CUT_CHORD_L": {
+            "oriented_force_increment_n": [
+              -188093.72251768777,
+              -63895.57677727268,
+              584.9702892712337
+            ],
+            "oriented_moment_increment_nmm": [
+              96870.39450098689,
+              -528146.0050549473,
+              9730874.858583113
+            ],
+            "signed_rigid_bolt_kn": [
+              -4.827662452862263,
+              -8.128574984455685,
+              -85.9182862743882,
+              -89.21919880598162
+            ],
+            "nominal_rigid_plane_bolt_tension_kn": 89.21919880598162
+          },
+          "CM_CUT_CHORD_R": {
+            "oriented_force_increment_n": [
+              -188093.7225167347,
+              -63895.57312690832,
+              584.9685389025569
+            ],
+            "oriented_moment_increment_nmm": [
+              96866.32304989462,
+              -528148.1062639507,
+              9731063.935545357
+            ],
+            "signed_rigid_bolt_kn": [
+              -4.826868065669841,
+              -8.127793729819532,
+              -85.91906752854783,
+              -89.21999319269752
+            ],
+            "nominal_rigid_plane_bolt_tension_kn": 89.21999319269752
+          }
+        },
+        "nominal_rigid_plane_bolt_tension_kn": 89.21999319269752,
+        "raw_ratio": 0.0,
+        "prying_factor": 1.0,
+        "signed_max_rigid_bolt_kn": -4.826868065669841
+      }
+    },
+    "bolt_delta_kn": [
+      -0.0018124999999997726,
+      -0.001421875000005457,
+      -0.0007656249999854481,
+      -0.0005781250000040927
+    ],
+    "bolt_order": [
+      "P01053",
+      "P01056",
+      "P01059",
+      "P01062"
+    ],
+    "step_1_preload_kn": [
+      154.999984375,
+      154.999984375,
+      154.999984375,
+      154.999984375
+    ],
+    "step_2_bolt_axial_kn": [
+      154.998171875,
+      154.9985625,
+      154.99921875,
+      154.99940625
+    ],
+    "step_3_tare_kn": [
+      154.999484375,
+      154.999546875,
+      154.999796875,
+      154.99984375
+    ],
+    "max_signed_increment_kn": -0.0005781250000040927,
+    "measured_bolt_axial_delta_kn": 0.0,
+    "load_case": "-0.4/105LC6RW+1S+1",
+    "matched_tare_case": "-0.4/DW+1S+1",
+    "controls": {
+      "axial": "0.4/105LC6RW+1S+1",
+      "my": "0.4/105LC6RW+1S+1",
+      "mz": "0/105LC6RW+1S+1",
+      "shear": "0/105LC6RW+1S+1",
+      "torsion": "-0.4/105BRAKE+1"
+    },
+    "minimum_factor_active": true,
+    "pure_prying_isolated": false,
+    "all_envelope_states_solved_locally": false,
+    "engineering_release": false
+  },
+  "force_moment_checks": [
+    {
+      "force_pct": 2.052952709859125e-06,
+      "moment_pct": 0.0023347525346250403
+    },
+    {
+      "force_pct": 1.2705457759885375e-06,
+      "moment_pct": 0.0023518508651175756
+    }
+  ],
+  "moments": {
+    "steps": [
+      {
+        "step": 1,
+        "fsum": {
+          "max_force_imbalance_n": 7.9465098679066e-07,
+          "reference_force_n": 264.77677122341,
+          "max_moment_imbalance_nmm": 0.49706643708107,
+          "reference_moment_nmm": 436.78758133311,
+          "relative_force": 3.00121110745081e-09,
+          "relative_moment": 0.0011380049670001702
+        },
+        "rf_x": {
+          "max_force_imbalance_n": 6.2262764587151e-07,
+          "reference_force_n": 264.77677067452,
+          "max_moment_imbalance_nmm": 0.49709073642304,
+          "reference_moment_nmm": 436.78765802569,
+          "relative_force": 2.351519146809455e-09,
+          "relative_moment": 0.0011380603991191602
+        },
+        "rf_x_plus_u": {
+          "max_force_imbalance_n": 6.2262764587151e-07,
+          "reference_force_n": 264.77677067452,
+          "max_moment_imbalance_nmm": 0.49709073642304,
+          "reference_moment_nmm": 436.78765802569,
+          "relative_force": 2.351519146809455e-09,
+          "relative_moment": 0.0011380603991191602
+        },
+        "peak_cut_arm_effect_nmm": 0.0,
+        "net_arm_effect_nmm": 0.0,
+        "fsum_minus_rf_x_nmm": 5.8604621673285994e-05,
+        "exceeds_1e_minus4": true,
+        "engineering_release": false
+      },
+      {
+        "step": 2,
+        "fsum": {
+          "max_force_imbalance_n": 0.0038669109344482,
+          "reference_force_n": 188358.49958801,
+          "max_moment_imbalance_nmm": 189.63606595951,
+          "reference_moment_nmm": 8122319.7402771,
+          "relative_force": 2.052952716711038e-08,
+          "relative_moment": 2.3347525340468855e-05
+        },
+        "rf_x": {
+          "max_force_imbalance_n": 0.0036500545588751,
+          "reference_force_n": 188358.49928774,
+          "max_moment_imbalance_nmm": 228649.81042463,
+          "reference_moment_nmm": 9842161.1513808,
+          "relative_force": 1.9378231259419878e-08,
+          "relative_moment": 0.023231666999534113
+        },
+        "rf_x_plus_u": {
+          "max_force_imbalance_n": 0.0036500545588751,
+          "reference_force_n": 188358.49928774,
+          "max_moment_imbalance_nmm": 189.56546930806,
+          "reference_moment_nmm": 8122319.6542817,
+          "relative_force": 1.9378231259419878e-08,
+          "relative_moment": 2.3338833901732754e-05
+        },
+        "peak_cut_arm_effect_nmm": 1719841.4970990997,
+        "net_arm_effect_nmm": 228460.24495532195,
+        "fsum_minus_rf_x_nmm": 228460.17435867048,
+        "exceeds_1e_minus4": false,
+        "engineering_release": false
+      },
+      {
+        "step": 3,
+        "fsum": {
+          "max_force_imbalance_n": 0.0012527108192444,
+          "reference_force_n": 98596.276039124,
+          "max_moment_imbalance_nmm": 103.6809145554,
+          "reference_moment_nmm": 4408481.6956557,
+          "relative_force": 1.2705457747180143e-08,
+          "relative_moment": 2.3518508573500818e-05
+        },
+        "rf_x": {
+          "max_force_imbalance_n": 0.0011834129491035,
+          "reference_force_n": 98596.275942391,
+          "max_moment_imbalance_nmm": 69911.160494503,
+          "reference_moment_nmm": 4916011.6675155,
+          "relative_force": 1.2002613058072889e-08,
+          "relative_moment": 0.014221113622750076
+        },
+        "rf_x_plus_u": {
+          "max_force_imbalance_n": 0.0011834129491035,
+          "reference_force_n": 98596.275942391,
+          "max_moment_imbalance_nmm": 103.66828783072,
+          "reference_moment_nmm": 4408481.6848219,
+          "relative_force": 1.2002613058072889e-08,
+          "relative_moment": 2.351564444231283e-05
+        },
+        "peak_cut_arm_effect_nmm": 507529.98269360047,
+        "net_arm_effect_nmm": 69807.49220667228,
+        "fsum_minus_rf_x_nmm": 69807.4795799476,
+        "exceeds_1e_minus4": false,
+        "engineering_release": false
+      }
+    ],
+    "engineering_release": false
+  },
+  "receipt": {
+    "station_id": "P01047",
+    "prying_factor": 1.0,
+    "submodel_id": "v52_p01047_proof105_base/P01047",
+    "result_sha256": "697a19c1e6824cc957a1a6e9ee6762eb74154ff66e3f27e2921d636e9e214abf",
+    "max_bolt_tension_kn": 154.99940625,
+    "ansys_zero_error": true,
+    "shell181_contact_verified": true,
+    "engineering_release": false,
+    "stiffened_flange_note": "Four elastic M20 shanks. Two fixed external states per run. No independent slip or prying certification."
+  }
+}

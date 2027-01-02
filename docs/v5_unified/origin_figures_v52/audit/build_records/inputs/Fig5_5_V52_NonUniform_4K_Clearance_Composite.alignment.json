@@ -1,0 +1,37 @@
+{
+  "engineering_release": false,
+  "verdict": "PASS",
+  "summary": {
+    "fail": 0,
+    "warn": 0,
+    "comparisons": 1,
+    "exemptions": 0
+  },
+  "measured_rectangles_pt": {
+    "P55A": [
+      301.20001220703125,
+      150.60000610351562,
+      505.20001220703125,
+      262.20001220703125
+    ],
+    "P55B": [
+      301.20001220703125,
+      457.79998779296875,
+      505.20001220703125,
+      569.4000244140625
+    ]
+  },
+  "panel_label_anchors_pt": {
+    "P55A": [
+      7.1,
+      608.2000122070312
+    ],
+    "P55B": [
+      7.1,
+      301.00001220703126
+    ]
+  },
+  "maximum_shared_edge_or_anchor_error_pt": 0.0,
+  "tolerance_pt": 1.5,
+  "findings": []
+}

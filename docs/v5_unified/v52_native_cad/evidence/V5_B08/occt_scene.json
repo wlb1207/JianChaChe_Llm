@@ -1,0 +1,280 @@
+{
+  "assignment_sha256": "72a6199df9a3e9e99c06fbbf0c0b5b07f1632fea14d23510e03f76c8d9360c57",
+  "cadquery": "2.6.1",
+  "controls": {
+    "diagonal_3_4_12_mm": 13.0,
+    "known_overlap_mm3": 23.999999999999996,
+    "touch_volume_mm3": 0.0
+  },
+  "distances": [
+    {
+      "engineering_release": false,
+      "exact_pairs": 328,
+      "kind": "concrete",
+      "minimum": {
+        "distance_mm": 50.00000000142927,
+        "id": "P01618",
+        "kind": "rail_end_seat",
+        "lower_mm": 50.00000000142916,
+        "member_point_mm": [
+          -10455.0,
+          -50.0,
+          -1830.0
+        ],
+        "reference_point_mm": [
+          -10455.0,
+          1.4292709238361567e-09,
+          -1830.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 50.00000000142927,
+      "nearest_skipped_lower_mm": 51.10344827729106,
+      "reference_id": "P02511",
+      "screened": 2492,
+      "tied_ids": [
+        "P01618",
+        "P01621",
+        "P01741",
+        "P01744",
+        "P01864",
+        "P01867"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 37,
+      "kind": "parapet base",
+      "minimum": {
+        "distance_mm": 420.0,
+        "id": "P01918",
+        "kind": "tower post",
+        "lower_mm": 420.0,
+        "member_point_mm": [
+          -20698.0,
+          4422.0,
+          -610.0
+        ],
+        "reference_point_mm": [
+          -20278.0,
+          4422.0,
+          -610.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 420.0,
+      "nearest_skipped_lower_mm": 430.0,
+      "reference_id": "P02512",
+      "screened": 2492,
+      "tied_ids": [
+        "P01918",
+        "P01937"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "sound barrier post",
+      "minimum": {
+        "distance_mm": 1292.9423807734047,
+        "id": "P02129",
+        "kind": "P16 post",
+        "lower_mm": 1292.9423807734047,
+        "member_point_mm": [
+          -20718.0,
+          5522.0,
+          -610.0
+        ],
+        "reference_point_mm": [
+          -20108.0,
+          5522.0,
+          -1750.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 1292.9423807734047,
+      "nearest_skipped_lower_mm": 1312.2880781291888,
+      "reference_id": "P02513",
+      "screened": 2492,
+      "tied_ids": [
+        "P02129"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "sound barrier post",
+      "minimum": {
+        "distance_mm": 610.0,
+        "id": "P02149",
+        "kind": "P16 return",
+        "lower_mm": 610.0,
+        "member_point_mm": [
+          -20718.0,
+          5525.0,
+          -50.0
+        ],
+        "reference_point_mm": [
+          -20108.0,
+          5525.0,
+          -50.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 610.0,
+      "nearest_skipped_lower_mm": 708.3078426785912,
+      "reference_id": "P02514",
+      "screened": 2492,
+      "tied_ids": [
+        "P02149"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "sound barrier post",
+      "minimum": {
+        "distance_mm": 1292.9423807734047,
+        "id": "P02139",
+        "kind": "P16 post",
+        "lower_mm": 1292.9423807734047,
+        "member_point_mm": [
+          -20718.0,
+          5525.0,
+          610.0
+        ],
+        "reference_point_mm": [
+          -20108.0,
+          5525.0,
+          1750.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 1292.9423807734047,
+      "nearest_skipped_lower_mm": 1312.2880781291888,
+      "reference_id": "P02515",
+      "screened": 2492,
+      "tied_ids": [
+        "P02139"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 2,
+      "kind": "sound screen",
+      "minimum": {
+        "distance_mm": 645.0,
+        "id": "P02129",
+        "kind": "P16 post",
+        "lower_mm": 645.0,
+        "member_point_mm": [
+          -20718.0,
+          5522.0,
+          -570.0
+        ],
+        "reference_point_mm": [
+          -20073.0,
+          5522.0,
+          -570.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 645.0,
+      "nearest_skipped_lower_mm": 685.0,
+      "reference_id": "P02516",
+      "screened": 2492,
+      "tied_ids": [
+        "P02129",
+        "P02149"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 2,
+      "kind": "sound screen",
+      "minimum": {
+        "distance_mm": 645.0,
+        "id": "P02139",
+        "kind": "P16 post",
+        "lower_mm": 645.0,
+        "member_point_mm": [
+          -20718.0,
+          5522.0,
+          610.0
+        ],
+        "reference_point_mm": [
+          -20073.0,
+          5522.0,
+          610.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 645.0,
+      "nearest_skipped_lower_mm": 685.0,
+      "reference_id": "P02517",
+      "screened": 2492,
+      "tied_ids": [
+        "P02139",
+        "P02149"
+      ]
+    }
+  ],
+  "distances_sha256": "ed3e9b4fb86485b026a41d828ff9ef35216b83cdabe878b9769b97b8c904f7b8",
+  "engineering_release": false,
+  "interference": {
+    "bbox_guard_mm": 1e-05,
+    "common_calls": 8857,
+    "engineering_release": false,
+    "groups": {
+      "reference_reference": {
+        "excluded_disjoint_bounds": 266,
+        "occt_common": 34,
+        "pairs": 300,
+        "volume_mm3": 0.0
+      },
+      "vehicle_bridge": {
+        "excluded_disjoint_bounds": 17130,
+        "occt_common": 314,
+        "pairs": 17444,
+        "volume_mm3": 0.0
+      },
+      "vehicle_obstacle": {
+        "excluded_disjoint_bounds": 0,
+        "occt_common": 0,
+        "pairs": 0,
+        "volume_mm3": 0.0
+      },
+      "vehicle_track": {
+        "excluded_disjoint_bounds": 44634,
+        "occt_common": 222,
+        "pairs": 44856,
+        "volume_mm3": 0.0
+      },
+      "vehicle_vehicle": {
+        "excluded_disjoint_bounds": 3095499,
+        "occt_common": 8287,
+        "pairs": 3103786,
+        "volume_mm3": 0.0
+      }
+    },
+    "hits": [],
+    "total_pairs": 3166386,
+    "volume_method": "BRepAlgoAPI_Common, sum of absolute solid volumes, no positive-volume filter"
+  },
+  "kernel": "7.8.1.1.post1",
+  "match": {
+    "ambiguous": 0,
+    "engineering_release": false,
+    "invalid": 0,
+    "matched": 2517,
+    "max_bounds_error_mm": 7.139533408917487e-09,
+    "max_centroid_error_mm": 9.856412048968222e-08,
+    "max_volume_relative_error": 7.986079575417193e-10,
+    "mode": "scene",
+    "step": "@CAD/V5_B08/V5-B08_BridgeScene.STEP",
+    "step_sha256": "43bf7e90524b0d9203b718c863f9928f3dafd80b0f88de40262bcd4859aa6430",
+    "unassigned": 0
+  },
+  "mode": "scene",
+  "pair_checks_sha256": "722b76ca2284ef0d46d2b260add768ff957d491c2674b30c0133205846508fa4"
+}

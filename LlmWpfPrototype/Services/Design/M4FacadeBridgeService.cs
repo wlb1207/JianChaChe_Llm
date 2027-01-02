@@ -24,6 +24,167 @@ public sealed class M4FacadeBridgeService
     // A scoped transport keeps offline checks on the same serializer and evidence gates as stdio.
     internal static readonly AsyncLocal<Func<string, JsonElement, (string Text, int ExitCode)>?> TestTransport = new();
 
+    public async Task<M4V5Design> RunV5DesignAsync(M4V5Scene scene, string? intent = null,
+        IReadOnlyDictionary<string, double>? weights = null, int rounds = 3, CancellationToken ct = default)
+    {
+        if (weights is not null && intent is not null)
+            throw new InvalidDataException("请在预设和自定义权重中选择一项。");
+        var payload = V5Input(scene);
+        if (weights is null) payload["intent"] = intent ?? "balanced";
+        else payload["weights"] = JsonSerializer.SerializeToNode(weights, Json);
+        payload["rounds"] = rounds;
+        var result = await InvokeAsync<M4V5Design>("v5-design", payload, ct).ConfigureAwait(false);
+        ValidateV5(result, scene, "M4-V52-DESIGN-1");
+        var requested = weights is null ? intent ?? "balanced" : "custom";
+        if (result.Intent.GetProperty("preset").GetString() != requested ||
+            result.Intent.GetProperty("source").GetString() != "v5_unified.objectives_intent" ||
+            result.Intent.GetProperty("contract").GetString() != "V52-INTENT-CONTRACT-1" ||
+            result.Intent.GetProperty("resolved").GetProperty("name").GetString() != requested)
+            throw new InvalidDataException("意图契约与本次提交不一致。");
+        if (weights is not null)
+        {
+            var echo = result.Intent.GetProperty("facade_weights");
+            var total = weights.Values.Sum();
+            if (weights.Count != 5 || !double.IsFinite(total) || total <= 0 || weights.Any(pair =>
+                Math.Abs(pair.Value / total - echo.GetProperty(pair.Key switch
+                {
+                    "mass_lightweight" => "mass",
+                    "stiffness_dynamic" => "stiffness_broadband",
+                    _ => pair.Key
+                }).GetDouble()) > 1e-12))
+                throw new InvalidDataException("回执中的归一化意图权重与本次提交不一致。");
+        }
+        if (result.NormContract.Status != "PASS")
+        {
+            if (result.Status != result.NormContract.Status || result.PhysicsEvaluations != 0 ||
+                result.LlmCalls != 0 || result.Performance is not null || result.CadPreflight is not null)
+                throw new InvalidDataException("规范未通过时不得进入计算或预检。");
+            return result;
+        }
+
+        var gates = result.HardGates ?? throw new InvalidDataException("缺少硬底线全检结果。");
+        var checks = new[] { gates.Safety, gates.Dfm, gates.Norms, gates.Obstacles };
+        var count = checks.Count(g => g.Passed);
+        if (result.Status is not ("PASS" or "NO_FEASIBLE_DESIGN") ||
+            gates.RequiredCount != checks.Length || gates.PassedCount != count ||
+            gates.PassRate != (double)count / checks.Length || gates.AllPassed != (count == checks.Length) ||
+            gates.AllPassed != (result.Status == "PASS") || gates.Norms.PackCount != 18 ||
+            gates.Norms.ContractSha256 != result.NormContract.ContractSha256 ||
+            gates.Safety.States <= 0 || gates.Safety.KgMethod != "full_dof_signed_kg" ||
+            gates.Safety.Passed && !gates.Safety.ReactionsPassed ||
+            gates.Obstacles.Loaded.Length != scene.Obstacles.Length ||
+            gates.Obstacles.Passed && (gates.Obstacles.ClearanceStates != gates.Safety.States + 1 ||
+                gates.Obstacles.Loaded.Any(b => !b.GetProperty("passed").GetBoolean())) ||
+            result.Baseline is null || result.Performance is not { MassKg: > 0, CostRmb: > 0, FabHours: > 0 } ||
+            result.FiveAxis.ValueKind != JsonValueKind.Object ||
+            Math.Abs(result.FiveAxis.GetProperty("mass_kg").GetDouble() - result.Performance.MassKg) > 0.001 ||
+            Math.Abs(result.FiveAxis.GetProperty("cost_rmb").GetDouble() - result.Performance.CostRmb) > 1e-7 ||
+            Math.Abs(result.FiveAxis.GetProperty("fab_hours").GetDouble() - result.Performance.FabHours) > 1e-7 ||
+            !double.IsFinite(result.FiveAxis.GetProperty("safety_reserve").GetDouble()) ||
+            !double.IsFinite(result.FiveAxis.GetProperty("clearance_reserve_mm").GetDouble()) ||
+            result.Utility is null || result.Trace.Length == 0 || result.Trace.Length > rounds ||
+            result.PhysicsEvaluations != 1 + result.Trace.Count(s => s.Measured) ||
+            !result.Trace.Select(s => s.Round).SequenceEqual(Enumerable.Range(1, result.Trace.Length)) ||
+            result.Trace.Any(s => s.StrictImprovement && (!s.Accepted || !s.Measured || !(s.Utility > s.UtilityBefore))) ||
+            !IsSha256(result.AnalysisInputSha256) || !IsSha256(result.PhysicsSha256) ||
+            !IsSha256(result.StructuralGraphSha256))
+            throw new InvalidDataException("V5.2 实算证据、硬底线或切换轨迹不完整。");
+        var feasible = result.Baseline.HardGates.AllPassed;
+        var incumbent = result.Baseline.Utility;
+        var bestRound = 0;
+        foreach (var step in result.Trace)
+        {
+            if (step.UtilityBefore != incumbent)
+                throw new InvalidDataException("前一轮的保留方案与本轮基准不一致。");
+            if (!step.Accepted) continue;
+            if (!step.Measured || step.Utility is not { } gain || step.Failures.Length != 0 ||
+                !result.Raw.GetProperty("trace")[step.Round - 1].GetProperty("hard_gates_passed").GetBoolean() ||
+                step.StrictImprovement != feasible || (feasible ? gain <= incumbent : step.Status != "RECOVERED"))
+                throw new InvalidDataException("保留方案未满足可行性恢复或严格效用改进条件。");
+            (incumbent, bestRound, feasible) = (gain, step.Round, true);
+        }
+        if (result.Round != bestRound || result.Utility != incumbent || feasible != gates.AllPassed ||
+            result.StrictImprovement != (result.Baseline.HardGates.AllPassed && bestRound > 0) ||
+            incumbent != -result.Raw.GetProperty("intent_utility").GetDouble())
+            throw new InvalidDataException("终选方案与实算轨迹或权威效用值不一致。");
+        if (gates.AllPassed && (result.CadPreflight is not
+                { CadPreflightOk: true, RequiresLiveSwReadback: true, Instances: > 0, UniqueParts: > 0 } cad ||
+            !IsSha256(cad.ManifestSha256) || !IsSha256(cad.CutListSha256) ||
+            cad.StructuralGraphSha256 != result.StructuralGraphSha256 || cad.PhysicsSha256 != result.PhysicsSha256 ||
+            result.Performance.PartFamilyCount != cad.UniqueParts))
+            throw new InvalidDataException("CAD 离线预检与结构或物理指纹不一致。");
+        return result;
+    }
+
+    public async Task<M4V5Negotiation> RunV5NegotiateAsync(M4V5Scene scene, string instruction,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(instruction)) throw new InvalidDataException("请输入工程偏好或约束变更。");
+        var payload = V5Input(scene);
+        payload["messages"] = JsonSerializer.SerializeToNode(instruction.Split(
+            ['\r', '\n'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        var result = await InvokeAsync<M4V5Negotiation>("v5-negotiate", payload, ct).ConfigureAwait(false);
+        ValidateV5(result, scene, "M4-V52-NEGOTIATE-1");
+        var review = result.NormativeReview;
+        var conflicts = review.GetProperty("conflicts").GetArrayLength();
+        if (result.NegotiationStatus != result.Status || string.IsNullOrWhiteSpace(result.TradeoffCard.Explanation) ||
+            review.GetProperty("pack_count").GetInt32() != 18 ||
+            review.GetProperty("contract_sha256").GetString() != result.NormContract.ContractSha256 ||
+            result.ParetoSummary.GetProperty("frontier_count").GetInt32() != result.ParetoFrontier.Length ||
+            result.ParetoSummary.GetProperty("points").GetArrayLength() != result.ParetoFrontier.Length ||
+            (result.Status == "CONFLICT_ILLEGAL_RELAXATION") != (conflicts > 0) ||
+            conflicts > 0 && (result.LlmCalls != 0 || result.PhysicsEvaluations != 0 || result.ParetoFrontier.Length != 0) ||
+            (result.Selected is not null) != (result.Status == "PASS") ||
+            result.Selected is { } selected && (!selected.GetProperty("feasible").GetBoolean() ||
+                selected.GetProperty("failures").GetArrayLength() != 0 ||
+                !result.ParetoFrontier.Contains(selected.GetProperty("candidate_id").GetString())))
+            throw new InvalidDataException("谈判结论与规范冲突、计算次数或前沿不一致。");
+        return result;
+    }
+
+    private static JsonObject V5Input(M4V5Scene scene)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        if (scene.SpanM is < 15 or > 50 || !double.IsFinite(scene.SpanM) || scene.RailCount is < 2 or > 4 ||
+            scene.Obstacles.Any(b => b.ValueKind != JsonValueKind.Object))
+            throw new InvalidDataException("请核对跨度、轨数和三维障碍盒。");
+        return JsonSerializer.SerializeToNode(scene, Json)!.AsObject();
+    }
+
+    private static void ValidateV5(M4V5Response result, M4V5Scene scene, string schema)
+    {
+        var echo = result.Raw.GetProperty("scene");
+        var norm = result.NormContract;
+        norm.Raw = result.Raw.GetProperty("norm_contract");
+        RequireResearchOnly(norm.Raw);
+        ValidateNormContract(norm);
+        var boxes = echo.GetProperty("obstacles_3d");
+        var seats = echo.GetProperty("rail_seats_mm").EnumerateArray().Select(v => v.GetDouble()).ToArray();
+        if (result.Schema != schema || result.Mode != "offline-mock" || result.HttpAttempts != 0 ||
+            result.NativeSessions != 0 || result.LlmCalls < 0 || result.PhysicsEvaluations < 0 ||
+            !IsSha256(result.ResponseSha256) || echo.GetProperty("span_m").GetDouble() != scene.SpanM ||
+            echo.GetProperty("rail_count").GetInt32() != scene.RailCount ||
+            echo.GetProperty("beam_type").GetString() != scene.BeamType ||
+            seats.Length != scene.RailCount || scene.RailSeatsMm is { } requested && !seats.SequenceEqual(requested) ||
+            boxes.GetArrayLength() != scene.Obstacles.Length ||
+            !scene.Obstacles.Select((box, i) => SameV5Box(box, boxes[i])).All(matches => matches) ||
+            norm.Request.SpanM != scene.SpanM || norm.Request.RailCount != scene.RailCount ||
+            (norm.Request.IsoClass ?? norm.Request.CorrosionEnv) != scene.CorrosionEnv ||
+            norm.Request.WorkWindMS != scene.WorkWindMS || norm.Request.ParkWindMS != scene.ParkWindMS ||
+            norm.Request.HeadroomMm != scene.HeadroomMm)
+            throw new InvalidDataException("V5.2 回执与离线模式或桥梁场景不一致。");
+    }
+
+    private static bool SameV5Box(JsonElement sent, JsonElement received)
+    {
+        var margin = sent.TryGetProperty("clearance_margin_mm", out var value) ? value.GetDouble() : 60;
+        return received.GetProperty("clearance_margin_mm").GetDouble() == Math.Max(60, margin) &&
+            sent.GetProperty("name").GetString() == received.GetProperty("name").GetString() &&
+            sent.GetProperty("zone").GetString() == received.GetProperty("zone").GetString() &&
+            new[] { "x_min_mm", "x_max_mm", "y_min_mm", "y_max_mm", "z_min_mm", "z_max_mm" }
+                .All(key => sent.GetProperty(key).GetDouble() == received.GetProperty(key).GetDouble());
+    }
+
     public async Task<M4NormContractResponse> AdjudicateNormsAsync(M4NormAdjudicationRequest request,
         CancellationToken ct = default)
     {
@@ -437,8 +598,14 @@ public sealed class M4FacadeBridgeService
         foreach (var token in new[] { "-B", "-X", "utf8", "-m", Module, command })
             psi.ArgumentList.Add(token);
         if (command == "adjudicate-norms") psi.ArgumentList.Add("--stdin");
+        if (command is "v5-design" or "v5-negotiate")
+        {
+            psi.ArgumentList.Add("--stdin");
+            psi.ArgumentList.Add("--offline-mock");
+        }
         // Inherit only OS runtime variables. Model credentials and user Python overrides stay out.
         psi.Environment.Clear();
+        if (command is "v5-design" or "v5-negotiate") psi.Environment["JC_M4_OFFLINE"] = "1";
         foreach (var key in new[] { "SystemRoot", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "NUMBER_OF_PROCESSORS",
                      "PROCESSOR_ARCHITECTURE", "ProgramFiles", "ProgramFiles(x86)" })
             if (Environment.GetEnvironmentVariable(key) is { } value) psi.Environment[key] = value;
@@ -653,7 +820,12 @@ public sealed class M4FacadeBridgeService
     {
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var heavy = IsHeavy(command);
-        if (!heavy) lifetime.CancelAfter(TimeSpan.FromMinutes(command is "design-universal" or "steering" ? 15 : 3));
+        if (!heavy) lifetime.CancelAfter(TimeSpan.FromMinutes(command switch
+        {
+            "v5-design" or "v5-negotiate" => 30,
+            "design-universal" or "steering" => 15,
+            _ => 3
+        }));
         // After dispatch the private bridge owns the native session. Drain it before releasing
         // the shared slot, even on UI cancellation. Killing it could strand a solver or CAD job.
         var token = heavy ? CancellationToken.None : lifetime.Token;

@@ -29,7 +29,10 @@ from . import cohort15 as cohort
 from . import dual_loop as loop
 from .cohort15 import DEV_IDS, TEST_IDS, PhysicsCache
 from .dual_loop import EVAL_BUDGET, INNER_LOOP_PIGP_LOCAL, OUTER_LOOP_LLM_CAUSAL
-from .online_causal import OnlineCausalEvolutionEngine, TARGET, _context, _gain
+from .objectives_intent import INTENT_CONTRACT, INTENT_AXES, INTENT_PRESETS, intent_utility, objective_vector, resolve_intent
+from .online_causal import (
+    OnlineCausalEvolutionEngine, TARGET, _context, _gain, attribution_summary, measured_controls,
+)
 
 SEED = 20261231
 V5_API_HARD_CAP = 480
@@ -39,6 +42,13 @@ ARMS = ("Strong_Rule", "Hybrid_NSGA_II", "FreeForm_NoGrammar_LLM", "V5_NoMemory_
 RULE, NSGA, FREE, NO_MEMORY, SHUFFLED, ONLINE = ARMS
 CALL_CAP = {RULE: 0, NSGA: 0, FREE: EVAL_BUDGET-1, **dict.fromkeys(ARMS[3:], MAX_OUTER_CALLS)}
 MAX_CALLS = len(TEST_IDS)*sum(CALL_CAP.values())
+STANDARDIZED = "Standardized_NoMemory_LLM"
+COLLAB = "V52_NeuroSymbolic_Collab"
+LOCAL_REPAIR = "LOCAL_MINIMAL_REPAIR"
+V52_ARMS = (RULE, NSGA, FREE, STANDARDIZED, ONLINE, COLLAB)
+V52_CALL_CAP = {RULE: 0, NSGA: 0, FREE: 5, STANDARDIZED: 5, ONLINE: 5, COLLAB: 5}
+V52_MAX_CALLS = len(TEST_IDS) * sum(V52_CALL_CAP.values())
+CONTROL_BUDGET = 3
 PRIMARY = (("H1", FREE, "feasible", "mcnemar_exact"),
            ("H2", NO_MEMORY, "first_feasible_score", "wilcoxon_exact"),
            ("H3", SHUFFLED, "first_feasible_score", "wilcoxon_exact"))
@@ -46,24 +56,32 @@ STUDY = "v5_evolution"
 SECTIONS = (*loop.SECTIONS, "stay_section")
 
 
-def registration():
+def registration(protocol="v5", intent=None):
+    if protocol not in ("v5", "v52"):
+        raise ValueError("Unknown experiment protocol")
     thresholds = loop.UncertaintyDualLoopController()
-    return dict(schema="V5-UNIFIED-CONTRACT-1", bridge_ids=TEST_IDS, development_ids=DEV_IDS, arms=ARMS,
-                eval_budget=EVAL_BUDGET, failed_score=EVAL_BUDGET+1, call_caps=CALL_CAP,
-                hard_cap=V5_API_HARD_CAP, max_calls=MAX_CALLS, seed=SEED,
+    modern = protocol == "v52"
+    return dict(schema=INTENT_CONTRACT if modern else "V5-UNIFIED-CONTRACT-1",
+                protocol=protocol, intent=asdict(resolve_intent(intent)), axes=INTENT_AXES,
+                bridge_ids=TEST_IDS, development_ids=DEV_IDS, arms=V52_ARMS if modern else ARMS,
+                eval_budget=EVAL_BUDGET, failed_score=EVAL_BUDGET+1,
+                call_caps=V52_CALL_CAP if modern else CALL_CAP,
+                hard_cap=V5_API_HARD_CAP, max_calls=V52_MAX_CALLS if modern else MAX_CALLS, seed=SEED,
+                counterfactual_budget_per_learning_arm=CONTROL_BUDGET if modern else 0,
                 local_screen="fixed-force axial area and two-axis Euler inertia loss, utilization <= 1",
                 switching=dict(tau_ood=thresholds.tau_ood, tau_sigma=thresholds.tau_sigma,
                                alpha=thresholds.alpha, transfer_sigma=thresholds.gp.TRANSFER_SIGMA,
                                safety_limit=1., neighbor_count=48, exclude_own_point_from_ood=True),
-                primary=[dict(id=h, arm_a=ONLINE, arm_b=b, endpoint=k, test=t) for h, b, k, t in PRIMARY],
-                secondary={"H1": "first_feasible_score", "H2": "best_feasible_mass_kg_both_pass"},
-                exploratory=[RULE, NSGA, "first_five_vs_last_five"],
+                primary=[] if modern else [
+                    dict(id=h, arm_a=ONLINE, arm_b=b, endpoint=k, test=t) for h, b, k, t in PRIMARY],
+                secondary={} if modern else {"H1": "first_feasible_score", "H2": "best_feasible_mass_kg_both_pass"},
+                exploratory=list(V52_ARMS) if modern else [RULE, NSGA, "first_five_vs_last_five"],
                 family="Holm-Bonferroni", family_alpha=.05, holm_first_threshold=.05/3,
                 min_exact_two_sided_p=2/2**15, two_sided=True, bootstrap_samples=20000,
                 inferential_unit="bridge", n=15, first_score="first feasible slot including shared baseline",
-                memory="paired decks frozen at bridge arrival, updates available to the next bridge",
-                placebo="same-use derangement, half-deck condition cap where supported by the prefix",
-                attribution="measured single or within-trial leave-one-out else conditional additive estimate",
+                memory="跨桥力学经验更新与迁移。每桥开始前冻结历史，新增证据仅用于后续桥梁。",
+                placebo=None if modern else "same-use derangement, half-deck condition cap where supported by the prefix",
+                attribution="post-trial controls excluded from search" if modern else "within-trial controls only",
                 invalid_actions="consume one slot and receive zero evaluation credit",
                 hardest="most failed baseline gates, then violation, then ascending bridge ID",
                 engineering_release=False)
@@ -133,7 +151,8 @@ def normalize_freeform(raw):
         elif key in ("framing_mode", "portal_stays", "bottom", *loop.GRADES):
             if type(value) is not str or not re.fullmatch("[A-Za-z0-9_-]{1,24}", value):
                 return None
-        elif key in ("kn_mm", "root_depth_delta_mm", "tower_width_mm", "depth", "ramp_pitch_mm", "sway_bays"):
+        elif key in ("kn_mm", "root_depth_delta_mm", "tower_width_mm", "portal_width",
+                     "depth", "ramp_pitch_mm", "sway_bays"):
             if type(value) not in (int, float) or not 0 <= value <= 5000 or not isfinite(value):
                 return None
         else:
@@ -150,6 +169,8 @@ def freeform_graph(base, raw):
     for k, v in raw["changes"].items():
         if k == "kn_mm":
             values["rails"] = replace(base.rails, kn_mm=v, error=.4 if v else 0.)
+        elif k == "portal_width":
+            values["portal"] = replace(base.portal, width=v)
         elif k in zones:
             zones[k] = v
         else:
@@ -177,6 +198,11 @@ def _memory_suggestions(prompt, edits):
         mode, op = condition["failure"], evidence["op"]
         if mode not in failures or op["field"] in edits:
             continue
+        # An action transferred from a different survey must not reverse a
+        # verified tower clearance just to address a different failure mode.
+        if (op["field"] == "tower_width_mm" and prompt["obstacles"]
+                and margins["obstacle_mm"] is not None and margins["obstacle_mm"] >= 0):
+            continue
         channel = TARGET.get(mode, mode)
         margin = margins.get("obstacle_mm" if mode == "obstacle_clash" else mode)
         # A joint measurement is useful context, but its estimated share
@@ -191,7 +217,7 @@ def _memory_suggestions(prompt, edits):
                for key, value in margins.items() if TARGET.get(key, key) in delta):
             continue
         rank = (evidence["context"] != context, bool(evidence["introduced"]),
-                -condition["weight"], delta["mass_kg"])
+                -condition["weight"], evidence.get("intent_utility_delta", 0.))
         ranked.append((rank, mode, op))
     selected = set()
     for _, mode, op in sorted(ranked, key=lambda item: item[0]):
@@ -212,6 +238,14 @@ def mock_proposal(prompt):
     turn = sum(s["slot"] > 1 for s in prompt["history"])
     free = "primitives" not in prompt
     edits = {}
+    weights = prompt["intent"]["weights"]
+    priority = max(("mass_kg", "cost_rmb", "fab_hours", "safety_reserve", "clearance_reserve"),
+                   key=weights.get)
+    if max(weights.values()) - min(weights.values()) < 1.e-8:
+        priority = "balanced"
+    economy = priority in ("cost_rmb", "fab_hours")
+    wind = priority == "safety_reserve"
+    light = priority == "mass_kg"
 
     def set_field(k, v):
         current = (g["rails"]["kn_mm"] if k == "kn_mm" else dict(g["zones"])[k]
@@ -222,38 +256,98 @@ def mock_proposal(prompt):
     if "obstacle_clash" in failures:
         set_field("tower_width_mm", 1160 if free else 1150)
     if failures & {"rail", "seat"}:
-        set_field("kn_mm", 12.5 if free else 10)
+        # Excessive support softening can make deflection or lateral
+        # vibration govern. Try the nearest softer stock under every
+        # objective, then reassess the measured reactions.
+        stiffness = g["rails"]["kn_mm"]
+        if not free and stiffness > 10:
+            stock = prompt["primitives"]["support_path"]["kn_mm"]
+            set_field("kn_mm", max(k for k in stock if 0 < k < stiffness))
+        else:
+            set_field("kn_mm", 12.5 if free else 10)
+    support_only = bool(turn and "kn_mm" in edits and failures <= {"rail", "seat"})
     if "dfm" in failures:
         set_field("ramp_pitch_mm", 1250)
-    if failures & {"FRF_Y", "arm", "bay", "strength", "stress", "buckling"}:
+    if light and turn == 0 and failures & {"FRF_Y", "arm"}:
+        # Increase root depth before increasing wall thickness throughout the span.
+        set_field("framing_mode", "haunched_root")
+        set_field("root_depth_delta_mm", 350)
+    elif failures & {"FRF_Y", "arm", "bay", "strength", "stress", "buckling"} or wind and failures and not support_only:
         set_field("root", (160, 80, 8) if free else (160, 80, 10))
         set_field("outer", (120, 80, 6))
-    if failures & {"FRF_Z", "walking_floor", "FRF_Y"}:
-        set_field("portal_stays", "transverse_x")
-        set_field("stay_section", (40, 40, 4))
-        set_field("web_topology", ("x_brace",)*3)
+    vibration = failures & {"FRF_Z", "walking_floor", "FRF_Y"}
+    if vibration:
+        # For fabrication efficiency, first strengthen the existing tie
+        # line. A lateral deficit needs bracing immediately. If vibration
+        # persists, measure the stays before changing the web as well.
+        if not economy or turn or "FRF_Y" in vibration:
+            set_field("portal_stays", "transverse_x")
+            set_field("stay_section", (40, 40, 4))
         set_field("tie", (80, 80, 6))
-    if failures:
-        if turn == 0:
+        bracing_unchanged = {"portal_stays", "tie"}.isdisjoint(edits)
+        if not (economy or light) or turn and (light or bracing_unchanged):
+            set_field("web_topology", ("x_brace", "warren", "warren") if light else ("x_brace",)*3)
+    if turn == 0 and failures:
+        if light and "root" not in edits:
+            # A low density deck can have a heavier complete joint and insulation
+            # inventory. Try a narrow portal and retain the slender root section
+            # in a higher strength grade. Its price and weld time are still charged.
+            set_field("portal_width", 200)
+            set_field("root_truss", "Q460C")
+        elif not free and "root" not in edits and not wind:
+            set_field("root", (140, 80, 5) if economy else (140, 80, 6))
+    if support_only:
+        # A failed reaction check alone does not justify changing chord/web
+        # stock or re-opening a clearance repair from a different survey.
+        why = "仅调整支承刚度，复核最小轨道和支座反力，保留已通过的构型与净空"
+    elif failures:
+        if turn == 0 and not (light or economy):
             set_field("leg", (120, 80, 8))
-        else:
+        elif turn and light:
+            # Isolate the next stiffness change instead of thickening unrelated
+            # members alongside a vibration repair.
+            if not edits:
+                for k, v in (("leg", (120, 80, 8)), ("tie", (100, 80, 8)), ("root", (140, 80, 6))):
+                    set_field(k, v)
+                    if edits:
+                        break
+        elif turn and not (economy and vibration and "portal_stays" in edits):
             for k, v in (("mid", (120, 80, 6)), ("web", (50, 80, 8)), ("leg", (140, 80, 10)),
                          ("root", (160, 80, 10)), ("kn_mm", 25), ("sway_bays", 12)):
                 if k not in edits:
                     set_field(k, v)
                 if len(edits) >= 3:
                     break
-        why = "按反力和振动裕度调整支承与腹杆传力，增强薄弱截面的抗弯刚度并核对障碍净距"
+        why = "按反力和振动裕度调整支承、腹杆与薄弱截面，核对净距并兼顾给定五维偏好"
     else:
-        for k, v in (("root", (140, 80, 6)), ("leg", (100, 80, 6)),
-                     ("tie", (60, 50, 4)), ("outer", (100, 80, 4)), ("mid", (100, 80, 4))):
-            if g[k][0] > v[0]:
-                set_field(k, v)
+        alternatives = {
+            "mass_kg": (("portal_width", 200), ("root", (120, 80, 5)), ("leg", (100, 80, 6)),
+                        ("tie", (60, 50, 4)), ("web", (50, 80, 4))),
+            "economy": (("deck_walkway", "Q355B"), ("root_truss", "Q355B"),
+                        ("web_topology", ("warren",)*3), ("tie", (60, 50, 4))),
+            "safety_reserve": (("root", (160, 80, 10)), ("leg", (140, 80, 10)),
+                               ("root_truss", "Q460C"), ("outer", (120, 80, 6))),
+            "clearance_reserve": (("tower_width_mm", 1150), ("root", (140, 80, 6))),
+            "balanced": (("web_topology", ("x_brace", "warren", "warren")),
+                         ("root", (140, 80, 6)), ("tie", (60, 50, 4)), ("leg", (100, 80, 6))),
+        }
+        for k, v in alternatives["economy" if economy else priority]:
+            if any(ledger.canonical(h.get("changes", {}).get(k)) == ledger.canonical(v)
+                   for h in prompt["history"]):
+                continue
+            set_field(k, v)
+            if edits:
                 break
-        why = "在已有可行解上减小截面，重新检查刚度和频率裕度"
+        why = "按给定工程偏好考察可行域中的新组合，重新核验安全性和制造装配条件"
     if free:
-        return dict(changes=edits, rationale=why)
-    if failures and prompt.get("memory"):
+        # The offline client also consumes the same rejection history seen
+        # by a live client. Do not blindly resubmit a rejected raw dimension.
+        rejected = [h["changes"] for h in prompt["history"] if "status" in h and "changes" in h]
+        for old in rejected:
+            if "root" in edits and ledger.canonical(edits["root"]) == ledger.canonical(old.get("root")):
+                edits["root"] = (140, 80, 6)
+        return dict(changes=edits, rationale=why, engineering_release=False)
+    if failures and not support_only and prompt.get("memory"):
         # Preserve the required diagnostic edits before spending any spare
         # capacity on transferable actions. Never let a card displace a repair.
         for field, value in _memory_suggestions(prompt, edits):
@@ -301,7 +395,7 @@ def strong_rule(case, graph, row, turn, seen):
 
 def _ranked(population):
     views = [dict(index=i, feasible=r["hard_gates_passed"], r={"total": r["violation"]},
-                  objectives=[r["mass_kg"], r["stress_mpa"], max(r["acc_z"], r["acc_y"])])
+                  objectives=objective_vector(r))
              for i, _, r in population]
     rank = ranking(views)
     return {v["index"]: rank(v) for v in views}
@@ -340,9 +434,64 @@ def evolutionary(case, population, rng):
     return first, proposal, [first[0], second[0]]
 
 
-def _rank(candidate):
+def _rank(candidate, *, intent=None, baseline_metrics=None):
     index, _, r = candidate
-    return not r["hard_gates_passed"], r["violation"], r["mass_kg"], index
+    loss = (r["intent_utility"] if intent is None and "intent_utility" in r else
+            intent_utility(r, baseline_metrics or r["intent_baseline"], resolve_intent(intent)))
+    return not r["hard_gates_passed"], r["violation"], loss, index
+
+
+_LOCAL_FIELDS = {
+    "arm": ("root", "outer"), "bay": ("mid", "tie"), "buckling": ("root", "leg"),
+    "strength": ("root", "outer", "leg"), "stress": ("root", "outer", "leg"),
+    "FRF_Z": ("leg", "tie", "web"), "FRF_Y": ("root", "outer", "tie"),
+    "walking_floor": ("root", "leg", "tie"), "wheel": ("leg", "outer", "mid"),
+    "rail": ("kn_mm",), "seat": ("kn_mm",),
+}
+
+
+def local_repair(graph, row, *, repeated=False, near_cap=False, seen=()):
+    """Choose the smallest catalog perturbation covering one or two residual failures.
+
+    Only stiffness or registered section fields are writable. The normal
+    compiler, complete survey lock and physical gates still apply afterward.
+    """
+    failures = tuple(row["failures"])
+    if not 1 <= len(failures) <= 2 or any(k not in _LOCAL_FIELDS for k in failures):
+        return None
+    maximum = max(row["ratios"].values())
+    if maximum > 1.12 and not (repeated or near_cap):
+        return None
+    fields = [_LOCAL_FIELDS[k] for k in failures]
+    choices = {}
+    for field in dict.fromkeys(k for group in fields for k in group):
+        old = loop.graph_value(graph, field)
+        domain = next(d[field] for d in loop.PRIMITIVE_CATALOG.values() if field in d)
+        if field == "kn_mm":
+            moves = [(abs(v-old)/max(10, old), v) for v in domain if v and (not old or v < old)]
+        else:
+            moves = []
+            for value in domain:
+                if value == old:
+                    continue
+                scale = loop._area(value)/loop._area(old)
+                stiffness = loop._inertia(value)/loop._inertia(old)
+                if (scale < 1 and "wheel" in failures) or (stiffness > 1 and scale >= 1 and "wheel" not in failures):
+                    moves.append((abs(scale-1) + .1*abs(stiffness-1), value))
+        choices[field] = sorted(moves)[:2]
+    proposals = []
+    for selected in product(*fields):
+        keys = tuple(dict.fromkeys(selected))
+        for variants in product(*(choices[field] for field in keys)):
+            edits = {field: item[1] for field, item in zip(keys, variants, strict=True)}
+            projected = graph
+            proposal = loop.program(graph, edits, "锁定主构型，仅就残余超限微调 " + "、".join(failures))
+            for op in proposal.ops:
+                projected = loop.grammar._apply_edit(projected, op, ())
+            if graph_sha256(projected) in seen or not loop._weld_compatible(projected):
+                continue
+            proposals.append(((len(keys), sum(v[0] for v in variants), keys), proposal))
+    return min(proposals, key=lambda p: p[0])[1] if proposals else None
 
 
 def _event(slot, mode, parent, before):
@@ -358,13 +507,33 @@ def _effective_id(graph):
     return graph_sha256(graph)
 
 
+def _route_seal(graph):
+    """Everything except the six stock sections and equalizer stiffness is immutable."""
+    locked = asdict(graph)
+    for key in loop.SECTIONS:
+        del locked[key]
+    for key in ("kn_mm", "error"):
+        del locked["rails"][key]
+    return digest(locked)
+
+
 class _Trial:
     """No access to qualification tables, other arms' rows, or the measurement store."""
-    def __init__(self, arm, case, baseline, guard, gp=None, memory=None, deck=None):
+    def __init__(self, arm, case, baseline, guard, gp=None, memory=None, deck=None, *,
+                 intent=None, protocol="v5"):
         self.arm, self.case, self.guard, self.deck = arm, case, guard, deck
         self.name = case.spec.name
+        self.intent = resolve_intent(intent)
+        self.protocol = protocol
+        self.environment = getattr(case, "corrosion_env", "inland")
+        self.call_cap = (V52_CALL_CAP if protocol == "v52" or arm in (STANDARDIZED, COLLAB) else CALL_CAP)[arm]
+        self.baseline = {k: baseline[k] for k in (*INTENT_AXES[:-1], "clearance_reserve_mm")}
+        self.incumbent = None
+        self.has_model_design = False
         self.rng = random.Random(f"{SEED}|{self.name}|{arm}")
-        self.controller = loop.UncertaintyDualLoopController(gp=gp, memory=memory) if gp is not None else None
+        self.controller = (loop.UncertaintyDualLoopController(
+            gp=gp, memory=memory, intent=self.intent, obstacles=case.obstacles, corrosion_env=self.environment,
+            lock_materials=arm == COLLAB) if gp is not None or arm == COLLAB else None)
         self.records, self.seen, self.hashes, self.effective = [], set(), set(), set()
         self.trace = self.controller.trace if self.controller else []
         self.history = []
@@ -373,10 +542,11 @@ class _Trial:
         self.accept(case.spec, baseline, ())
 
     def _model(self, graph, row, free=False):
-        if self.calls >= CALL_CAP[self.arm]:
+        if self.calls >= self.call_cap:
             self.current["status"] = "outer_call_cap"
             return None
-        prompt = loop.prompt_for(self.case, graph, row, self.history, deck=self.deck, freeform=free)
+        prompt = loop.prompt_for(self.case, graph, row, self.history, deck=self.deck,
+                                 freeform=free, intent=self.intent)
         self.calls += 1
         data = self.guard.call(self.arm, self.name, self.calls, system=loop.SYSTEM, prompt=prompt,
                                mock=mock_proposal, normalize=normalize_freeform if free else normalize_program)
@@ -398,7 +568,9 @@ class _Trial:
         feedback = dict(slot=event["slot"], status=event["status"])
         if event.get("pruned_reason"):
             feedback["stage"] = event["pruned_reason"].split(":", 1)[0]
-        if isinstance(event.get("requested_ops"), list):
+        if isinstance(event.get("requested_ops"), dict):
+            feedback["changes"] = dict(event["requested_ops"])
+        elif isinstance(event.get("requested_ops"), (list, tuple)):
             feedback["changes"] = {op["field"]: op["value"] for op in event["requested_ops"]}
         self.history.append(feedback)
 
@@ -411,20 +583,32 @@ class _Trial:
             parent = min(self.records, key=_rank)
             proposed = strong_rule(self.case, parent[1], parent[2], slot-1, self.seen)
         else:
-            parent = self.records[-1]
+            parent = self.incumbent
         index, graph, row = parent
         self.current = _event(slot, self.arm, index, row)
         self.parent = (graph, row)
         event = self.current
         if self.arm == NSGA:
             event["parent_slots"] = parents
-        if self.controller:
-            proposed, decision = self.controller.propose(graph, row, lambda: self._model(graph, row))
+        proposed_repair = None
+        if self.arm == COLLAB and self.has_model_design and not row["hard_gates_passed"]:
+            recent = [r.get("changes") for r in self.history if r.get("changes")]
+            repeated = len(recent) >= 2 and ledger.canonical(recent[-1]) == ledger.canonical(recent[-2])
+            near_cap = self.calls >= self.call_cap - 1 or slot == EVAL_BUDGET
+            proposed_repair = local_repair(graph, row, repeated=repeated, near_cap=near_cap, seen=self.seen)
+        if proposed_repair:
+            proposed = proposed_repair
+            event.update(loop_mode=LOCAL_REPAIR, switch_reason=(
+                "repeated_proposal" if repeated else "near_cap" if near_cap else "minor_residual"),
+                residual_failures=row["failures"], maximum_utilization=max(row["ratios"].values()),
+                locked_route_sha256=_route_seal(graph))
+        elif self.controller:
+            proposed, decision = self.controller.propose(graph, row, lambda: self._model(graph, row), reserve=True)
             event.update(decision)
-        elif self.arm == FREE:
-            proposed = self._model(graph, row, free=True)
+        elif self.arm in (FREE, STANDARDIZED):
+            proposed = self._model(graph, row, free=self.arm == FREE)
         if proposed is None:
-            self.reject("no_safe_neighbor" if event["loop_mode"] == INNER_LOOP_PIGP_LOCAL else "invalid_action")
+            self.reject("no_improving_neighbor" if event["loop_mode"] == INNER_LOOP_PIGP_LOCAL else "invalid_action")
             return None
         try:
             if self.arm == FREE:
@@ -434,7 +618,8 @@ class _Trial:
             else:
                 event["rationale"] = proposed.rationale
                 event["requested_ops"] = [asdict(op) for op in proposed.ops]
-                result, reason = loop.compile_and_screen(graph, proposed, self.case.obstacles)
+                result, reason = loop.compile_and_screen(graph, proposed, self.case.obstacles,
+                                                         corrosion_env=self.environment)
                 if result is None:
                     event["pruned_reason"] = reason
                     self.reject("preflight_rejection")
@@ -442,12 +627,19 @@ class _Trial:
                 candidate = result.graph
                 ops = tuple(op for op in result.applied_ops
                             if loop.graph_value(graph, op.field) != loop.graph_value(candidate, op.field))
-                event.update(cad_preflight_ok=result.cad_preflight_ok, norm_screen=loop.norm_screen(candidate),
+                contract = loop.contract_for(candidate, self.environment)
+                event.update(cad_preflight_ok=result.cad_preflight_ok, norm_screen=loop.norm_screen(candidate, contract),
                              program_sha256=loop.grammar.program_canonical_id(proposed))
             cohort.identity(self.case, candidate)
         except (ValueError, KeyError, IndexError, TypeError, AssertionError, AttributeError, OverflowError):
             self.reject("invalid_geometry")
             return None
+        if self.arm == COLLAB and event["loop_mode"] in (LOCAL_REPAIR, INNER_LOOP_PIGP_LOCAL):
+            if (_route_seal(graph) != _route_seal(candidate)
+                    or any(op.field not in (*loop.SECTIONS, "kn_mm") for op in ops)
+                    or event["loop_mode"] == LOCAL_REPAIR and len(ops) > 2):
+                raise ValueError("Local edit changed the model-selected route")
+            event["locked_route_sha256"] = _route_seal(candidate)
         if not ops or graph_sha256(candidate) in self.seen:
             self.reject("empty_or_duplicate")
             return None
@@ -483,25 +675,47 @@ class _Trial:
             return self.accept(graph, cohort.PhysicalAlias(row["physics_sha256"]), ops)
         if row["structural_graph_sha256"] in self.seen:
             raise ValueError("Inconsistent compilation of an identical graph")
+        if row["hard_floor_passed"] is not row["hard_gates_passed"]:
+            raise ValueError("Inconsistent eligibility")
+        row = dict(row, intent_baseline=self.baseline,
+                   intent_utility=intent_utility(row, self.baseline, self.intent))
+        accepted = True
+        if event["loop_mode"] == INNER_LOOP_PIGP_LOCAL:
+            delta = row["intent_utility"] - event["metrics_before"]["intent_utility"]
+            accepted = bool(row["hard_gates_passed"] and delta < -self.controller.min_improvement_eps)
+            event.update(strict_improvement=accepted, actual_utility_delta=delta)
+        if event["loop_mode"] == LOCAL_REPAIR:
+            accepted = row["hard_gates_passed"] or row["violation"] < event["metrics_before"]["violation"]
+        if "llm_turn" in event:
+            self.has_model_design = True
         if self.controller:
             attribution = self.controller.observe(graph, row, ops, parent=getattr(self, "parent", None))
             if attribution:
                 event["causal_update"] = attribution
         self.records.append((event["slot"], graph, row))
+        if accepted:
+            self.incumbent = self.records[-1]
         self.hashes.add(row["physics_sha256"])
         self.seen.add(row["structural_graph_sha256"])
         self.effective.add(_effective_id(graph))
-        event.update(evaluated=True, status="measured", metrics_after=row,
+        event.update(evaluated=True, accepted=accepted,
+                     status="measured" if accepted else "measured_rejected", metrics_after=row,
                      applied_ops=[asdict(op) for op in ops])
         self.trace.append(event)
-        self.history.append(dict(slot=event["slot"], failures=row["failures"], mass_kg=row["mass_kg"],
+        self.history.append(dict(slot=event["slot"], failures=row["failures"], accepted=accepted,
+                                 utility=row["intent_utility"], objectives={k: row[k] for k in self.baseline},
                                  changes={op.field: op.value for op in ops}))
 
     def result(self):
         if len(self.trace) != EVAL_BUDGET:
             raise ValueError("Incomplete trial")
-        first = next((slot for slot, _, row in self.records[1:] if row["hard_gates_passed"]), None)
-        best = min(self.records[1:], key=_rank, default=None)
+        # Keep the first measured success independent of the preference ranking.
+        # Infeasible exploration steps belong only in the diagnostic trace.
+        admissible = [r for r in self.records[1:] if r[2]["hard_floor_passed"]]
+        first = admissible[0][0] if admissible else None
+        best = min((r for r in admissible if self.trace[r[0]-1]["accepted"]), key=_rank, default=None)
+        if admissible and best is None:
+            raise ValueError("Feasible trial without an accepted design")
         chosen = best[2] if best is not None else None
         memory = None
         if self.deck is not None:
@@ -509,7 +723,15 @@ class _Trial:
                           card_count=self.deck.card_count, tokens=self.deck.tokens,
                           bytes=self.deck.byte_count, sha256=digest(self.deck.cards))
         modes = Counter(t["loop_mode"] for t in self.trace)
+        confirmations = [s for s in self.trace if "strict_improvement" in s]
+        improved = sum(s["strict_improvement"] for s in confirmations)
         return dict(arm=self.arm, case_id=self.name, eval_budget=EVAL_BUDGET, slots_used=len(self.trace),
+                    intent=asdict(self.intent), protocol=self.protocol, local_repairs=modes[LOCAL_REPAIR],
+                    inner_loop_confirmations=len(confirmations), inner_loop_improvements=improved,
+                    inner_loop_strict_improvement_rate=improved/len(confirmations) if confirmations else None,
+                    best_feasible_utility=chosen["intent_utility"] if first else None,
+                    selected_graph=asdict(best[1]) if first else None,
+                    selected_metrics=chosen if first else None,
                     evaluated_designs=len(self.records), unevaluated_slots=EVAL_BUDGET-len(self.records),
                     invalid_actions=sum("llm_turn" in t and not t["evaluated"] for t in self.trace),
                     llm_calls=self.calls, first_feasible=first, first_feasible_score=first or EVAL_BUDGET+1,
@@ -519,9 +741,9 @@ class _Trial:
                     trace=self.trace, memory=memory, engineering_release=False)
 
 
-def _seed(pairs):
-    memory = OnlineCausalEvolutionEngine()
-    gps = {arm: loop.PhysicsInformedGP() for arm in ARMS[3:]}
+def _seed(pairs, *, intent=None, arms=ARMS[3:], test_ids=TEST_IDS):
+    memory = OnlineCausalEvolutionEngine(intent=intent, test_ids=test_ids)
+    gps = {arm: loop.PhysicsInformedGP() for arm in arms}
     for g, before, candidate, after, ops in pairs:
         memory.update(before, after, ops)
         for gp in gps.values():
@@ -565,16 +787,8 @@ def _stable(trial):
     return digest(data)
 
 
-def _run_bridge(case, idx, cache, guard, memory, gps):
-    anchor = loop.metrics(case, case.spec, cache.read(case, case.spec))
-    if anchor["hard_gates_passed"]:
-        raise ValueError("Unexpected feasible baseline")
-    # Yoke the decks before *any* action on this bridge. A placebo arm can
-    # never see the current bridge's treatment path or influence the learner.
-    real = memory.view(anchor["failures"])
-    decks = {ONLINE: real, SHUFFLED: real.shuffled_view(SEED+idx)}
-    sessions = [_Trial(arm, case, anchor, guard, gps.get(arm), memory if arm == ONLINE else None,
-                       decks.get(arm)) for arm in ARMS]
+def _drive(case, sessions, cache):
+    """One synchronized design slot per arm. No learning probes during search."""
     for slot in range(2, EVAL_BUDGET+1):
         batch = []
         for session in sessions:
@@ -588,21 +802,84 @@ def _run_bridge(case, idx, cache, guard, memory, gps):
         for (session, graph, ops), raw in zip(batch, responses, strict=True):
             row = loop.metrics(case, graph, raw) if isinstance(raw, dict) else raw
             session.accept(graph, row, ops)
+
+
+def _learn_after_trial(session, memory, cache, *, budget=CONTROL_BUDGET):
+    """Freeze selection first. Allocate a separate, auditable control budget to useful transitions."""
+    records = {slot: (graph, row) for slot, graph, row in session.records}
+    events = [e for e in session.trace[1:] if e["evaluated"]]
+    controls = {}
+    remaining = budget
+
+    def priority(event):
+        before, after = event["metrics_before"], event["metrics_after"]
+        fixed = len(set(before["failures"]) - set(after["failures"]))
+        return (-fixed, not after["hard_gates_passed"], after["intent_utility"]-before["intent_utility"],
+                event["slot"])
+
+    for event in sorted(events, key=priority):
+        slot = event["slot"]
+        before, after = event["metrics_before"], event["metrics_after"]
+        ops = tuple(loop.GraphEditOp(**op) for op in event["applied_ops"])
+        useful = (bool(set(before["failures"]) - set(after["failures"]))
+                  or after["violation"] < before["violation"]
+                  or after["hard_gates_passed"] and after["intent_utility"] < before["intent_utility"])
+        allowed = remaining if useful and len(ops) > 1 else 0
+        prior = [pair for index, pair in records.items() if index < slot]
+        references, singles, receipt = measured_controls(
+            session.case, records[event["parent_slot"]], records[slot], ops, prior, cache, budget=allowed)
+        remaining -= receipt["submitted"]
+        event["counterfactual_audit"] = receipt
+        controls[slot] = (references, singles)
+    # Update chronologically regardless of how probe priority was assigned.
+    for event in events:
+        refs, singles = controls[event["slot"]]
+        event["causal_update"] = memory.update(event["metrics_before"], event["metrics_after"],
+                                               event["applied_ops"], counterfactuals=refs,
+                                               single_controls=singles)
+    return budget-remaining
+
+
+def _persist_trials(guard, sessions):
     # Fresh trials and the same records loaded from JSON must have identical
     # container types, including tuple-valued graph edits and card decks.
     trials = [json.loads(ledger.canonical(session.result())) for session in sessions]
-    matched = check_parity(trials[-1], trials[-2])
     for trial in trials:
         key = trial["arm"], trial["case_id"]
         if key not in guard.trials:
             guard.complete(*key, trial)
         elif _stable(guard.trials[key]) != _stable(trial):
             raise ledger.LedgerError("Divergent physical or decision replay")
-    full = trials[-1]
-    memory.snapshot(idx, steps_to_feasible=full["first_feasible"],
-                    best_feasible_mass_kg=full["best_feasible_mass_kg"],
-                    inner_loop_triggers=full["inner_loop_triggers"],
-                    outer_loop_triggers=full["outer_loop_triggers"])
+    return trials
+
+
+def _run_bridge(case, idx, cache, guard, memory, gps, *, protocol="v5", intent=None, collab_memory=None):
+    anchor = loop.metrics(case, case.spec, cache.read(case, case.spec))
+    if anchor["hard_gates_passed"]:
+        raise ValueError("Unexpected feasible baseline")
+    modern = protocol == "v52"
+    learners = {ONLINE: memory}
+    if modern:
+        learners[COLLAB] = collab_memory
+    decks = {arm: learner.view(anchor["failures"]) for arm, learner in learners.items()}
+    if not modern:
+        decks[SHUFFLED] = decks[ONLINE].shuffled_view(SEED+idx)
+    arms = V52_ARMS if modern else ARMS
+    sessions = [_Trial(arm, case, anchor, guard, gps.get(arm), None if modern else learners.get(arm),
+                       decks.get(arm), intent=intent, protocol=protocol) for arm in arms]
+    _drive(case, sessions, cache)
+    if modern:
+        for session in sessions:
+            if session.arm in learners:
+                _learn_after_trial(session, learners[session.arm], cache)
+    trials = _persist_trials(guard, sessions)
+    matched = 0 if modern else check_parity(trials[-1], trials[-2])
+    for full in trials:
+        if full["arm"] in learners:
+            learners[full["arm"]].snapshot(idx, steps_to_feasible=full["first_feasible"],
+                                         best_feasible_mass_kg=full["best_feasible_mass_kg"],
+                                         inner_loop_triggers=full["inner_loop_triggers"],
+                                         outer_loop_triggers=full["outer_loop_triggers"])
     return matched
 
 
@@ -671,9 +948,9 @@ def learning_test(trials):
                 engineering_release=False)
 
 
-def summarize(trials):
+def summarize(trials, arms=ARMS):
     summary = {}
-    for arm in ARMS:
+    for arm in arms:
         records = [row for row in trials if row["arm"] == arm]
         n = len(records)
         if not n:
@@ -682,7 +959,17 @@ def summarize(trials):
         events = [s for r in records for s in r["trace"]]
         local = [s for s in events if s.get("screen")]
         attempts = [s for s in local if s["evaluated"]]
+        improved = sum(s["strict_improvement"] for s in attempts)
+        utilities = [r["best_feasible_utility"] for r in records if r["feasible"]]
+        attributions = [s["causal_update"] for s in events if "causal_update" in s]
         summary[arm] = dict(n=n, successes=len(masses), success_rate=len(masses)/n,
+                            feasible_utility_mean=mean(utilities) if utilities else None,
+                            inner_loop_improvements=improved,
+                            inner_loop_strict_improvement_rate=improved/len(attempts) if attempts else None,
+                            local_repairs=sum(r["local_repairs"] for r in records),
+                            counterfactual_submissions=sum(s.get("counterfactual_audit", {}).get("submitted", 0)
+                                                           for s in events),
+                            **attribution_summary(attributions),
                             wilson_95=wilson(len(masses), n),
                             first_score_mean=mean(r["first_feasible_score"] for r in records),
                             feasible_mass_mean_kg=mean(masses) if masses else None,
@@ -732,7 +1019,9 @@ def _line(*values):
 def _bridge_table(r):
     """Keep an independent feasibility certificate distinct from the six trial outcomes."""
     rows = {(t["case_id"], t["arm"]): t for t in r["trials"]}
-    names = ("规则", "进化", "自由", "无记忆", "乱序", "在线")
+    modern = r["registration"]["protocol"] == "v52"
+    names = (("规则", "进化", "自由", "标准化", "双环", "协同") if modern
+             else ("规则", "进化", "自由", "无记忆", "乱序", "在线"))
     out = ["", "## 逐桥核对", "",
            "各列依次对应上表的六种方法，数字为首次通过全部硬门槛的槽位。"
            "“失败”表示预算内无可行解，“—”表示试验未完成。"
@@ -743,14 +1032,77 @@ def _bridge_table(r):
                   deep_fishbelly="深鱼腹梁", obstacle_duct="管槽障碍")
     for site in r["qualification"]:
         bid = site["bridge_id"]
-        cells = [rows.get((bid, arm)) for arm in ARMS]
+        cells = [rows.get((bid, arm)) for arm in r["registration"]["arms"]]
         scores = [(t["first_feasible"] or "失败") if t else None for t in cells]
         out.append(_line(bid, site["span_m"], site["rails"], strata[site["stratum"]],
                          "、".join(site["initial_failures"]), site["witness_ops"], *scores))
     return out
 
 
+def _v52_pairs(trials):
+    """Descriptive comparisons only. The old primary hypotheses belong to a different protocol."""
+    cells = {(t["arm"], t["case_id"]): t for t in trials}
+    if set(cells) != set(product(V52_ARMS, TEST_IDS)):
+        return []
+    output = []
+    for a, b in ((STANDARDIZED, FREE), (ONLINE, STANDARDIZED), (COLLAB, ONLINE),
+                 (COLLAB, RULE), (COLLAB, NSGA)):
+        pairs = [(cells[a, bid], cells[b, bid]) for bid in TEST_IDS]
+        delta = [x["best_feasible_utility"] - y["best_feasible_utility"]
+                 for x, y in pairs if x["feasible"] and y["feasible"]]
+        output.append(dict(arm_a=a, arm_b=b, n_pairs=len(pairs), both_feasible=len(delta),
+                           success_difference=sum(x["feasible"] - y["feasible"] for x, y in pairs),
+                           mean_utility_difference=mean(delta) if delta else None,
+                           exploratory=True, engineering_release=False))
+    return output
+
+
+def _v52_report(r):
+    config = r["registration"]
+    lines = [
+        "# V5.2 五维工程意图与局部协同", "",
+        f"状态为 {r['status']}，工程意图为 {config['intent']['name']}。"
+        f"HTTP 尝试 {r['budget']['http_attempts']} 次。仅供研究，工程放行标记为 engineering_release=false。",
+        "离线提案只验证实现，不证明在线模型表现。" if r["mock_llm"] else "在线提案由本地物理复核。",
+        "全部方案共用安全、动力学、制造装配、18 套规范和三维障碍门槛。"
+        "缺证条款保持未核验，CAD 仅为离线编译预检。静态障碍净空至少 60 mm。", "",
+        "仅合格方案按同桥初始设计归一化，质量、采购运输费和制造维保工时取正向损耗，"
+        "安全与净空储备取负向损耗。综合效用越低越好。", "",
+        _line("质量权重", "造价权重", "工时权重", "安全储备权重", "净空余量权重"),
+        _line(*(["---:"]*5)), _line(*(config["intent"]["weights"][k] for k in INTENT_AXES)), "",
+        "每臂六个槽位含初始设计，各语言模型臂最多五次调用。标准化组使用相同图语法和约束反馈，"
+        "不读历史卡片和代理模型。内环先筛预测改进，复算后仅接受合格且效用严格降低的候选。"
+        "改善率以全部内环实算为分母，无实算时记作缺测。", "",
+        _line("方法", "通过", "合格效用均值", "提案调用", "局部修复", "内环改善/实算", "改善率"),
+        _line("---", "---:", "---:", "---:", "---:", "---:", "---:")]
+    for arm, s in r["summary"].items():
+        lines.append(_line(arm, f"{s['successes']}/{s['n']}", s["feasible_utility_mean"], s["llm_calls"],
+                           s["local_repairs"], f"{s['inner_loop_improvements']}/{s['inner_confirmations']}",
+                           s["inner_loop_strict_improvement_rate"]))
+    lines += _bridge_table(r)
+    lines += ["", "## 跨桥力学经验更新与迁移", "",
+              f"每桥每个学习臂另有 {CONTROL_BUDGET} 次对照预算。所有臂完成搜索后才允许实测对照，"
+              "不得用于当前桥选优、代理拟合或补足失败槽位。各臂独立累计经验。"
+              "直接归因包含单动作、单动作对照和留一实测，其他项为条件加性估计。", "",
+              _line("方法", "对照送算", "直接归因", "总归因", "直接比例"), _line("---", "---:", "---:", "---:", "---:")]
+    for arm in (ONLINE, COLLAB):
+        if arm in r["summary"]:
+            s = r["summary"][arm]
+            lines.append(_line(arm, s["counterfactual_submissions"], s["direct_counterfactual_count"],
+                               s["attribution_count"], s["direct_counterfactual_share"]))
+    if r["contrasts"]:
+        lines += ["", "## 完整十五桥配对描述", "", "效用差取前者减后者，只统计双方均通过的桥。", "",
+                  _line("前者", "后者", "通过数差", "共同通过", "平均效用差"),
+                  _line("---", "---", "---:", "---:", "---:")]
+        for item in r["contrasts"]:
+            lines.append(_line(item["arm_a"], item["arm_b"], item["success_difference"],
+                               item["both_feasible"], item["mean_utility_difference"]))
+    return "\n".join(lines)
+
+
 def report(r):
+    if r["registration"]["protocol"] == "v52":
+        return _v52_report(r)
     b, physical = r["budget"], r["physics"]
     mock = b["mock_llm"]
     method = "离线模拟提议" if mock else "在线模型提议"
@@ -773,7 +1125,7 @@ def report(r):
         "# V5 跨桥修复与双环切换试验", "",
         f"**{method}，{status}。** 已完成 {len(r['trials'])} 个桥梁与算法组合。"
         "本报告仅供研究，工程放行标记为 `engineering_release: false`。", "",
-        "离线提议仅检验程序与实验设计，不能据此推断在线模型或因果学习的实际收益。" if mock else
+        "离线提议仅检验程序与实验设计，不能据此推断在线模型或跨桥力学经验更新与迁移的实际收益。" if mock else
         "所有有效设计均须经过独立物理测量。无效输出占用轮次，不补方案、不计可行。",
         "初轮离线联调后补充了局部截面缩减预筛、重复设计排除和跨失效类型的乱序核验。"
         "六臂、桥序、预算和主检验保持不变。"
@@ -818,7 +1170,7 @@ def report(r):
     if r["contrasts"]:
         out += [f"**{conclusion}**", "", "以桥为配对单位。三个主检验按 Holm 方法控制家族错误率 0.05。"
                 "H1 使用成功率的双侧精确 McNemar 检验，H2 和 H3 使用首次可行分数的双侧精确 Wilcoxon 检验。"
-                "差值为在线因果臂减去对照臂，质量限双方均可行的桥。区间采用两万次配对自助重采样。"
+                "差值为在线双环臂减去对照臂，质量限双方均可行的桥。区间采用两万次配对自助重采样。"
                 "在线记忆共享早期桥梁的结果，跨桥独立和可交换的假设可能不满足，区间和检验只作条件性描述。", "",
                 _line("假设或探索", "对照", "有效非零对", "主检验 p", "校正 p", "首次分差及 95% 区间", "首次 p", "配对质量差（kg）及 95% 区间", "质量 p", "质量配对数"),
                 _line("---", "---", "---:", "---:", "---:", "---", "---:", "---", "---:", "---:")]
@@ -840,7 +1192,9 @@ def report(r):
     else:
         out.append("仅完整的十五桥六臂数据进入预注册推断。")
     out += _bridge_table(r)
-    out += ["", "## 学习与复核", "",
+    out += ["", "## 跨桥力学经验更新与迁移", "",
+            f"直接实测归因比例为 {_fmt(r['direct_counterfactual_share'])}。"
+            f"内环实测严格改进率为 {_fmt(r['inner_loop_strict_improvement_rate'])}。",
             "每个实测转移均记录各指标的有符号差值。有同桥单操作对照时记录实测效应，"
             "其余组合采用带证据折扣的条件加性估计。组合各分量无法由一次前后对比独立识别。"
             f"测试阶段记录了 {effects.get('measured_single', 0)} 次单项实测、"
@@ -882,10 +1236,12 @@ def _export(directory, result):
     ledger.write_report(directory/"v5_evolution_results.json", result)
 
 
-def _protocol(cases, development):
+def _protocol(cases, development, *, protocol="v5", intent=None):
     sources = {p.name: sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                for p in Path(__file__).parent.glob("*.py")}
-    return dict(registration=registration(), cases=[c.spec.name for c in cases],
+    return dict(registration=registration(protocol, intent), cases=[c.spec.name for c in cases],
+                materials_sha256=digest(sorted((k, repr(v)) for k, v in cases[0].spec.registry().items()))
+                if cases else None,
                 surveys=[(c.envelope.envelope_sha256, graph_sha256(c.spec), c.zones,
                           [asdict(o) for o in c.obstacles]) for c in (*development, *cases)],
                 evaluator=cohort.evaluator_digest(), module_sha256=sources,
@@ -893,31 +1249,39 @@ def _protocol(cases, development):
                 primitive_sha256=digest(loop.PRIMITIVE_CATALOG), engineering_release=False)
 
 
-def run(output_dir, *, mock_llm=True, model=ledger.DEFAULT_MODEL, max_api_calls=MAX_CALLS,
-        workers=2, bridge_count=15, cache_dir=None):
+def run(output_dir, *, mock_llm=True, model=ledger.DEFAULT_MODEL, max_api_calls=None,
+        workers=2, bridge_count=15, cache_dir=None, protocol="v5", intent=None):
     """Use a new directory per protocol. A higher cap resumes a charged interruption."""
     if type(bridge_count) is not int or not 1 <= bridge_count <= len(TEST_IDS):
         raise ValueError("Only leading prefixes of the fixed survey are allowed")
+    profile = resolve_intent(intent)
+    config = registration(protocol, profile)
+    modern = protocol == "v52"
+    if max_api_calls is None:
+        max_api_calls = config["max_calls"]
     if type(max_api_calls) is not int or not 0 <= max_api_calls <= V5_API_HARD_CAP:
         raise ValueError("V5 API hard cap exceeded")
     directory = Path(output_dir)
     development, tests = cohort.cohort()
     cases = tests[:bridge_count]
-    protocol = _protocol(cases, development)
+    manifest = _protocol(cases, development, protocol=protocol, intent=profile)
     guard = BudgetGuard(directory, study=STUDY, max_api_calls=max_api_calls, model=model,
-                        mock_llm=mock_llm, protocol=protocol)
+                        mock_llm=mock_llm, protocol=manifest)
     with guard, PhysicsCache(cache_dir or directory, workers=workers) as cache:
         first_calls = guard.calls_used
         if first_calls > max_api_calls:
             raise BudgetExhaustedError("Existing calls exceed requested cap")
-        ledger.write_report(directory/"preregistration.json", protocol)
+        ledger.write_report(directory/"preregistration.json", manifest)
         receipts = cohort.qualification(cache, cases)
-        memory, gps = _seed(cohort.development_pairs(cache, development))
+        pairs = cohort.development_pairs(cache, development)
+        memory, gps = _seed(pairs, intent=profile, arms=(ONLINE, COLLAB) if modern else ARMS[3:])
+        collab_memory = _seed(pairs, intent=profile, arms=())[0] if modern else None
         prior = memory.export()
         matched, pending = 0, None
         for idx, case in enumerate(cases, start=1):
             try:
-                matched += _run_bridge(case, idx, cache, guard, memory, gps)
+                matched += _run_bridge(case, idx, cache, guard, memory, gps, protocol=protocol,
+                                       intent=profile, collab_memory=collab_memory)
             except BudgetExhaustedError:
                 pending = dict(case_id=case.spec.name, charged_calls=guard.calls_used,
                                completed_bridges=idx-1, engineering_release=False)
@@ -926,9 +1290,9 @@ def run(output_dir, *, mock_llm=True, model=ledger.DEFAULT_MODEL, max_api_calls=
                   f"new_measurements={cache.computed}  hits={cache.hits}", flush=True)
         trials = list(guard.trials.values())
         cells = {(t["arm"], t["case_id"]) for t in trials}
-        if pending is None and cells != set(product(ARMS, (c.spec.name for c in cases))):
+        if pending is None and cells != set(product(config["arms"], (c.spec.name for c in cases))):
             raise ValueError("Missing experiment cells")
-        if guard.calls_used > min(max_api_calls, bridge_count*sum(CALL_CAP.values())):
+        if guard.calls_used > min(max_api_calls, bridge_count*sum(config["call_caps"].values())):
             raise ValueError("Call accounting mismatch")
         physical = [e["metrics_after"] for t in trials for e in t["trace"] if e["evaluated"]]
         budget = dict(guard.summary(), calls_this_run=guard.calls_used-first_calls)
@@ -941,23 +1305,31 @@ def run(output_dir, *, mock_llm=True, model=ledger.DEFAULT_MODEL, max_api_calls=
                        accessed_rows=len(cache.accessed), numerical_sha256=digest(cache.accessed),
                        cache_rows=len(cache.guard.measurements), cache_sha256=cache.guard.summary()["ledger_sha256"],
                        cache_file=cache.guard.path.name, engineering_release=False)
+        summary = summarize(trials, config["arms"])
+        confirmed = sum(s["inner_confirmations"] for s in summary.values())
+        improved = sum(s["inner_loop_improvements"] for s in summary.values())
+        physics["counterfactual_submissions"] = sum(s["counterfactual_submissions"] for s in summary.values())
         result = dict(status="budget_exhausted" if pending else "complete", pending=pending,
                       mock_llm=mock_llm, grammar=loop.grammar.__name__.rsplit(".", 1)[-1],
-                      registration=registration(), qualification=receipts, development_prior=prior,
+                      registration=config, qualification=receipts, development_prior=prior,
                       surveys=[case.record() for case in (*development, *cases)],
-                      budget=budget, physics=physics, matched_prompts=matched, trials=trials, summary=summarize(trials),
+                      budget=budget, physics=physics, matched_prompts=matched, trials=trials, summary=summary,
                       learning_curve=memory.learning_curve, causal_graph=memory.export(),
-                      attribution_counts=dict(Counter(op["method"] for e in memory.transitions
-                                                      if e["bridge_id"] in TEST_IDS
-                                                      for op in e["atomic_attributions"])),
-                      contrasts=contrasts(trials) if not pending else [],
-                      early_late=learning_test(trials) if not pending else None, engineering_release=False)
+                      collab_graph=collab_memory.export() if modern else None,
+                      **attribution_summary(s["causal_update"] for t in trials for s in t["trace"]
+                                            if "causal_update" in s),
+                      inner_loop_strict_improvement_rate=improved/confirmed if confirmed else None,
+                      contrasts=(_v52_pairs(trials) if modern else contrasts(trials)) if not pending else [],
+                      early_late=learning_test(trials) if not pending and not modern else None,
+                      engineering_release=False)
         _export(directory, result)
         return result
 
 
 def main(argv=None):
-    parser = ledger.common_parser("Paired V5 bridge evolution experiment", MAX_CALLS)
+    parser = ledger.common_parser("Paired V5 bridge evolution experiment", None)
+    parser.add_argument("--protocol", choices=("v5", "v52"), default="v5")
+    parser.add_argument("--intent", choices=tuple(INTENT_PRESETS), default="balanced")
     parser.add_argument("--workers", type=int, choices=(1, 2), default=2)
     parser.add_argument("--bridge-count", type=int, choices=range(1, 16), default=15,
                         help="Leading test prefix. Only all 15 support registered inference.")

@@ -13,6 +13,9 @@ from .obstacle_reconfig import (
 )
 
 _EXPORTS = {
+    **dict.fromkeys(("INTENT_CONTRACT", "INTENT_AXES", "INTENT_PRESETS", "IntentProfile", "resolve_intent",
+                     "from_facade_weights", "to_facade_weights", "evaluate_five_axis", "intent_utility",
+                     "pareto_dominates", "objective_vector"), "objectives_intent"),
     "BridgeCase": "cohort15",
     "PhysicsCache": "cohort15",
     "qualification": "cohort15",

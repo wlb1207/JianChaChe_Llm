@@ -17,6 +17,7 @@ from scipy.optimize import linear_sum_assignment
 
 from ..l4_benchmark.llm_budget_guard import canonical, checked_json, count_tokens, digest
 from .cohort15 import DEV_IDS, TEST_IDS
+from .objectives_intent import INTENT_AXES, intent_utility, resolve_intent
 
 # Each signed delta is after minus before, in the solver's original units.
 CHANNELS = {
@@ -24,10 +25,13 @@ CHANNELS = {
     "seat_min": "seat_kn", "deflection": "live_arm_ratio", "bay": "live_bay_ratio",
     "strength": "peak_util", "stress": "stress_mpa", "lambda_cr": "lambda_cr",
     "mass_kg": "mass_kg", "obstacle_margin": "obstacle_margin_mm", "wheel": "wheel_kn",
+    "cost_rmb": "cost_rmb", "fab_hours": "fab_hours", "safety_reserve": "safety_reserve",
+    "clearance_reserve": "clearance_reserve_mm",
 }
 TARGET = dict(walking_floor="f_walk", rail="rail_min", seat="seat_min", arm="deflection",
-              buckling="lambda_cr", obstacle_clash="obstacle_margin", mass="mass_kg")
-LARGER_BETTER = {"f_walk", "rail_min", "seat_min", "lambda_cr", "obstacle_margin"}
+              buckling="lambda_cr", obstacle_clash="obstacle_margin")
+LARGER_BETTER = {"f_walk", "rail_min", "seat_min", "lambda_cr", "obstacle_margin",
+                 "safety_reserve", "clearance_reserve"}
 
 
 def _context(row):
@@ -40,13 +44,77 @@ def _gain(channel, delta):
     return delta if channel in LARGER_BETTER else -delta
 
 
-def _worsened(mode, before, after, delta):
-    """A still-failing gate is not in itself a regression."""
-    channel = TARGET.get(mode, mode)
-    if channel in delta:
-        return _gain(channel, delta[channel]) < -1.e-8
-    ratios = before.get("ratios", {})
-    return mode in ratios and after["ratios"][mode] > ratios[mode] + 1.e-8
+def attribution_summary(events):
+    counts = {}
+    for event in events:
+        for part in event["atomic_attributions"]:
+            method = part["method"]
+            counts[method] = counts.get(method, 0) + 1
+    total = sum(counts.values())
+    direct = sum(n for k, n in counts.items() if k in (
+        "measured_single", "measured_leave_one_out", "measured_single_control"))
+    return dict(attribution_counts=counts, direct_counterfactual_count=direct,
+                attribution_count=total, direct_counterfactual_share=direct/total if total else None)
+
+
+def measured_controls(case, parent, treatment, ops, history, cache, *, budget):
+    """Run a bounded intervention study after all decisions for this bridge.
+
+    A control is either the whole edit minus one assignment or just that
+    assignment on the original parent. It never becomes a competitor or a
+    GP observation. Budget is charged per submitted graph, even for cache hits.
+    """
+    from . import dual_loop as loop
+
+    if type(budget) is not int or not 0 <= budget <= 8:
+        raise ValueError("Invalid counterfactual budget")
+    g, before = parent
+    changed, after = treatment
+    refs = loop._measured_counterfactuals(g, changed, ops, history) if len(ops) > 1 else {}
+    singles, comparisons = {}, {}
+    candidates = {}
+    if len(ops) > 1:
+        for op in ops:
+            if op.field in refs:
+                continue
+            others = tuple(a for a in ops if a.field != op.field)
+            for method, actions in (("leave_one_out", others), ("single", (op,))):
+                candidates.setdefault(tuple(actions), []).append((method, op.field))
+
+    # A two-edit treatment needs only two solves to observe both directions.
+    # Try leave-one-out first, prioritizing the context of the measured repair.
+    observed = dict(history)
+    submitted, requested = [], set()
+    for actions, labels in sorted(candidates.items(), key=lambda entry: -len(entry[0])):
+        if len(submitted) >= budget:
+            break
+        if not any(field not in requested for _, field in labels):
+            continue
+        checked = loop.preflight(g, loop.GraphEditProgram(actions), case.obstacles,
+                                 corrosion_env=getattr(case, "corrosion_env", "inland"))
+        if checked is None or checked.graph in (g, changed):
+            continue
+        control = checked.graph
+        if control in observed:
+            comparisons[control] = (labels, observed[control])
+        else:
+            submitted.append((control, labels))
+        requested.update(field for _, field in labels)
+    if submitted:
+        raw = cache.measure_many(((case, graph) for graph, _ in submitted), allow_rejected=True)
+        for (graph, labels), measurement in zip(submitted, raw, strict=True):
+            if isinstance(measurement, dict):
+                comparisons[graph] = (labels, loop.metrics(case, graph, measurement))
+    receipts = []
+    for graph, (labels, row) in comparisons.items():
+        if row["physics_sha256"] in (before["physics_sha256"], after["physics_sha256"]):
+            continue
+        for method, field in labels:
+            (refs if method == "leave_one_out" else singles)[field] = row
+        receipts.append(dict(comparisons=labels, metrics=row, cached_in_trial=graph in observed,
+                             engineering_release=False))
+    return refs, singles, dict(submitted=len(submitted), budget=budget, controls=receipts,
+                               engineering_release=False)
 
 
 def _card_delta(values):
@@ -153,7 +221,11 @@ def _balanced(cards, size):
 class OnlineCausalEvolutionEngine:
     """Beta evidence on failure → atomic assignment, with a signed EMA effect vector."""
 
-    def __init__(self):
+    def __init__(self, *, intent=None, test_ids=TEST_IDS):
+        self.intent = resolve_intent(intent)
+        self.test_ids = tuple(test_ids)
+        if len(set(self.test_ids)) != len(self.test_ids) or set(self.test_ids).intersection(DEV_IDS):
+            raise ValueError("Overlapping development and transfer sets")
         self.edges = {}
         self.anti_patterns = []
         self.effects = {}
@@ -170,22 +242,32 @@ class OnlineCausalEvolutionEngine:
     def anti_pattern_count(self):
         return len(self.anti_patterns)
 
-    def _attribute(self, before, after, ops, counterfactuals):
+    @property
+    def direct_counterfactual_share(self):
+        return attribution_summary(self.transitions)["direct_counterfactual_share"]
+
+    def _attribute(self, before, after, ops, counterfactuals, single_controls):
         total = metric_delta(before, after)
         items, unknown = [], []
         for op in ops:
             reference = before if len(ops) == 1 else counterfactuals.get(op["field"])
+            single = single_controls.get(op["field"]) if reference is None else None
             key = cluster(op)
-            if reference is not None:
-                if (reference["bridge_id"] != before["bridge_id"]
-                        or reference["physics_sha256"] == after["physics_sha256"]
-                        or reference.get("envelope_sha256") != before.get("envelope_sha256")
-                        or reference.get("engineering_release", False) is not False):
+            if reference is not None or single is not None:
+                control = reference if reference is not None else single
+                if (control["bridge_id"] != before["bridge_id"]
+                        or control["physics_sha256"] == after["physics_sha256"]
+                        or len(ops) > 1 and control["physics_sha256"] == before["physics_sha256"]
+                        or control.get("envelope_sha256") != before.get("envelope_sha256")
+                        or control.get("engineering_release", False) is not False):
                     raise ValueError("Foreign counterfactual")
-                item = dict(op=op, method="measured_single" if len(ops) == 1 else "measured_leave_one_out",
-                            reference_sha256=reference["physics_sha256"], evidence=1.,
-                            without_op=_responses(reference),
-                            delta=metric_delta(reference, after))
+                start, end = (before, single) if single is not None else (reference, after)
+                method = ("measured_single" if len(ops) == 1 else
+                          "measured_single_control" if single is not None else "measured_leave_one_out")
+                item = dict(op=op, method=method, reference_sha256=control["physics_sha256"],
+                            evidence=1., without_op=_responses(start), delta=metric_delta(start, end),
+                            comparison_before_sha256=start["physics_sha256"],
+                            comparison_after_sha256=end["physics_sha256"])
             else:
                 prior = self.effects.get(key, {})
                 item = dict(op=op, method="conditional_additive_estimate", reference_sha256=None,
@@ -204,7 +286,8 @@ class OnlineCausalEvolutionEngine:
             part["without_op"] = {k: observed[k]-v for k, v in part["delta"].items()}
         return total, items
 
-    def update(self, before_metrics, after_metrics, applied_ops, *, counterfactuals=None):
+    def update(self, before_metrics, after_metrics, applied_ops, *, counterfactuals=None,
+               single_controls=None, intent=None):
         before, after = before_metrics, after_metrics
         bid = before["bridge_id"]
         ops = [atom(op) for op in applied_ops]
@@ -214,42 +297,39 @@ class OnlineCausalEvolutionEngine:
                 or len({op["field"] for op in ops}) != len(ops)
                 or any(m.get("engineering_release", False) is not False for m in (before, after))):
             raise ValueError("Repeated, foreign or invalid intervention")
-        if bid in TEST_IDS:
-            idx = TEST_IDS.index(bid)
+        if bid in self.test_ids:
+            idx = self.test_ids.index(bid)
             if idx != len(self.learning_curve):
                 raise ValueError("Test bridge arrived outside its prefix")
-        elif bid not in DEV_IDS or self.learning_curve or any(i in TEST_IDS for i in self.source_ids):
+        elif bid not in DEV_IDS or self.learning_curve or any(i in self.test_ids for i in self.source_ids):
             raise ValueError("Only development bridges may warm-start learning")
-        references = counterfactuals or {}
-        total, parts = self._attribute(before, after, ops, references)
+        references, singles = counterfactuals or {}, single_controls or {}
+        total, parts = self._attribute(before, after, ops, references, singles)
+        profile = self.intent if intent is None else resolve_intent(intent)
+        baseline = before.get("intent_baseline", before)
+        loss = intent_utility(after, baseline, profile) - intent_utility(before, baseline, profile)
+        for part in parts:
+            projection = {CHANNELS[k]: baseline[CHANNELS[k]] + part["delta"][k] for k in INTENT_AXES}
+            part["intent_utility_delta"] = intent_utility(projection, baseline, profile)
         failures, remaining = set(before["failures"]), set(after["failures"])
-        targets = sorted(failures or {"mass"})
+        targets = sorted(failures) if failures else ["intent_utility"]
         new_failures = remaining - failures
-        # Record a new or worsened gate once, under the actual adverse mode.
-        # Never blacklist all assignments in a joint action, or attribute a
-        # secondary failure to every failure that the action just repaired.
-        regressions = new_failures | {mode for mode in failures & remaining
-                                      if _worsened(mode, before, after, total)}
-        if not failures and not remaining and total["mass_kg"] > 1.e-8:
-            regressions.add("mass")
+        # The second layer is comparable only inside the admissible space.
+        regressions = set(new_failures)
+        if not failures and not remaining and loss > 1.e-8:
+            regressions.add("intent_utility")
         boundaries = []
         context = _context(before)
         for mode in sorted(regressions):
             warning = "secondary_failure" if mode in new_failures else mode + "_regression"
             boundary = dict(bridge_id=bid, failure=mode, warnings=[warning], ops=ops, delta=total,
                             context=context, before_failures=sorted(failures), introduced=sorted(new_failures),
+                            intent=profile.name, intent_utility_delta=loss,
                             physics_sha256=key[2], engineering_release=False)
             self.anti_patterns.append(boundary)
             boundaries.append(boundary)
         for target in targets:
-            fixed = target not in remaining if target != "mass" else not remaining and total["mass_kg"] < 0
-            penalty = total["mass_kg"] > 2500 and not fixed
-            if penalty:
-                # Keep the measured tradeoff for audit. Added mass alone does
-                # not justify an avoid card for an improving structural gate.
-                boundaries.append(dict(bridge_id=bid, failure=target, warnings=["unresolved_mass_penalty"],
-                                       ops=ops, delta=total, introduced=sorted(new_failures),
-                                       physics_sha256=key[2], engineering_release=False))
+            fixed = (not remaining and loss < -1.e-8) if target == "intent_utility" else target not in remaining
             channel = TARGET.get(target, target)
             for part in parts:
                 op, evidence = part["op"], part["evidence"]
@@ -257,11 +337,14 @@ class OnlineCausalEvolutionEngine:
                 edge = self.edges.setdefault(edge_key, dict(
                     failure=target, op=op, support=0, positive_support=0, direct_support=0,
                     alpha=1., beta=1., ema_delta=0., sources=[]))
-                change = part["delta"].get(channel, 0.)
+                change = (part["intent_utility_delta"] if target == "intent_utility"
+                          else part["delta"].get(channel, 0.))
                 gain = _gain(channel, change)
                 helpful = (gain > 1e-9 and _gain(channel, total[channel]) > 1e-9
                            if channel in total else fixed)
-                positive = helpful and not penalty and target not in regressions
+                if target == "intent_utility":
+                    helpful = fixed and change < -1.e-8
+                positive = helpful and target not in regressions
                 edge["support"] += 1
                 edge["positive_support"] += int(positive)
                 edge["direct_support"] += int(evidence == 1.)
@@ -275,10 +358,12 @@ class OnlineCausalEvolutionEngine:
                     direct = part["reference_sha256"] is not None
                     if direct or "example" not in edge or edge["example"]["method"] == "measured_joint":
                         reference = references[op["field"]] if part["method"] == "measured_leave_one_out" else before
+                        outcome = singles[op["field"]] if part["method"] == "measured_single_control" else after
                         sample = dict(method=part["method"] if direct else "measured_joint",
                                       delta=_card_delta(part["delta"] if direct else total),
+                                      intent_utility_delta=part["intent_utility_delta"] if direct else loss,
                                       context=_context(reference),
-                                      introduced=sorted(remaining - set(reference["failures"])))
+                                      introduced=sorted(set(outcome["failures"]) - set(reference["failures"])))
                         if not direct:
                             sample.update(joint_fields=[item["field"] for item in ops],
                                           estimated_delta=_card_delta(part["delta"]))
@@ -299,7 +384,9 @@ class OnlineCausalEvolutionEngine:
         event = dict(bridge_id=bid, before_sha256=key[1], after_sha256=key[2],
                      interaction_residual=residual, obstacle_present=before.get("obstacle_margin_mm") is not None,
                      delta=total, atomic_attributions=parts, targets=targets, boundaries=boundaries,
+                     intent=asdict(profile), intent_utility_delta=loss,
                      engineering_release=False)
+        event.update(attribution_summary((event,)))
         self._seen.add(key)
         if bid not in self.source_ids:
             self.source_ids.append(bid)
@@ -335,9 +422,9 @@ class OnlineCausalEvolutionEngine:
 
     def snapshot(self, bridge_idx, *, steps_to_feasible, best_feasible_mass_kg,
                  inner_loop_triggers, outer_loop_triggers):
-        if bridge_idx != len(self.learning_curve)+1 or not 1 <= bridge_idx <= len(TEST_IDS):
+        if bridge_idx != len(self.learning_curve)+1 or not 1 <= bridge_idx <= len(self.test_ids):
             raise ValueError("Snapshots must follow the fixed test order")
-        row = dict(bridge_idx=bridge_idx, bridge_id=TEST_IDS[bridge_idx-1],
+        row = dict(bridge_idx=bridge_idx, bridge_id=self.test_ids[bridge_idx-1],
                    active_causal_edges=self.active_causal_edges, anti_pattern_count=self.anti_pattern_count,
                    steps_to_feasible=steps_to_feasible, best_feasible_mass_kg=best_feasible_mass_kg,
                    inner_loop_triggers=inner_loop_triggers, outer_loop_triggers=outer_loop_triggers,
@@ -347,6 +434,7 @@ class OnlineCausalEvolutionEngine:
 
     def export(self):
         data = dict(edges=[v for _, v in sorted(self.edges.items())], anti_patterns=self.anti_patterns,
+                    **attribution_summary(self.transitions),
                     source_ids=self.source_ids, transitions=self.transitions, learning_curve=self.learning_curve,
                     engineering_release=False)
         return dict(deepcopy(data), sha256=digest(data))

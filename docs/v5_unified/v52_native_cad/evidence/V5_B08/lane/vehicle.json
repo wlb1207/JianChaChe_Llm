@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B08",
+  "ended_utc": "2027-01-02T08:52:20.376025+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 4132,
+  "minimum_sampled_available_bytes": 4777472000,
+  "operation": "vehicle",
+  "other_apps": [],
+  "output": "occt_vehicle.json",
+  "output_sha256": "ce91a887a98948334e846cb05f0d2878fa423424a7d4b72ee0bf4ed69dcf3fa5",
+  "peak_sampled_process_tree_bytes": 413696000,
+  "started_utc": "2027-01-02T08:51:19.668066+00:00"
+}

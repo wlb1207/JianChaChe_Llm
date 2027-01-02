@@ -1,0 +1,1227 @@
+{
+  "ended_utc": "2027-01-02T09:35:28.572991+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "min_system_available_bytes": 3480268800,
+  "other_apps_observed": 0,
+  "peak_working_set_bytes": 1356951552,
+  "pid": 29652,
+  "sample_count": 135,
+  "samples": [
+    {
+      "other_apps": [],
+      "private_bytes": 274628608,
+      "process_peak_working_set_bytes": 437325824,
+      "system_available_bytes": 4593410048,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:01:56.416954+00:00",
+      "working_set_bytes": 437321728
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 334249984,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 5113675776,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:02:11.423010+00:00",
+      "working_set_bytes": 153317376
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 336416768,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 5184696320,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:02:26.428758+00:00",
+      "working_set_bytes": 159698944
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 338657280,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4977242112,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:02:41.440463+00:00",
+      "working_set_bytes": 163225600
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 340119552,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4833292288,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:02:56.446851+00:00",
+      "working_set_bytes": 165408768
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 341553152,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4968656896,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:03:11.458924+00:00",
+      "working_set_bytes": 167464960
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 343105536,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4920188928,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:03:26.463454+00:00",
+      "working_set_bytes": 169390080
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 344932352,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4891455488,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:03:41.470119+00:00",
+      "working_set_bytes": 171909120
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 348389376,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4785856512,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:03:56.473037+00:00",
+      "working_set_bytes": 175706112
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 350396416,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4959182848,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:04:11.487621+00:00",
+      "working_set_bytes": 177811456
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 352047104,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4842528768,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:04:26.493270+00:00",
+      "working_set_bytes": 180047872
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 354316288,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4650029056,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:04:41.495881+00:00",
+      "working_set_bytes": 182161408
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 355217408,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4450689024,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:04:56.503499+00:00",
+      "working_set_bytes": 183488512
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 357683200,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4601331712,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:05:11.511138+00:00",
+      "working_set_bytes": 185987072
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 360275968,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4591104000,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:05:26.517502+00:00",
+      "working_set_bytes": 188657664
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 322768896,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4157599744,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:05:41.536331+00:00",
+      "working_set_bytes": 215404544
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 323645440,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4460666880,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:05:56.547665+00:00",
+      "working_set_bytes": 216616960
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 325947392,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4566368256,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:06:11.552438+00:00",
+      "working_set_bytes": 219426816
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 361283584,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4351160320,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:06:26.559682+00:00",
+      "working_set_bytes": 252952576
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 362975232,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4520013824,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:06:41.562008+00:00",
+      "working_set_bytes": 256876544
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 365428736,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4637802496,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:06:56.571154+00:00",
+      "working_set_bytes": 260145152
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 366129152,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4557287424,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:07:11.575533+00:00",
+      "working_set_bytes": 260976640
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 368504832,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4337471488,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:07:26.585306+00:00",
+      "working_set_bytes": 263622656
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 368787456,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4314943488,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:07:41.593688+00:00",
+      "working_set_bytes": 264077312
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 337276928,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4338044928,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:07:56.603779+00:00",
+      "working_set_bytes": 235237376
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 337690624,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4497690624,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:08:11.621545+00:00",
+      "working_set_bytes": 236142592
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 338874368,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4500791296,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:08:26.631343+00:00",
+      "working_set_bytes": 237510656
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 380604416,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4019146752,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:08:41.641128+00:00",
+      "working_set_bytes": 277516288
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 374792192,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4401135616,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:08:56.651789+00:00",
+      "working_set_bytes": 271314944
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 376455168,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4397502464,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:09:11.653670+00:00",
+      "working_set_bytes": 273158144
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 378691584,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4285890560,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:09:26.662868+00:00",
+      "working_set_bytes": 275365888
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 378474496,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4072165376,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:09:41.671314+00:00",
+      "working_set_bytes": 275263488
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 380731392,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4382945280,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:09:56.689198+00:00",
+      "working_set_bytes": 277274624
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 381579264,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4307460096,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:10:11.695952+00:00",
+      "working_set_bytes": 278335488
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 383967232,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4275277824,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:10:26.701988+00:00",
+      "working_set_bytes": 280731648
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 383705088,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4109668352,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:10:41.710459+00:00",
+      "working_set_bytes": 280535040
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 385032192,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4302065664,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:10:56.718441+00:00",
+      "working_set_bytes": 281911296
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 388132864,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4311474176,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:11:11.723162+00:00",
+      "working_set_bytes": 284954624
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 390356992,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4285513728,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:11:26.730962+00:00",
+      "working_set_bytes": 285884416
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 397172736,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4234018816,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:11:41.733838+00:00",
+      "working_set_bytes": 287420416
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 394534912,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4131057664,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:11:56.743924+00:00",
+      "working_set_bytes": 290344960
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 394276864,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4246482944,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:12:11.752197+00:00",
+      "working_set_bytes": 290078720
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 404267008,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4232691712,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:12:26.772982+00:00",
+      "working_set_bytes": 300601344
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 403693568,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4335239168,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:12:41.783016+00:00",
+      "working_set_bytes": 294531072
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 399908864,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4230533120,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:12:56.790274+00:00",
+      "working_set_bytes": 296398848
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 400674816,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4309409792,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:13:11.799592+00:00",
+      "working_set_bytes": 296812544
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 401625088,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4272197632,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:13:26.801785+00:00",
+      "working_set_bytes": 298057728
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 402661376,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4311388160,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:13:41.809530+00:00",
+      "working_set_bytes": 299126784
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 405929984,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4378095616,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:13:56.822957+00:00",
+      "working_set_bytes": 301457408
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 406200320,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4374593536,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:14:11.826056+00:00",
+      "working_set_bytes": 302907392
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 406413312,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4265897984,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:14:26.834837+00:00",
+      "working_set_bytes": 303030272
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 408465408,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4176474112,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:14:41.841002+00:00",
+      "working_set_bytes": 305143808
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 409014272,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4213022720,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:14:56.853460+00:00",
+      "working_set_bytes": 305655808
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 410279936,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4417753088,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:15:11.855364+00:00",
+      "working_set_bytes": 306925568
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 411541504,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4375986176,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:15:26.863264+00:00",
+      "working_set_bytes": 307924992
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 411942912,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4348342272,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:15:41.870353+00:00",
+      "working_set_bytes": 308432896
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 414183424,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4279595008,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:15:56.876823+00:00",
+      "working_set_bytes": 310718464
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 441171968,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4165017600,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:16:11.885693+00:00",
+      "working_set_bytes": 351494144
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 454742016,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4079198208,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:16:26.896652+00:00",
+      "working_set_bytes": 374202368
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 455241728,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4258242560,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:16:41.907582+00:00",
+      "working_set_bytes": 373112832
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 455020544,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4272529408,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:16:56.917767+00:00",
+      "working_set_bytes": 375386112
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 458215424,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4275216384,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:17:11.926305+00:00",
+      "working_set_bytes": 377696256
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 460619776,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4023877632,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:17:26.938902+00:00",
+      "working_set_bytes": 380968960
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 423796736,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4223107072,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:17:41.943784+00:00",
+      "working_set_bytes": 348778496
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 426098688,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 5397934080,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:17:56.948750+00:00",
+      "working_set_bytes": 351232000
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 424620032,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4845273088,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:18:11.957508+00:00",
+      "working_set_bytes": 350162944
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 460910592,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4539195392,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:18:26.965897+00:00",
+      "working_set_bytes": 385011712
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 462630912,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4324540416,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:18:41.977039+00:00",
+      "working_set_bytes": 387117056
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 464986112,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4429422592,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:18:56.979966+00:00",
+      "working_set_bytes": 388591616
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 467550208,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4428980224,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:19:11.982715+00:00",
+      "working_set_bytes": 391090176
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 495022080,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4385554432,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:19:26.988508+00:00",
+      "working_set_bytes": 415809536
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 495017984,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4223045632,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:19:42.003723+00:00",
+      "working_set_bytes": 415924224
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 512045056,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4533010432,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:19:57.014205+00:00",
+      "working_set_bytes": 432226304
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 510033920,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4367699968,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:20:12.019328+00:00",
+      "working_set_bytes": 429662208
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 528052224,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4542201856,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:20:27.021780+00:00",
+      "working_set_bytes": 448237568
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 523845632,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4411727872,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:20:42.037373+00:00",
+      "working_set_bytes": 442560512
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 527478784,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4176003072,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:20:57.046729+00:00",
+      "working_set_bytes": 447520768
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 529301504,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4298907648,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:21:12.060663+00:00",
+      "working_set_bytes": 449474560
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 550080512,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4343853056,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:21:27.067161+00:00",
+      "working_set_bytes": 470155264
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 536731648,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4450078720,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:21:42.081315+00:00",
+      "working_set_bytes": 453107712
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 540831744,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4284194816,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:21:57.090788+00:00",
+      "working_set_bytes": 458575872
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 548122624,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4433907712,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:22:12.091619+00:00",
+      "working_set_bytes": 467558400
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 553992192,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4326858752,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:22:27.101941+00:00",
+      "working_set_bytes": 473579520
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 576819200,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4315090944,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:22:42.105925+00:00",
+      "working_set_bytes": 487710720
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 583057408,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4135915520,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:22:57.123291+00:00",
+      "working_set_bytes": 493977600
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 616153088,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4336316416,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:23:12.131572+00:00",
+      "working_set_bytes": 520581120
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 595177472,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4371681280,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:23:27.137587+00:00",
+      "working_set_bytes": 504520704
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 601042944,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4333305856,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:23:42.141506+00:00",
+      "working_set_bytes": 511516672
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 609136640,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4217630720,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:23:57.155122+00:00",
+      "working_set_bytes": 519528448
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 614494208,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4258041856,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:24:12.167006+00:00",
+      "working_set_bytes": 524869632
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 601993216,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4255297536,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:24:27.183450+00:00",
+      "working_set_bytes": 512765952
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 602189824,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4185911296,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:24:42.197101+00:00",
+      "working_set_bytes": 512974848
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 609206272,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4298584064,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:24:57.204951+00:00",
+      "working_set_bytes": 518639616
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 609611776,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4075655168,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:25:12.212277+00:00",
+      "working_set_bytes": 519495680
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 611483648,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4372410368,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:25:27.217161+00:00",
+      "working_set_bytes": 521388032
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 611041280,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4267216896,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:25:42.235181+00:00",
+      "working_set_bytes": 521494528
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 611049472,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4030664704,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:25:57.243430+00:00",
+      "working_set_bytes": 521498624
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 612872192,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4187033600,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:26:12.255911+00:00",
+      "working_set_bytes": 522891264
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 635191296,
+      "process_peak_working_set_bytes": 553148416,
+      "system_available_bytes": 4018167808,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:26:27.259959+00:00",
+      "working_set_bytes": 546004992
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 663306240,
+      "process_peak_working_set_bytes": 601698304,
+      "system_available_bytes": 4142862336,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:26:42.265364+00:00",
+      "working_set_bytes": 581488640
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 888963072,
+      "process_peak_working_set_bytes": 802766848,
+      "system_available_bytes": 3978788864,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:26:57.268454+00:00",
+      "working_set_bytes": 802717696
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 927354880,
+      "process_peak_working_set_bytes": 840212480,
+      "system_available_bytes": 3985297408,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:27:12.279071+00:00",
+      "working_set_bytes": 840212480
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 849301504,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 3947253760,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:27:27.285818+00:00",
+      "working_set_bytes": 756154368
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 962809856,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 4046409728,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:27:42.298656+00:00",
+      "working_set_bytes": 847003648
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1049890816,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 3933507584,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:27:57.303712+00:00",
+      "working_set_bytes": 935088128
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1049845760,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 3937619968,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:28:12.311233+00:00",
+      "working_set_bytes": 935059456
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1049804800,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 3715416064,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:28:27.321964+00:00",
+      "working_set_bytes": 935038976
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 897953792,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 4022112256,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:28:42.330867+00:00",
+      "working_set_bytes": 797290496
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 931049472,
+      "process_peak_working_set_bytes": 967913472,
+      "system_available_bytes": 3975573504,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:28:57.347873+00:00",
+      "working_set_bytes": 828121088
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1119784960,
+      "process_peak_working_set_bytes": 1009471488,
+      "system_available_bytes": 3925798912,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:29:12.351118+00:00",
+      "working_set_bytes": 1008459776
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1002029056,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 3891920896,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:29:27.359846+00:00",
+      "working_set_bytes": 882511872
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1064443904,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 3480268800,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:29:42.371493+00:00",
+      "working_set_bytes": 945344512
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1164083200,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 3629330432,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:29:57.389746+00:00",
+      "working_set_bytes": 1046863872
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1164603392,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 4099379200,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:30:12.405055+00:00",
+      "working_set_bytes": 1046790144
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1164558336,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 3940872192,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:30:27.412991+00:00",
+      "working_set_bytes": 1046798336
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1164558336,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 3783462912,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:30:42.428725+00:00",
+      "working_set_bytes": 1046798336
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1171705856,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 4009095168,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:30:57.432504+00:00",
+      "working_set_bytes": 1053454336
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1048465408,
+      "process_peak_working_set_bytes": 1056780288,
+      "system_available_bytes": 4133232640,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:31:12.444571+00:00",
+      "working_set_bytes": 940212224
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1233031168,
+      "process_peak_working_set_bytes": 1121423360,
+      "system_available_bytes": 3978366976,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:31:27.461307+00:00",
+      "working_set_bytes": 1121423360
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1113554944,
+      "process_peak_working_set_bytes": 1183535104,
+      "system_available_bytes": 3955396608,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:31:42.465102+00:00",
+      "working_set_bytes": 998768640
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1244389376,
+      "process_peak_working_set_bytes": 1183535104,
+      "system_available_bytes": 3672272896,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:31:57.474890+00:00",
+      "working_set_bytes": 1126301696
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1291603968,
+      "process_peak_working_set_bytes": 1183535104,
+      "system_available_bytes": 3889360896,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:32:12.475953+00:00",
+      "working_set_bytes": 1174704128
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1338732544,
+      "process_peak_working_set_bytes": 1223942144,
+      "system_available_bytes": 3819601920,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:32:27.492252+00:00",
+      "working_set_bytes": 1221615616
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1300922368,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 3846598656,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:32:42.508821+00:00",
+      "working_set_bytes": 1117278208
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1347088384,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 4613591040,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:32:57.514853+00:00",
+      "working_set_bytes": 131977216
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1441579008,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 4704571392,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:33:12.530100+00:00",
+      "working_set_bytes": 527429632
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1479888896,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 4596477952,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:33:27.544319+00:00",
+      "working_set_bytes": 639184896
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1480040448,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 4362096640,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:33:42.547950+00:00",
+      "working_set_bytes": 639819776
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1525981184,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 4170436608,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:33:57.551614+00:00",
+      "working_set_bytes": 686424064
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1454522368,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 4012896256,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:34:12.553944+00:00",
+      "working_set_bytes": 675868672
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1364156416,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 3776667648,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:34:27.557367+00:00",
+      "working_set_bytes": 728260608
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1448550400,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 3815145472,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:34:42.560548+00:00",
+      "working_set_bytes": 820047872
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1489473536,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 3563864064,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:34:57.568219+00:00",
+      "working_set_bytes": 859844608
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1489543168,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 3781931008,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:35:12.569886+00:00",
+      "working_set_bytes": 860184576
+    },
+    {
+      "other_apps": [],
+      "private_bytes": 1222856704,
+      "process_peak_working_set_bytes": 1356951552,
+      "system_available_bytes": 3902476288,
+      "system_total_bytes": 14877257728,
+      "utc": "2027-01-02T09:35:27.570319+00:00",
+      "working_set_bytes": 740945920
+    }
+  ]
+}

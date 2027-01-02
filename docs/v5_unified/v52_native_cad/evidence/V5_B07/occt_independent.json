@@ -1,0 +1,268 @@
+{
+  "assignment_sha256": "dea6521f561dcdd62bc811a609bb3e3ddba9c92c6f5027e593e7a19cc6fde512",
+  "cadquery": "2.6.1",
+  "controls": {
+    "diagonal_3_4_12_mm": 13.0,
+    "known_overlap_mm3": 23.999999999999996,
+    "touch_volume_mm3": 0.0
+  },
+  "distances": [
+    {
+      "engineering_release": false,
+      "exact_pairs": 230,
+      "kind": "concrete",
+      "minimum": {
+        "distance_mm": 50.0,
+        "id": "P01500",
+        "kind": "rail_end_seat",
+        "lower_mm": 49.99999999870761,
+        "member_point_mm": [
+          -9231.0,
+          -50.0,
+          -1830.0
+        ],
+        "reference_point_mm": [
+          -9231.0,
+          0.0,
+          -1830.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 50.0,
+      "nearest_skipped_lower_mm": 66.72481044338429,
+      "reference_id": "P02367",
+      "screened": 2348,
+      "tied_ids": [
+        "P01500",
+        "P01503",
+        "P01623",
+        "P01626",
+        "P01746",
+        "P01749"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 6,
+      "kind": "suspended duct",
+      "minimum": {
+        "distance_mm": 1195.1687007112207,
+        "id": "P00209",
+        "kind": "ramp handrail",
+        "lower_mm": 468.0043553350001,
+        "member_point_mm": [
+          17662.425329515987,
+          2122.1691381040764,
+          -665.0
+        ],
+        "reference_point_mm": [
+          17100.5,
+          3177.0,
+          -665.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 1195.1687007112207,
+      "nearest_skipped_lower_mm": 1227.4414252235501,
+      "reference_id": "P02368",
+      "screened": 2348,
+      "tied_ids": [
+        "P00209",
+        "P00219"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 3,
+      "kind": "duct hanger",
+      "minimum": {
+        "distance_mm": 1460.969955851746,
+        "id": "P00209",
+        "kind": "ramp handrail",
+        "lower_mm": 777.8940019948599,
+        "member_point_mm": [
+          17593.30350748804,
+          2085.346834147224,
+          -665.0
+        ],
+        "reference_point_mm": [
+          16950.5,
+          3292.0,
+          -1180.0
+        ],
+        "solutions": 1
+      },
+      "minimum_mm": 1460.969955851746,
+      "nearest_skipped_lower_mm": 1485.5936378433908,
+      "reference_id": "P02369",
+      "screened": 2348,
+      "tied_ids": [
+        "P00209"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 3,
+      "kind": "duct hanger",
+      "minimum": {
+        "distance_mm": 1460.969955851746,
+        "id": "P00219",
+        "kind": "ramp handrail",
+        "lower_mm": 777.8940019948599,
+        "member_point_mm": [
+          17593.30350748804,
+          2085.346834147224,
+          665.0
+        ],
+        "reference_point_mm": [
+          16950.5,
+          3292.0,
+          1180.0
+        ],
+        "solutions": 1
+      },
+      "minimum_mm": 1460.969955851746,
+      "nearest_skipped_lower_mm": 1485.5936378433908,
+      "reference_id": "P02370",
+      "screened": 2348,
+      "tied_ids": [
+        "P00219"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 3,
+      "kind": "duct hanger",
+      "minimum": {
+        "distance_mm": 1438.994613153172,
+        "id": "P00209",
+        "kind": "ramp handrail",
+        "lower_mm": 777.8940019948599,
+        "member_point_mm": [
+          17632.25079686415,
+          2106.094680277824,
+          -665.0
+        ],
+        "reference_point_mm": [
+          17000.5,
+          3292.0,
+          -1180.0
+        ],
+        "solutions": 1
+      },
+      "minimum_mm": 1438.994613153172,
+      "nearest_skipped_lower_mm": 1465.8234739561103,
+      "reference_id": "P02371",
+      "screened": 2348,
+      "tied_ids": [
+        "P00209"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 3,
+      "kind": "duct hanger",
+      "minimum": {
+        "distance_mm": 1438.994613153172,
+        "id": "P00219",
+        "kind": "ramp handrail",
+        "lower_mm": 777.8940019948599,
+        "member_point_mm": [
+          17632.25079686415,
+          2106.094680277824,
+          665.0
+        ],
+        "reference_point_mm": [
+          17000.5,
+          3292.0,
+          1180.0
+        ],
+        "solutions": 1
+      },
+      "minimum_mm": 1438.994613153172,
+      "nearest_skipped_lower_mm": 1465.8234739561103,
+      "reference_id": "P02372",
+      "screened": 2348,
+      "tied_ids": [
+        "P00219"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 3,
+      "kind": "parapet base",
+      "minimum": {
+        "distance_mm": 405.2468383590426,
+        "id": "P01871",
+        "kind": "P16 grate edge",
+        "lower_mm": 405.24683835897434,
+        "member_point_mm": [
+          -19486.0,
+          3697.0,
+          -610.0
+        ],
+        "reference_point_mm": [
+          -19086.0,
+          3762.0,
+          -610.0
+        ],
+        "solutions": 2
+      },
+      "minimum_mm": 405.2468383590426,
+      "nearest_skipped_lower_mm": 411.1763611881695,
+      "reference_id": "P02373",
+      "screened": 2348,
+      "tied_ids": [
+        "P01871",
+        "P01872",
+        "P01874"
+      ]
+    },
+    {
+      "engineering_release": false,
+      "exact_pairs": 1,
+      "kind": "obstacle envelope",
+      "minimum": {
+        "distance_mm": 200.0,
+        "id": "P02110",
+        "kind": "tower post",
+        "lower_mm": 200.0,
+        "member_point_mm": [
+          19964.0,
+          2502.0,
+          610.0
+        ],
+        "reference_point_mm": [
+          20164.0,
+          2502.0,
+          610.0
+        ],
+        "solutions": 4
+      },
+      "minimum_mm": 200.0,
+      "nearest_skipped_lower_mm": 220.22715545545242,
+      "reference_id": "OBS01",
+      "screened": 2348,
+      "tied_ids": [
+        "P02110"
+      ]
+    }
+  ],
+  "distances_sha256": "ff6cebf43c8bd101cda976a5c393bc16a5d1097a16dec2deb52b97aaa65f08d5",
+  "engineering_release": false,
+  "kernel": "7.8.1.1.post1",
+  "match": {
+    "ambiguous": 0,
+    "engineering_release": false,
+    "invalid": 0,
+    "matched": 2374,
+    "max_bounds_error_mm": 4.5438355300575495e-09,
+    "max_centroid_error_mm": 0.0,
+    "max_volume_relative_error": 0.0,
+    "mode": "independent",
+    "step": "@CAD/V5_B07/occt/V5-B07.step",
+    "step_sha256": "a452eff969855120e425b83f84554a49aacb3ce043a0b82f5fb6b5e0751e97c3",
+    "unassigned": 0
+  },
+  "mode": "independent"
+}

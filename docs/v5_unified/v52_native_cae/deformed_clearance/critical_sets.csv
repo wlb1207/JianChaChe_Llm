@@ -1,0 +1,21 @@
+engineering_release,case_id,set,load_state,reasons,nodes,native_field_sha256
+false,V5-B12,118,0.4/105ASYNC-1,"[""native USUM_mm"",""largest paired vector difference""]",658,805d88b807c01224be3a30bef7815ebc7eee103b7bdf924a91bf31318ac15cbb
+false,V5-B12,144,0.4/105LC6RW+1S+1,"[""obstacle V5-B12-cable""]",658,14e3d5a525f5778b0808bdfd2eed42540d294a01dc530a5d242f07451d194439
+false,V5-B12,197,-0.4/105LC6LW-1S-1,"[""native UY_mm""]",658,5cb566861603172d0f57e9fb0376323b655338ec421fce1a72f297bcf20cd92c
+false,V5-N05,74,0.4/105ASYNC-1,"[""largest paired vector difference""]",625,c9b43a6a23a1768fb8f0c3e4b2f49cbe6a66d0a9ea37eb08a43dc77f80c52657
+false,V5-N05,118,-0.4/105ASYNC-1,"[""native USUM_mm""]",625,ff7ef1a9a2712d20f98c82d00d67e4a549723e72b3d73fe0bfc5289167030088
+false,V5-N05,125,-0.4/105LC6LW-1S+0,"[""obstacle 左翼声屏障挑檐""]",625,f32f6935614a47654ad7e363cfea4d36ffa42e3bfbd5ce85e616f590bffb6097
+false,V5-N05,126,-0.4/105LC6RW-1S+0,"[""obstacle 跨中梁底电缆槽""]",625,1bdbfb173c70fe6682f394ea178ba73b4f8c19a1f9f481a009816a0763dcf2dd
+false,V5-N05,132,-0.4/105LC6RW+1S+0,"[""native UY_mm""]",625,c0a5395ec3af010a4627f101aa5afb60a4bf939093d64d8325a214e138b29661
+false,V5-B08,28,0/DW+1S-1,"[""live_arm tare"",""live_bay tare""]",632,3ddf04296756db7bd72853699c5bddc34d688fd8eb7aa516d3bb6f1091f3b23a
+false,V5-B08,65,0/105LC6LW+1S-1,"[""live_arm"",""live_bay""]",632,67c56492091652518ceeb36e4486282ed69307bbecc60d17e9833aac6096060c
+false,V5-B08,125,0.4/105LC6LW-1S-1,"[""stress""]",632,3ee34870ceb7d2de7b758f14450ce739c3cb40973d2cc277551d7604b63bf26b
+false,V5-B08,190,-0.4/105ASYNC-1,"[""native USUM_mm"",""largest paired vector difference""]",632,3100c8686662a0db9c9a7e0684232193158bd33389a076bc195efddb3e6f91f6
+false,V5-B08,197,-0.4/105LC6LW-1S-1,"[""native UY_mm""]",632,a9cdae2d59e7394ea27e20c925f998e8e35c1cae0b4117614b7c0cdf73eb41c1
+false,V5-B08,215,-0.4/105LC6LW+1S+1,"[""buckling""]",632,b05c2e97c0f9bb921fd7b900326e01ed44104588408f331b532f9daba85d6ecf
+false,V5-B07,12,0/DW-1S-1,"[""live_arm tare"",""live_bay tare""]",554,bbb21da3e89b304ed687c82cf62588710df73c9607c3017c5e5db8f83b7bf5c4
+false,V5-B07,53,0/105LC6LW-1S-1,"[""live_arm"",""live_bay""]",554,6cb860ef1bbf293cbf5908e10ad21e64630aa244c8815ab6b44aa18c35174e25
+false,V5-B07,190,-0.4/105ASYNC-1,"[""native USUM_mm"",""largest paired vector difference""]",554,83bfb493abef6ee116ed79c67e7e07c03f686da9ea7e79e767590adb00d306d2
+false,V5-B07,197,-0.4/105LC6LW-1S-1,"[""native UY_mm"",""stress""]",554,19ef6f687032c182677a4adaa5a0c34fefe78bcab8f91184b603bfc0e16cafea
+false,V5-B07,215,-0.4/105LC6LW+1S+1,"[""buckling""]",554,3378be6652f9ae74cbf5ece2dd1fd70586e95cf6047e33dfafd601e9441ef801
+false,V5-B07,216,-0.4/105LC6RW+1S+1,"[""obstacle V5-B07-cable""]",554,814bc46dc8f1a84f7f89e62ff6b0b3d1de79c1bc4e8c0fa84b68f990b5cf928b

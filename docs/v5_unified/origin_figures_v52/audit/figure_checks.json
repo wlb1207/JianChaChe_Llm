@@ -1,0 +1,2502 @@
+{
+  "engineering_release": false,
+  "summary": {
+    "main_figures": 5,
+    "pdf_png_pairs": 5,
+    "svg": 6,
+    "targeted_pass": 5,
+    "targeted_fail": 0,
+    "main_plot_frames": 17,
+    "axes_sides": 68,
+    "interior_major_ticks": 342,
+    "readback_geometry_points_or_bars": 133,
+    "nonrendered_zero_height_bars": 2,
+    "exact_interval_shapes": 6,
+    "max_anchor_error_pt": 0.158383,
+    "main_glyphs": 3186,
+    "minimum_font_pt": 6.95,
+    "maximum_font_pt": 10.65,
+    "minimum_page_clearance_pt": 3.476,
+    "aligned_groups": 15,
+    "maximum_shared_edge_or_anchor_error_pt": 0.0,
+    "max_svg_pdf_text_origin_error_pt": 0.073688,
+    "symbol_count": 116,
+    "minimum_symbol_gap_pt": 1.58102,
+    "minimum_symbol_to_text_pt": 1.062775,
+    "checked_scientific_labels": 79,
+    "collisions": 0,
+    "warnings": 0,
+    "palette_violations": 0,
+    "clipping": 0,
+    "wrong_fonts": 0,
+    "broken_borders": 0,
+    "wrong_tick_direction": 0,
+    "dpi": 600,
+    "verdict": "PASS"
+  },
+  "methods": [
+    "PyMuPDF 1.27.2.3",
+    "Pillow",
+    "audit_figure_collisions.py",
+    "audit_panel_alignment.py",
+    "audit_pdf_text.py",
+    "audit_svg_schematic.py",
+    "refinement_audit.py"
+  ],
+  "palette": {
+    "series_palette": [
+      "#0F4D92",
+      "#B64342",
+      "#2A8C82",
+      "#A9C8E2",
+      "#7C3AED"
+    ],
+    "pdf_paths": 758,
+    "pdf_text_runs": 642,
+    "svg_data_and_mechanism_paths": 348,
+    "scope": "Vector paths and text, excluding photograph pixels and edge antialiasing. White is paper or knockout.",
+    "off_palette": 0,
+    "black_data_paths": 0
+  },
+  "targeted_checks": {
+    "51": {
+      "points": {
+        "P51C": {
+          "symbols": 4,
+          "minimum_outline_gap_pt": 11.257904,
+          "max_position_error_pt": 0.077905,
+          "verified_centres": 4
+        }
+      },
+      "bars": {
+        "P51A": {
+          "columns": [
+            [
+              1,
+              100.0,
+              0.057594
+            ],
+            [
+              2,
+              66.666667,
+              0.051931
+            ],
+            [
+              3,
+              66.666667,
+              0.051931
+            ],
+            [
+              4,
+              53.333333,
+              0.006098
+            ],
+            [
+              5,
+              46.666667,
+              0.069532
+            ]
+          ],
+          "zero_categories": [
+            6
+          ],
+          "minimum_column_gap_pt": 15.465913
+        },
+        "P51B": {
+          "columns": [
+            [
+              1,
+              91.666667,
+              0.004359
+            ],
+            [
+              3,
+              47.058824,
+              0.002623
+            ],
+            [
+              4,
+              71.428571,
+              0.009335
+            ]
+          ],
+          "zero_categories": [
+            2
+          ],
+          "minimum_column_gap_pt": 10.495355
+        }
+      },
+      "lines": {},
+      "facts": {
+        "label_assertions": 17,
+        "failed": 0
+      },
+      "text": {
+        "symbol_to_glyph_minimum_pt": 2.64328,
+        "marker_label_conflicts": 0,
+        "checked_ink_glyphs": 465,
+        "off_canvas": []
+      },
+      "verdict": "PASS"
+    },
+    "52": {
+      "points": {
+        "P52A": {
+          "symbols": 10,
+          "minimum_outline_gap_pt": 9.796932,
+          "max_position_error_pt": 0.158376,
+          "verified_centres": 10
+        },
+        "P52B": {
+          "symbols": 20,
+          "minimum_outline_gap_pt": 2.406271,
+          "max_position_error_pt": 0.095662,
+          "verified_centres": 20
+        },
+        "P52C": {
+          "symbols": 7,
+          "minimum_outline_gap_pt": 25.278272,
+          "max_position_error_pt": 0.093802,
+          "verified_centres": 7
+        }
+      },
+      "bars": {},
+      "lines": {},
+      "facts": {
+        "label_assertions": 21,
+        "failed": 0
+      },
+      "text": {
+        "symbol_to_glyph_minimum_pt": 2.293143,
+        "marker_label_conflicts": 0,
+        "checked_ink_glyphs": 593,
+        "off_canvas": []
+      },
+      "verdict": "PASS"
+    },
+    "53": {
+      "points": {
+        "P53A": {
+          "symbols": 6,
+          "minimum_outline_gap_pt": 4.57309,
+          "max_position_error_pt": 0.082651,
+          "verified_centres": 6
+        },
+        "P53R": {
+          "symbols": 18,
+          "minimum_outline_gap_pt": 2.634284,
+          "max_position_error_pt": 0.089821,
+          "verified_centres": 18
+        },
+        "P53B": {
+          "symbols": 3,
+          "minimum_outline_gap_pt": 152.212654,
+          "max_position_error_pt": 0.129378,
+          "verified_centres": 3
+        }
+      },
+      "bars": {},
+      "lines": {
+        "P53B": {
+          "vertices": 4,
+          "max_vertex_error_pt": 0.054856
+        }
+      },
+      "facts": {
+        "label_assertions": 12,
+        "failed": 0
+      },
+      "text": {
+        "symbol_to_glyph_minimum_pt": 1.665767,
+        "marker_label_conflicts": 0,
+        "checked_ink_glyphs": 483,
+        "off_canvas": []
+      },
+      "verdict": "PASS"
+    },
+    "54": {
+      "points": {
+        "P54A": {
+          "symbols": 10,
+          "minimum_outline_gap_pt": 3.210208,
+          "max_position_error_pt": 0.084127,
+          "verified_centres": 10
+        },
+        "P54R": {
+          "symbols": 1,
+          "minimum_outline_gap_pt": null,
+          "max_position_error_pt": 0.071272,
+          "verified_centres": 1
+        },
+        "P54B": {
+          "symbols": 20,
+          "minimum_outline_gap_pt": 15.207869,
+          "max_position_error_pt": 0.075361,
+          "verified_centres": 20
+        },
+        "P54S": {
+          "symbols": 8,
+          "minimum_outline_gap_pt": 37.852771,
+          "max_position_error_pt": 0.071558,
+          "verified_centres": 8
+        }
+      },
+      "bars": {
+        "P54F": {
+          "columns": [
+            [
+              1,
+              0.561011,
+              0.019018
+            ],
+            [
+              2,
+              0.355936,
+              0.005797
+            ],
+            [
+              3,
+              0.962668,
+              0.025257
+            ],
+            [
+              4,
+              0.485495,
+              0.013839
+            ],
+            [
+              5,
+              0.4882,
+              0.026821
+            ]
+          ],
+          "zero_categories": [],
+          "minimum_column_gap_pt": 8.156584
+        },
+        "P54C": {
+          "columns": [
+            [
+              1,
+              11.38005,
+              0.014216
+            ],
+            [
+              2,
+              0.984441,
+              0.031115
+            ],
+            [
+              3,
+              10.178442,
+              0.038739
+            ],
+            [
+              4,
+              12.591178,
+              0.00223
+            ]
+          ],
+          "zero_categories": [],
+          "minimum_column_gap_pt": 10.339779
+        }
+      },
+      "lines": {
+        "P54R": {
+          "vertices": 572,
+          "max_vertex_error_pt": 0.076984
+        }
+      },
+      "facts": {
+        "label_assertions": 14,
+        "failed": 0
+      },
+      "text": {
+        "symbol_to_glyph_minimum_pt": 1.062775,
+        "marker_label_conflicts": 0,
+        "checked_ink_glyphs": 867,
+        "off_canvas": []
+      },
+      "verdict": "PASS"
+    },
+    "55": {
+      "points": {
+        "P55A": {
+          "symbols": 7,
+          "minimum_outline_gap_pt": 1.58102,
+          "max_position_error_pt": 0.091868,
+          "verified_centres": 7
+        },
+        "P55B": {
+          "symbols": 2,
+          "minimum_outline_gap_pt": 94.796222,
+          "max_position_error_pt": 0.057113,
+          "verified_centres": 2
+        }
+      },
+      "bars": {},
+      "lines": {},
+      "facts": {
+        "label_assertions": 15,
+        "failed": 0
+      },
+      "composite": {
+        "image_count": 4,
+        "text_over_blank_source_pixels": [
+          {
+            "label": "下弦折点",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "跨度 40.05 m    外段由端部向内增高 1520 → 1900 mm",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "OCCT 干涉体积 0.0 mm³",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "右塔柱",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "跨度 37.45 m    等高桁架    warren/x_brace/warren",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "OCCT 干涉体积 0.0 mm³    原生筛查 7/8 通过",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "Warren",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "双 X",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          },
+          {
+            "label": "Warren",
+            "underlying_rgb": [
+              255,
+              255,
+              255
+            ],
+            "padding_pt": 1.0
+          }
+        ],
+        "projected_endpoints": [
+          {
+            "side": "member_pt",
+            "mm": [
+              19964.0,
+              2502.0,
+              610.0
+            ],
+            "projected_px": [
+              1663.2909503034248,
+              1445.0084021398764
+            ],
+            "pt": [
+              124.59682127275684,
+              542.1756301604906
+            ]
+          },
+          {
+            "side": "reference_pt",
+            "mm": [
+              20164.0,
+              2502.0,
+              610.0
+            ],
+            "projected_px": [
+              2081.0436756029776,
+              1417.290324802985
+            ],
+            "pt": [
+              155.92827567022331,
+              540.0967743602238
+            ]
+          }
+        ],
+        "dimension_angle_deg": -3.796036,
+        "photo_plot_alignment_pt": 0.0,
+        "minimum_effective_ppi": 611.382114,
+        "elevation_coordinates": [
+          {
+            "name": "下弦折点",
+            "model_mm": [
+              12432,
+              -2751,
+              650
+            ],
+            "view": "v5_b08_02_elev_front.png",
+            "uv": [
+              2953.08259977195,
+              1426.2068688711515
+            ],
+            "center_pt": [
+              380.8619614837818,
+              115.95138338727286
+            ],
+            "radius_pt": 6.2
+          },
+          {
+            "name": "右塔柱",
+            "model_mm": [
+              19964.0,
+              2502.0,
+              610.0
+            ],
+            "view": "v5_b07_02_elev_front.png",
+            "uv": [
+              3669.079327976626,
+              948.3951497443389
+            ],
+            "center_pt": [
+              465.1820017095878,
+              366.8814288049982
+            ],
+            "radius_pt": 8.0
+          }
+        ]
+      },
+      "text": {
+        "symbol_to_glyph_minimum_pt": 2.20721,
+        "marker_label_conflicts": 0,
+        "checked_ink_glyphs": 477,
+        "off_canvas": []
+      },
+      "verdict": "PASS"
+    }
+  },
+  "origin_geometry": {
+    "P51A": {
+      "graph": "P51A",
+      "pdf_sha256": "6691bd9304847c892958cbe2e5004600073256df977acd5c35a87c58c19c1d91",
+      "png_sha256": "118b079c82e3e6022e461577bb512a10c7e377f6d057e510364e51650b4533b0",
+      "png_px": [
+        4454,
+        3409
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        63.60194778442383,
+        200.99185180664062,
+        743.0298461914062,
+        373.56072998046875
+      ],
+      "scaled_line_widths_pt": [
+        0.8308,
+        0.8308,
+        0.8308,
+        0.8308
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 5,
+      "zero_bars": 1,
+      "asymmetric_intervals": 6,
+      "max_abs_anchor_or_limit_error_pt": 0.078399
+    },
+    "P51B": {
+      "graph": "P51B",
+      "pdf_sha256": "0b8613ffbb8159f43cc951a59c0858f783f1647f8f3f0461289be043a26c001f",
+      "png_sha256": "fe5ae4cf09eddd235bb6462028b5e21cace736f9691070210b00ae4f33fe2e58",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        116.99220275878906,
+        707.0397338867188,
+        454.4451904296875
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 3,
+      "zero_bars": 1,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.025392
+    },
+    "P51C": {
+      "graph": "P51C",
+      "pdf_sha256": "688a0d8a64a0329da163147904db5f33dd2d306a0c3e5b3f0bd570ffce581f54",
+      "png_sha256": "33fe6d1372a6e990d5d542fa487711aa79767cb8bbe9111cdf27959f130e21d8",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        116.99220275878906,
+        707.0397338867188,
+        454.4451904296875
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 4,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.077904
+    },
+    "P52A": {
+      "graph": "P52A",
+      "pdf_sha256": "094c9f3736bad9e02c929988dae32ad99ad14a843b4ac6b9f2b77f5dabcc8744",
+      "png_sha256": "c34a2342ba401f237b36f709aa224554c65358c48320fc0f045efbeab8fcf7d0",
+      "png_px": [
+        4454,
+        3409
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        63.60194778442383,
+        200.99185180664062,
+        743.0298461914062,
+        370.91595458984375
+      ],
+      "scaled_line_widths_pt": [
+        0.8308,
+        0.8308,
+        0.8308,
+        0.8308
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 10,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.158383
+    },
+    "P52B": {
+      "graph": "P52B",
+      "pdf_sha256": "feed4ebf9fb396cf1a2124cd8a3f4590da0645f81437d530b6d0a689492c01a4",
+      "png_sha256": "638721977b0a945bb5c6d4d237b32c5cb878201de50da7cd9cf2b872c3dfe137",
+      "png_px": [
+        2586,
+        1979
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        153.12130737304688,
+        141.9593048095703,
+        678.4799194335938,
+        443.3956298828125
+      ],
+      "scaled_line_widths_pt": [
+        0.8683,
+        0.8683,
+        0.8683,
+        0.8683
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 20,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.095669
+    },
+    "P52C": {
+      "graph": "P52C",
+      "pdf_sha256": "196d9014ba7c15b763d6c573385d453d4e7f5a30c86d85b0b540d1d1acfa5e25",
+      "png_sha256": "741b30bfcec6104c7932fdf9390e8a537f80b4f9de4634492814ab31b924a3a8",
+      "png_px": [
+        2586,
+        1979
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        153.12130737304688,
+        141.9593048095703,
+        678.4799194335938,
+        443.3956298828125
+      ],
+      "scaled_line_widths_pt": [
+        0.8683,
+        0.8683,
+        0.8683,
+        0.8683
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 7
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 7,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.093812
+    },
+    "P53A": {
+      "graph": "P53A",
+      "pdf_sha256": "595fb85b2c49c9afd873c02bad426f94a9c8755147a828635e1ccfdcd852f44b",
+      "png_sha256": "279fc8f5cfa7e72324d0ba2e52e5f5250321f27e90d82370502a50f94e9bd46e",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        116.99220275878906,
+        707.0397338867188,
+        428.0453186035156
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 8
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 8
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 6,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.082646
+    },
+    "P53R": {
+      "graph": "P53R",
+      "pdf_sha256": "b02417b189942b06413a355cfa3aa213f5574b3ed8cdfcfb581a8af6fc11c18c",
+      "png_sha256": "378bac1e284124633de47e019e69539feab863adac1ad5d27561c7239fa67a1d",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        116.99220275878906,
+        707.0397338867188,
+        428.0453186035156
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 18,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.089812
+    },
+    "P53B": {
+      "graph": "P53B",
+      "pdf_sha256": "57294af740da4464ba95d56cb39095aa6600c469f8e74befd0ff67d0063cec0f",
+      "png_sha256": "cf66371fb16db263667f33519d9de55bd391bf96de83d35f1093f125c2260c07",
+      "png_px": [
+        4454,
+        3409
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        63.60194778442383,
+        195.00868225097656,
+        743.0298461914062,
+        363.228759765625
+      ],
+      "scaled_line_widths_pt": [
+        0.8308,
+        0.8308,
+        0.8308,
+        0.8308
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 3
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 3,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.129379
+    },
+    "P54A": {
+      "graph": "P54A",
+      "pdf_sha256": "ceb6a1ddae685c54eef4cbc2a805058109f07fc4d1cc4fbfcc95907f99ad3513",
+      "png_sha256": "9f91f9e4a0cd9d7bb316b63b16252b341a6bfb06a9fac9b82cde22b6451a7c1c",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        113.87701416015625,
+        707.0397338867188,
+        447.9460144042969
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 10,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.084126
+    },
+    "P54R": {
+      "graph": "P54R",
+      "pdf_sha256": "b5423d4c38f145528a1ef1e191c9394f6a61d7b78ac3802cc74934ecd8fec748",
+      "png_sha256": "a376b411d27cbfbe31d4eb9594588954d028b80e6f2999964ff364772ffcd02a",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        113.87701416015625,
+        707.0397338867188,
+        447.9460144042969
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 1,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.071268
+    },
+    "P54B": {
+      "graph": "P54B",
+      "pdf_sha256": "ccee340c7ac5d53c3e4a7b7b8f0a03148a8a6428a1b6b9358f3764021b367a34",
+      "png_sha256": "d87d15a13314b61384b611d4c809056ebf142fe5fc06f1bbe14488544ca611ad",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        113.87701416015625,
+        707.0397338867188,
+        447.9460144042969
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 10
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 10
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 20,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.075367
+    },
+    "P54F": {
+      "graph": "P54F",
+      "pdf_sha256": "96dcc904482cc0fa7b25993f9478f33abd006939b00da63a1bc967defc58a5c6",
+      "png_sha256": "74f226f4b1223930b5ab70e0e58f2d76b0d0aa8b245b49af8d1386700b10574d",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        113.87701416015625,
+        707.0397338867188,
+        447.9460144042969
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 5,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.026846
+    },
+    "P54C": {
+      "graph": "P54C",
+      "pdf_sha256": "3f3860cc3cee4f98b4a43257abb821f9908240dfb3ccab5c109191f6aee1f37f",
+      "png_sha256": "6d7fa53319224ceebb455aa473de649e2833880c84b5e4811e21d1df9c38ff7e",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        113.87701416015625,
+        707.0397338867188,
+        447.9460144042969
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 4,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.038767
+    },
+    "P54S": {
+      "graph": "P54S",
+      "pdf_sha256": "46191a46bac52cb02c47fe0276253354bdd1030b7909555eae4e8709f56e2b0e",
+      "png_sha256": "646b770165ce27f9e12eb37de7eff4b48f3dc86105f34cb9a68f77b72b0e53ce",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        130.56626892089844,
+        113.87701416015625,
+        707.0397338867188,
+        447.9460144042969
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 6
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 8,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.071551
+    },
+    "P55A": {
+      "graph": "P55A",
+      "pdf_sha256": "0b3bb77966c6393076f882be0301a4a2813a664ec0214ac136dcaf5a099e5fec",
+      "png_sha256": "787617dac718547e17ff4b792c5b223e6cc722f26e8c3785950abadfdccf0097",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        146.8909454345703,
+        138.35211181640625,
+        703.6773681640625,
+        442.9252624511719
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 5
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 7,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.091869
+    },
+    "P55B": {
+      "graph": "P55B",
+      "pdf_sha256": "476ef2e80c239ff45752c248326f365807767e319c7b443e6e78325191473b08",
+      "png_sha256": "8788fcb1ac4291652204af26d87dd301980bed837de31911eb75cf288cfec185",
+      "png_px": [
+        2357,
+        1804
+      ],
+      "png_dpi": 600,
+      "frame_native_pt": [
+        146.8909454345703,
+        138.35211181640625,
+        703.6773681640625,
+        442.9252624511719
+      ],
+      "scaled_line_widths_pt": [
+        1.1431,
+        1.1431,
+        1.1431,
+        1.1431
+      ],
+      "native_edges": {
+        "top": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "bottom": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 2
+        },
+        "left": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        },
+        "right": {
+          "continuous_fraction": 1.0,
+          "inward_ticks": 4
+        }
+      },
+      "fonts": [
+        "SimSun",
+        "TimesNewRomanPSMT"
+      ],
+      "points_or_bars": 2,
+      "zero_bars": 0,
+      "asymmetric_intervals": 0,
+      "max_abs_anchor_or_limit_error_pt": 0.057112
+    }
+  },
+  "figures": [
+    {
+      "pdf": "Fig5_1_V52_Evolution15_FairAblation.pdf",
+      "png": "Fig5_1_V52_Evolution15_FairAblation.png",
+      "pixels": [
+        4320,
+        3490
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        147.743
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.172019,
+      "pdf_sha256": "ad51e4c686dce77820808b0b687d48051c27ca778fda166beed50cbf3c14a793",
+      "png_sha256": "0f07c8dc4f1b26f508db07ddc8f4dc550921ab825c3c8a80e7a0d047a9768eee",
+      "text": {
+        "embedded_fonts": [
+          "STIXGeneral Regular",
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.45,
+          10.3
+        ],
+        "unicode_glyphs_checked": 521,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 68
+      },
+      "frames": {
+        "P51A": {
+          "rect_pt": [
+            36.0,
+            39.6,
+            506.4,
+            159.0
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            }
+          }
+        },
+        "P51B": {
+          "rect_pt": [
+            36.0,
+            244.79999999999998,
+            247.2,
+            368.4
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "P51C": {
+          "rect_pt": [
+            295.2,
+            244.79999999999998,
+            506.4,
+            368.4
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "comparisons": 3,
+          "exemptions": 0
+        },
+        "measured_rectangles_pt": {
+          "P51A": [
+            36.0,
+            39.600006103515625,
+            506.3999938964844,
+            159.0
+          ],
+          "P51B": [
+            36.0,
+            244.8000030517578,
+            247.1999969482422,
+            368.3999938964844
+          ],
+          "P51C": [
+            295.20001220703125,
+            244.8000030517578,
+            506.3999938964844,
+            368.3999938964844
+          ]
+        },
+        "panel_label_anchors_pt": {
+          "P51A": [
+            7.1,
+            408.09998779296876
+          ],
+          "P51B": [
+            7.1,
+            202.89998779296877
+          ],
+          "P51C": [
+            266.3,
+            202.89998779296877
+          ]
+        },
+        "maximum_shared_edge_or_anchor_error_pt": 0.0,
+        "tolerance_pt": 1.5,
+        "findings": []
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_2_V52_Blind6_FourIntent_5Axis.pdf",
+      "png": "Fig5_2_V52_Blind6_FourIntent_5Axis.png",
+      "pixels": [
+        4320,
+        3660
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        154.94
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.039985,
+      "pdf_sha256": "98732157a077c2a6bf9f34cc1d23de399ac66b0c08fe1b7f2c2df345dbe62173",
+      "png_sha256": "fa0ac23e038cbe36559237b3328a9a680ec9bf943158aa387e7f9d4260625fc3",
+      "text": {
+        "embedded_fonts": [
+          "STIXGeneral Regular",
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.0,
+          10.3
+        ],
+        "unicode_glyphs_checked": 632,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 79
+      },
+      "frames": {
+        "P52A": {
+          "rect_pt": [
+            36.0,
+            39.6,
+            506.4,
+            157.2
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "P52B": {
+          "rect_pt": [
+            36.0,
+            261.0,
+            247.2,
+            382.2
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            }
+          }
+        },
+        "P52C": {
+          "rect_pt": [
+            295.2,
+            261.0,
+            506.4,
+            382.2
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 7
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "comparisons": 3,
+          "exemptions": 0
+        },
+        "measured_rectangles_pt": {
+          "P52A": [
+            36.0,
+            39.600006103515625,
+            506.3999938964844,
+            157.20001220703125
+          ],
+          "P52B": [
+            36.0,
+            261.0,
+            247.1999969482422,
+            382.20001220703125
+          ],
+          "P52C": [
+            295.20001220703125,
+            261.0,
+            506.3999938964844,
+            382.20001220703125
+          ]
+        },
+        "panel_label_anchors_pt": {
+          "P52A": [
+            7.1,
+            428.50001220703126
+          ],
+          "P52B": [
+            7.1,
+            220.90001220703127
+          ],
+          "P52C": [
+            266.3,
+            220.90001220703127
+          ]
+        },
+        "maximum_shared_edge_or_anchor_error_pt": 0.0,
+        "tolerance_pt": 1.5,
+        "findings": []
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_3_V52_OpenNegotiation8.pdf",
+      "png": "Fig5_3_V52_OpenNegotiation8.png",
+      "pixels": [
+        4320,
+        3490
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        147.743
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.040305,
+      "pdf_sha256": "81f18b640aa3bc9d843db062fac47f890e27f02612dc4a932484439d3352497f",
+      "png_sha256": "475042eb792863cf89d5b415929814cfb84edb744bfe78fe5ed0464b79eb3ce4",
+      "text": {
+        "embedded_fonts": [
+          "STIXGeneral Regular",
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.1,
+          10.3
+        ],
+        "unicode_glyphs_checked": 547,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 67
+      },
+      "frames": {
+        "P53A": {
+          "rect_pt": [
+            36.0,
+            39.6,
+            247.2,
+            153.6
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 8
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 8
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        },
+        "P53R": {
+          "rect_pt": [
+            295.2,
+            39.6,
+            506.4,
+            153.6
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        },
+        "P53B": {
+          "rect_pt": [
+            36.0,
+            244.20000000000002,
+            506.4,
+            360.6
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 3
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "comparisons": 3,
+          "exemptions": 0
+        },
+        "measured_rectangles_pt": {
+          "P53A": [
+            36.0,
+            39.600006103515625,
+            247.1999969482422,
+            153.60000610351562
+          ],
+          "P53R": [
+            295.20001220703125,
+            39.600006103515625,
+            506.3999938964844,
+            153.60000610351562
+          ],
+          "P53B": [
+            36.0,
+            244.1999969482422,
+            506.3999938964844,
+            360.6000061035156
+          ]
+        },
+        "panel_label_anchors_pt": {
+          "P53A": [
+            7.1,
+            408.09998779296876
+          ],
+          "P53R": [
+            266.3,
+            408.09998779296876
+          ],
+          "P53B": [
+            7.1,
+            199.29998779296875
+          ]
+        },
+        "maximum_shared_edge_or_anchor_error_pt": 0.0,
+        "tolerance_pt": 1.5,
+        "findings": []
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_4_V52_M1_NLGEOM_BucklingAttr.pdf",
+      "png": "Fig5_4_V52_M1_NLGEOM_BucklingAttr.png",
+      "pixels": [
+        4320,
+        5250
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        222.25
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.105003,
+      "pdf_sha256": "49d751037c2460a47e62ca2fdd0dcdf3ee80d02e193edcf02a79570ae1910cf7",
+      "png_sha256": "25df46bde3ee3243b46f65aa37c4f524045c1c4c4b71909724933757a16bbda0",
+      "text": {
+        "embedded_fonts": [
+          "STIXGeneral Regular",
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          6.95,
+          10.3
+        ],
+        "unicode_glyphs_checked": 922,
+        "minimum_text_inset_pt": 3.476,
+        "labels": 142
+      },
+      "frames": {
+        "P54A": {
+          "rect_pt": [
+            36.0,
+            38.4,
+            247.2,
+            160.8
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        },
+        "P54R": {
+          "rect_pt": [
+            295.2,
+            38.4,
+            506.4,
+            160.8
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        },
+        "P54B": {
+          "rect_pt": [
+            36.0,
+            248.4,
+            247.2,
+            370.8
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 10
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 10
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "P54F": {
+          "rect_pt": [
+            295.2,
+            248.4,
+            506.4,
+            370.8
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "P54C": {
+          "rect_pt": [
+            36.0,
+            458.4,
+            247.2,
+            580.8
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "P54S": {
+          "rect_pt": [
+            295.2,
+            458.4,
+            506.4,
+            580.8
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 6
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "comparisons": 5,
+          "exemptions": 0
+        },
+        "measured_rectangles_pt": {
+          "P54A": [
+            36.0,
+            38.4000244140625,
+            247.1999969482422,
+            160.79998779296875
+          ],
+          "P54R": [
+            295.20001220703125,
+            38.4000244140625,
+            506.3999938964844,
+            160.79998779296875
+          ],
+          "P54B": [
+            36.0,
+            248.39999389648438,
+            247.1999969482422,
+            370.79998779296875
+          ],
+          "P54F": [
+            295.20001220703125,
+            248.39999389648438,
+            506.3999938964844,
+            370.79998779296875
+          ],
+          "P54C": [
+            36.0,
+            458.3999938964844,
+            247.1999969482422,
+            580.7999877929688
+          ],
+          "P54S": [
+            295.20001220703125,
+            458.3999938964844,
+            506.3999938964844,
+            580.7999877929688
+          ]
+        },
+        "panel_label_anchors_pt": {
+          "P54A": [
+            7.1,
+            619.3
+          ],
+          "P54R": [
+            266.3,
+            619.3
+          ],
+          "P54B": [
+            7.1,
+            409.3
+          ],
+          "P54F": [
+            266.3,
+            409.3
+          ],
+          "P54C": [
+            7.1,
+            199.3
+          ],
+          "P54S": [
+            266.3,
+            199.3
+          ]
+        },
+        "maximum_shared_edge_or_anchor_error_pt": 0.0,
+        "tolerance_pt": 1.5,
+        "findings": []
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      },
+      "font_spacing_issues": 0,
+      "images": [],
+      "verdict": "PASS"
+    },
+    {
+      "pdf": "Fig5_5_V52_NonUniform_4K_Clearance_Composite.pdf",
+      "png": "Fig5_5_V52_NonUniform_4K_Clearance_Composite.png",
+      "pixels": [
+        4320,
+        5160
+      ],
+      "png_metadata_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_mm": [
+        182.88,
+        218.44
+      ],
+      "rgb_matches_render": true,
+      "nonwhite_fraction": 0.130109,
+      "pdf_sha256": "da66948a14fb9cbe3170cc9955ab89fff684f8631c26b0a9c7c996df3d3c3fd6",
+      "png_sha256": "23b45d4f8b0a1aedc1f848afa0bcaad51dc4e61af6c38d15f2f7b5a34d7790ec",
+      "text": {
+        "embedded_fonts": [
+          "STIXGeneral Regular",
+          "SimSun Regular",
+          "Times New Roman Bold",
+          "Times New Roman Regular"
+        ],
+        "font_pt_range": [
+          7.45,
+          10.65
+        ],
+        "unicode_glyphs_checked": 564,
+        "minimum_text_inset_pt": 5.6446,
+        "labels": 51
+      },
+      "frames": {
+        "P55A": {
+          "rect_pt": [
+            301.2,
+            150.6,
+            505.2,
+            262.2
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 5
+            }
+          }
+        },
+        "P55B": {
+          "rect_pt": [
+            301.2,
+            457.79999999999995,
+            505.2,
+            569.4
+          ],
+          "width_pt": 0.91,
+          "tick_length_pt": 3.15,
+          "color": "#000000",
+          "raster": {
+            "top": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "bottom": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 2
+            },
+            "left": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            },
+            "right": {
+              "continuous_fraction": 1.0,
+              "inward_ticks": 4
+            }
+          }
+        }
+      },
+      "alignment": {
+        "verdict": "PASS",
+        "summary": {
+          "fail": 0,
+          "warn": 0,
+          "comparisons": 1,
+          "exemptions": 0
+        },
+        "measured_rectangles_pt": {
+          "P55A": [
+            301.20001220703125,
+            150.60000610351562,
+            505.20001220703125,
+            262.20001220703125
+          ],
+          "P55B": [
+            301.20001220703125,
+            457.79998779296875,
+            505.20001220703125,
+            569.4000244140625
+          ]
+        },
+        "panel_label_anchors_pt": {
+          "P55A": [
+            7.1,
+            608.2000122070312
+          ],
+          "P55B": [
+            7.1,
+            301.00001220703126
+          ]
+        },
+        "maximum_shared_edge_or_anchor_error_pt": 0.0,
+        "tolerance_pt": 1.5,
+        "findings": []
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 9
+      },
+      "font_spacing_issues": 0,
+      "images": [
+        {
+          "name": "v5_b08_02_elev_front.png",
+          "source_sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            40,
+            620,
+            3800,
+            1540
+          ],
+          "rgb_sha256": "280b049a4e597f53a0dcb3dc2b067b1a5baabae9d9599a4fa2258e61a3ee0daf",
+          "rect_pt": [
+            37.79999999999998,
+            21.007659574468093,
+            480.6,
+            129.3523404255319
+          ],
+          "effective_ppi": 611.3821138211382,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_b08_03_lower_joint.png",
+          "source_sha256": "90470671b76d312fe7ab6e1301827cd06bf9e3ba2268d9440858c3c526e46f6a",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            260,
+            134,
+            3540,
+            1622
+          ],
+          "rgb_sha256": "5794ca152453008baf0dc5aa543e0f5b84e7dabc6b763d2c63da1e9a14ef463b",
+          "rect_pt": [
+            10.199999999999989,
+            150.59999999999997,
+            256.2,
+            262.19999999999993
+          ],
+          "effective_ppi": 960.0,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_b07_02_elev_front.png",
+          "source_sha256": "905dbb9661ac2030df076c31d0971badc3134976d7c3ada17bb98012efd4b211",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            40,
+            620,
+            3800,
+            1540
+          ],
+          "rgb_sha256": "4fa005253414fab46c1442a1bde0fe65e9c8b8c6fedf40dffeda20344efe7180",
+          "rect_pt": [
+            37.79999999999998,
+            328.2076595744681,
+            480.6,
+            436.55234042553195
+          ],
+          "effective_ppi": 611.3821138211382,
+          "pdf_rgb_matches_source_crop": true
+        },
+        {
+          "name": "v5_b07_04_cable_gap.png",
+          "source_sha256": "e21aa63e862e5bcd103e4888da7679e4c390694e4cf7e69523021dca6ff14d31",
+          "original_px": [
+            3840,
+            2160
+          ],
+          "crop_px": [
+            138,
+            320,
+            3418,
+            1808
+          ],
+          "rgb_sha256": "59cea34793f91ef572f0b41344e9ef6ca4a1e1bb1567a1ab10dc6be6c9c1ce23",
+          "rect_pt": [
+            10.199999999999989,
+            457.7999999999999,
+            256.2,
+            569.3999999999999
+          ],
+          "effective_ppi": 960.0,
+          "pdf_rgb_matches_source_crop": true
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ],
+  "svg": [
+    {
+      "file": "Fig5_5_V52_NonUniform_4K_Clearance_Composite.svg",
+      "sha256": "9d3d128abff0d7835f6d6ffa682b5c98c9b04ef36b531625fc17862853e6f381",
+      "verdict": "PASS",
+      "text_count": 102,
+      "embedded_images": 4,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 104,
+      "embedded_font_subsets": 4,
+      "vector_only": false,
+      "minimum_pt": 7.45,
+      "maximum_pt": 10.65,
+      "compared_glyphs": 564,
+      "maximum_glyph_origin_error_pt": 0.073688
+    },
+    {
+      "file": "layers/Fig5_5_V52_NonUniform_4K_Clearance_Composite_vector.svg",
+      "sha256": "9c0295874e8d333b8dc319880911c70ddd1d3eaf109470a8c035dd5c457924bc",
+      "verdict": "PASS",
+      "text_count": 102,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 104,
+      "embedded_font_subsets": 4,
+      "vector_only": true,
+      "minimum_pt": 7.45,
+      "maximum_pt": 10.65,
+      "compared_glyphs": 564,
+      "maximum_glyph_origin_error_pt": 0.073688
+    },
+    {
+      "file": "vectors/Fig5_1_V52_Evolution15_FairAblation.svg",
+      "sha256": "70b701bf2ad56e26a285475e7a97fd1c963225c63c04ba40049541c25e95a1a7",
+      "verdict": "PASS",
+      "text_count": 98,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 110,
+      "embedded_font_subsets": 4,
+      "vector_only": true,
+      "minimum_pt": 7.45,
+      "maximum_pt": 10.3,
+      "compared_glyphs": 521,
+      "maximum_glyph_origin_error_pt": 0.021988
+    },
+    {
+      "file": "vectors/Fig5_2_V52_Blind6_FourIntent_5Axis.svg",
+      "sha256": "1b70ad5ff8167ba1d992c70ece67caf7168960c76c1a0bd0d7df825d89302120",
+      "verdict": "PASS",
+      "text_count": 129,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 160,
+      "embedded_font_subsets": 4,
+      "vector_only": true,
+      "minimum_pt": 7.0,
+      "maximum_pt": 10.3,
+      "compared_glyphs": 632,
+      "maximum_glyph_origin_error_pt": 0.022457
+    },
+    {
+      "file": "vectors/Fig5_3_V52_OpenNegotiation8.svg",
+      "sha256": "4909eb581e31a8ec98a721b00008b31f37b25b8ce07f8ff933f11f75df6b85c0",
+      "verdict": "PASS",
+      "text_count": 98,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 108,
+      "embedded_font_subsets": 4,
+      "vector_only": true,
+      "minimum_pt": 7.1,
+      "maximum_pt": 10.3,
+      "compared_glyphs": 547,
+      "maximum_glyph_origin_error_pt": 0.054794
+    },
+    {
+      "file": "vectors/Fig5_4_V52_M1_NLGEOM_BucklingAttr.svg",
+      "sha256": "1c4251f4e5170b6c288c5b5354f9469e897d7fa04f0596ca8f8b085d30d37ab2",
+      "verdict": "PASS",
+      "text_count": 215,
+      "embedded_images": 0,
+      "print_width_mm": 182.88,
+      "width_criterion": "full figure",
+      "journal_preset_notes": [],
+      "pdf_matching_vector_objects": 276,
+      "embedded_font_subsets": 4,
+      "vector_only": true,
+      "minimum_pt": 6.95,
+      "maximum_pt": 10.3,
+      "compared_glyphs": 922,
+      "maximum_glyph_origin_error_pt": 0.024009
+    }
+  ]
+}

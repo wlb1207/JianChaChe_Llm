@@ -1,0 +1,116 @@
+{
+  "before": {
+    "passed_count": 4,
+    "overall_pass": false,
+    "checks": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": false,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "station_id": "P01083",
+    "controlling_utilization": 1.0935828341637608,
+    "failed_stations": [
+      "P00759",
+      "P00795",
+      "P00777",
+      "P00813",
+      "P00975",
+      "P01011",
+      "P01047",
+      "P01083",
+      "P01065",
+      "P01101"
+    ],
+    "escalation": {
+      "total_groups": 20,
+      "status_counts": {
+        "NOT_EVALUATED": 0,
+        "NOT_REQUIRED": 10,
+        "ESCALATE_TO_SHELL181_SUBMODEL": 10,
+        "RESOLVED_BY_SHELL181_SUBMODEL": 0,
+        "STILL_FAIL_AFTER_SUBMODEL": 0
+      },
+      "pending_count": 10,
+      "resolved_count": 0,
+      "still_failed_count": 0,
+      "escalated_count": 10,
+      "engineering_release": false
+    },
+    "engineering_release": false
+  },
+  "prior3": {
+    "passed_count": 4,
+    "overall_pass": false,
+    "checks": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": false,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "station_id": "P01047",
+    "controlling_utilization": 1.0929977770974477,
+    "failed_stations": [
+      "P00759",
+      "P00795",
+      "P00777",
+      "P00813",
+      "P00975",
+      "P01011",
+      "P01047"
+    ],
+    "escalation": {
+      "engineering_release": false,
+      "escalated_count": 10,
+      "pending_count": 7,
+      "resolved_count": 3,
+      "status_counts": {
+        "ESCALATE_TO_SHELL181_SUBMODEL": 7,
+        "NOT_EVALUATED": 0,
+        "NOT_REQUIRED": 10,
+        "RESOLVED_BY_SHELL181_SUBMODEL": 3,
+        "STILL_FAIL_AFTER_SUBMODEL": 0
+      },
+      "still_failed_count": 0,
+      "total_groups": 20
+    },
+    "engineering_release": false
+  },
+  "verdict": {
+    "passed_count": 5,
+    "overall_pass": true,
+    "checks": {
+      "dynamic_1_25x": true,
+      "static_1_5x": true,
+      "bolt_group_gb50017": true,
+      "weld_gb50661": true,
+      "hanger_interface_envelope": true
+    },
+    "station_id": "P00831",
+    "controlling_utilization": 0.9626682564889281,
+    "failed_stations": [],
+    "escalation": {
+      "total_groups": 20,
+      "status_counts": {
+        "NOT_EVALUATED": 0,
+        "NOT_REQUIRED": 10,
+        "ESCALATE_TO_SHELL181_SUBMODEL": 0,
+        "RESOLVED_BY_SHELL181_SUBMODEL": 10,
+        "STILL_FAIL_AFTER_SUBMODEL": 0
+      },
+      "pending_count": 0,
+      "resolved_count": 10,
+      "still_failed_count": 0,
+      "escalated_count": 10,
+      "engineering_release": false
+    },
+    "engineering_release": false
+  },
+  "contract_sha256": "ac9536e2379c55475f43cecc43971c21c70cbe0879f9a0bcf740d12954b97dd7",
+  "proof_inputs_sha256": "29b8772d09e30f39e773b5c7686adce54621ffa28514c4052d9dd0836937ad9c",
+  "factory_source_sha256": "a048ccd180517633252e377ef3d3716cec5cbf4da2769ea0d7aab8ceb410dac4",
+  "units": "mm-N-MPa-tonne-s",
+  "engineering_release": false
+}

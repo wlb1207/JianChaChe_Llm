@@ -1,0 +1,17 @@
+{
+  "after": {
+    "available_mib": 4799.3,
+    "engineering_release": false,
+    "processes": [],
+    "utc": "2027-01-02T09:42:34.860877+00:00",
+    "wlb": {
+      "pending": 0,
+      "wlb": true
+    }
+  },
+  "case_audit_sha256": "51a5e1ea8c6df15a0207d2429ec683dfbdb487efdab7dab1f8d148e5406aeb59",
+  "case_id": "V5-B07",
+  "engineering_release": false,
+  "exit_code": 0,
+  "serial_complete": true
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "V52-STAGE2-PLAN-1",
+  "utc": "2027-01-01T21:41:48.091073+00:00",
+  "base_head": "f9c77b33a152c00d4bccdb11259d867340a357b1",
+  "branch": "feature-intelligent-design-v3",
+  "working_tree_has_prior_changes": true,
+  "model": "gpt-6-astra",
+  "mode": "live",
+  "mock_llm": false,
+  "workers_physics": 2,
+  "api_transport": "one nonredirecting attempt per durable reservation, no retry",
+  "api_concurrency": 1,
+  "V52_API_HARD_CAP": 580,
+  "bucket_order": [
+    "v52_evolution15",
+    "v52_negotiation8",
+    "v52_blind6"
+  ],
+  "independent_caps": {
+    "v52_evolution15": 320,
+    "v52_negotiation8": 50,
+    "v52_blind6": 210
+  },
+  "implementation_sha256_lf": "8030988cdd9bc6f1ada42f56075f38674470e82a5db77871442bc4f9c8121d3d",
+  "files_sha256_lf": {
+    "__init__.py": "6ab43c122a31b46916a72a8264c7d673baad1ac2d4b669c3e1209d3bfc1b2559",
+    "_track2_fallback.py": "3de2b01113defc9aef7c4a9eaca84d0d4872a851aaac9086f15ec3eb656acd7b",
+    "_track3_fallback.py": "afe0c7b0cee699eaa22a35136a370af787538001de1031c227fc9bbde6457d63",
+    "blind6.py": "8d621ad24695bb50709dc00e0496b443edf88209ed290fee8a47b9d3887beb01",
+    "cohort15.py": "9023a7e90779a221e900bbac40a7d61e5daab099e92cf5a3cc1fdccf57fbb4dc",
+    "deformed_obstacle.py": "d0f6f6cfde7768300e09940e235a174f90dec83c2d01f31d888bdbfc58553fc7",
+    "dual_loop.py": "f735c02e1f740b3bcd5928177d8bc6960c644b0717f4ee713277f1175c43fe1e",
+    "grammar.py": "abc9c4dc256a6b8708c51428c841a7148dcd1483728553bd01f8de2ba938b616",
+    "mechanics_audit.py": "a51cf69335a3c82f285e46a68723e5eb54a5280c2e47c13e7785846aee4d8cda",
+    "negotiation.py": "ceb7e9d3a46f56cd373601864c162091342aca1c23a44c2c34c793325b64f0b3",
+    "objectives_intent.py": "0f178db18df93863b895bb3a5cad529a68877887001f2dead2d5c58d17f2a6b6",
+    "obstacle_reconfig.py": "10c64b859b0a1685ae32792cf0e4d1923e52ffd686d8d58fc7323503c74ab07c",
+    "online_causal.py": "785caf5eb6ad9cfee49c6a72dcbcd4ce9847db9c3e33f483bd3d640dd21d99a6",
+    "run_v52_blind6.py": "ac886bcb796fec2a97e1347b4233c280be5c7e23bdf4d9395198d364105ace26",
+    "run_v5_evolution.py": "be07fcb6f4213c36fb668c15fdd1b5ba6af96af0e3717ed583bddeb88d8eaa94",
+    "run_v5_negotiation.py": "3b6a11d3b7e73ce7cc6a232a731be0389ead4b9fcabfede18fe0d0e5b6b78621",
+    "test_v52_blind6.py": "98a8f28b2e46408614afb9b89d4fd5cc7c7d37af0a6a169686d62307a1dd38ae",
+    "llm_budget_guard.py": "a74cb5e03204017b634189f103dcb2b5b96ca7d627f63667a1d9710de4b63803",
+    "transport.py": "3e5b11090b51bcac54b07987431066c8c7d7e723404ad1610d689cc9f344353d"
+  },
+  "evolution": {
+    "bridge_ids": [
+      "V5-B01",
+      "V5-B02",
+      "V5-B03",
+      "V5-B04",
+      "V5-B05",
+      "V5-B06",
+      "V5-B07",
+      "V5-B08",
+      "V5-B09",
+      "V5-B10",
+      "V5-B11",
+      "V5-B12",
+      "V5-B13",
+      "V5-B14",
+      "V5-B15"
+    ],
+    "arms": [
+      "Strong_Rule",
+      "Hybrid_NSGA_II",
+      "FreeForm_NoGrammar_LLM",
+      "Standardized_NoMemory_LLM",
+      "V5_OnlineCausal_DualLoop",
+      "V52_NeuroSymbolic_Collab"
+    ],
+    "slots": 6,
+    "intent": "balanced",
+    "max_calls_by_protocol": 300,
+    "protocol_sha256": "b13078dcd3a5e877350a7cb22eab8ca63bff3c2582e930b73065c6e592378081",
+    "improvement": "actual utility decrease > 0.0001 and hard floor passed, denominator = all measured inner steps",
+    "direct_methods": [
+      "measured_single",
+      "measured_leave_one_out",
+      "measured_single_control"
+    ]
+  },
+  "negotiation": {
+    "ids": [
+      "V5-N01",
+      "V5-N02",
+      "V5-N03",
+      "V5-N04",
+      "V5-N05",
+      "V5-N06",
+      "V5-N07",
+      "V5-N08"
+    ],
+    "contract": "V5-UNIFIED-CONTRACT-1",
+    "require_custom": "compiled new program outside predefined menu, measured and nondominated in the identical frontier of every arm"
+  },
+  "blind": {
+    "schema": "V52-INTENT-CONTRACT-1",
+    "arms": [
+      "Strong_Rule",
+      "V52_NeuroSymbolic_Collab"
+    ],
+    "representatives": [
+      "V52-BLIND03"
+    ],
+    "surveys": [
+      "1a4e987679fbd4c92ba01620295c058342683af5f359394a3c3ba30917fe6739",
+      "9aa19b391274726d5de219b01adf854be3c27b9d8849f8d1bd1760c32ae708de",
+      "2b7b1380f21793ce15735fe017cfac8bf38d425e164abf8db1798eb971414b27",
+      "0ea30de2596f5e648dcdf9262bd67dc47c3aa5e65adeacd2835d958ebd2b91eb",
+      "c7d99ec1e7b6d6f9b4d63c3177e6481be7e89acde6741d010cc2a4771f22c2c8",
+      "bffe6d9762ed36271aecbc2d27956125d32c086c7c66e904e3851ba409ee8ff1"
+    ],
+    "profiles": [
+      {
+        "name": "lightweight",
+        "weights": {
+          "mass_kg": 0.76,
+          "cost_rmb": 0.06,
+          "fab_hours": 0.04,
+          "safety_reserve": 0.1,
+          "clearance_reserve": 0.04
+        },
+        "prompt_note": "轻量化与低轮压优先，复核轮压实测值。",
+        "engineering_release": false
+      },
+      {
+        "name": "economy_efficiency",
+        "weights": {
+          "mass_kg": 0.05,
+          "cost_rmb": 0.41,
+          "fab_hours": 0.42,
+          "safety_reserve": 0.08,
+          "clearance_reserve": 0.04
+        },
+        "prompt_note": "低造价与高制造维保效率优先，所有方案须满足相同的可制造性底线。",
+        "engineering_release": false
+      },
+      {
+        "name": "high_wind_reserve",
+        "weights": {
+          "mass_kg": 0.04,
+          "cost_rmb": 0.05,
+          "fab_hours": 0.04,
+          "safety_reserve": 0.8,
+          "clearance_reserve": 0.07
+        },
+        "prompt_note": "沿海高抗风、高安全储备优先，复核双轴振动、屈曲和倾覆裕度。",
+        "engineering_release": false
+      },
+      {
+        "name": "balanced",
+        "weights": {
+          "mass_kg": 0.2,
+          "cost_rmb": 0.2,
+          "fab_hours": 0.2,
+          "safety_reserve": 0.2,
+          "clearance_reserve": 0.2
+        },
+        "prompt_note": "综合均衡，五维同权。",
+        "engineering_release": false
+      }
+    ],
+    "evaluator": "71dd2fd04fdc6ac8cd98c16c60655849bc27fcfa37e6e2f16ba059d3ca825e6e",
+    "implementation": "8030988cdd9bc6f1ada42f56075f38674470e82a5db77871442bc4f9c8121d3d",
+    "source_materials": "8bdcacedf4299fc4702ebb2cf78e08e90bbcf027a80ba6ef2a8b98b0c3dd9c23",
+    "eval_budget": 6,
+    "call_cap": 5,
+    "transfer": "four development pairs only, reset before each held-out trial",
+    "engineering_release": false
+  },
+  "blind_ids": [
+    "V52-BLIND01",
+    "V52-BLIND02",
+    "V52-BLIND03",
+    "V52-BLIND04",
+    "V52-BLIND05",
+    "V52-BLIND06"
+  ],
+  "blind_intent_order": [
+    "balanced",
+    "lightweight",
+    "economy_efficiency",
+    "high_wind_reserve"
+  ],
+  "blind_ledger": "SHA256 of canonical JSON mapping intent names to decision head hashes",
+  "blind_protocol_ceiling": 45,
+  "blind_discipline": "one pass, no tuning, no carry-over between sites or intents, no witness solution in controller",
+  "statistics": {
+    "exploratory": true,
+    "comparison_pairs": [
+      [
+        "Standardized_NoMemory_LLM",
+        "FreeForm_NoGrammar_LLM"
+      ],
+      [
+        "V5_OnlineCausal_DualLoop",
+        "Standardized_NoMemory_LLM"
+      ],
+      [
+        "V52_NeuroSymbolic_Collab",
+        "V5_OnlineCausal_DualLoop"
+      ],
+      [
+        "V52_NeuroSymbolic_Collab",
+        "Strong_Rule"
+      ],
+      [
+        "V52_NeuroSymbolic_Collab",
+        "Hybrid_NSGA_II"
+      ],
+      [
+        "V52_NeuroSymbolic_Collab",
+        "FreeForm_NoGrammar_LLM"
+      ],
+      [
+        "V52_NeuroSymbolic_Collab",
+        "Standardized_NoMemory_LLM"
+      ]
+    ],
+    "paired_unit": "bridge",
+    "difference": "A minus B",
+    "two_sided": true,
+    "endpoints": {
+      "feasible": "exact McNemar, all pairs",
+      "first_feasible_score": "exact signed rank, failures=7, all pairs",
+      "best_feasible_utility": "exact signed rank on jointly feasible pairs only"
+    },
+    "signed_rank": "drop zero differences, average ties, enumerate signs",
+    "multiplicity": "Holm-Bonferroni, one family of 21, empty stratum treated as 1 for adjustment only",
+    "alpha": 0.05,
+    "bootstrap": "paired percentile CI 95% on the mean difference, unadjusted",
+    "seed": 20261231,
+    "draws": 20000
+  },
+  "stage3": {
+    "targets": {
+      "V5-B08": "fish_belly",
+      "V5-B07": "multiple web topologies and surveyed 3D obstacle"
+    },
+    "priority": [
+      "matching feasible arm winners from this run",
+      "other matching feasible observations from this run",
+      "separately identified verified graph"
+    ],
+    "rank": "minimum balanced utility within tier, tie by registered arm order then slot",
+    "show_unrestricted_champion": true,
+    "require_loaded_clearance": true
+  },
+  "engineering_release": false
+}

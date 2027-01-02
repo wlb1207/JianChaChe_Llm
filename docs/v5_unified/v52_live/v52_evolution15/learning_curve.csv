@@ -1,0 +1,16 @@
+bridge_idx,bridge_id,active_causal_edges,anti_pattern_count,steps_to_feasible,best_feasible_mass_kg,inner_loop_triggers,outer_loop_triggers,transitions,engineering_release
+1,V5-B01,10,3,2,7997.9670265098775,4,1,6,false
+2,V5-B02,41,3,,,0,5,11,false
+3,V5-B03,72,5,5,15762.66752564103,0,5,16,false
+4,V5-B04,72,7,2,9922.621928684843,4,1,19,false
+5,V5-B05,79,8,2,16488.952608441552,2,3,22,false
+6,V5-B06,83,9,,,0,5,26,false
+7,V5-B07,101,10,2,13030.2300487492,2,3,31,false
+8,V5-B08,101,10,2,13975.71234941082,4,1,32,false
+9,V5-B09,112,10,2,13545.883931198345,4,1,33,false
+10,V5-B10,124,13,4,20478.68302847023,2,3,38,false
+11,V5-B11,126,15,,,0,5,42,false
+12,V5-B12,131,16,3,15552.537219977194,3,2,46,false
+13,V5-B13,131,16,3,9109.80942950637,3,2,47,false
+14,V5-B14,135,17,,,0,5,52,false
+15,V5-B15,135,19,,,0,5,56,false

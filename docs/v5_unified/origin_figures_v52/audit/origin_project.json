@@ -1,0 +1,855 @@
+{
+  "engineering_release": false,
+  "origin_version": 10.100178,
+  "sha256": "de287958fce142c5606755c66c34c75513a17e1aee1e569e8e176cfa0b50446d",
+  "books": {
+    "Evidence": [
+      "Paired",
+      "Arms",
+      "Holm",
+      "InnerLog",
+      "Inner",
+      "Attribution",
+      "Blind",
+      "Balanced",
+      "FiveAxes",
+      "IntentScores",
+      "GapMin",
+      "Obstacles",
+      "LoadIDs",
+      "Negotiation",
+      "Regret",
+      "Front",
+      "Synthesis",
+      "Turns",
+      "Boundary",
+      "Buckling",
+      "PairedRoots",
+      "Screening",
+      "Stations",
+      "BoltGroups",
+      "Factory",
+      "Sensitivity",
+      "Diagnostics",
+      "Structures",
+      "MaterialGate",
+      "Depth",
+      "Cable",
+      "Views",
+      "Witness"
+    ],
+    "PlotData": [
+      "P51A",
+      "P51B",
+      "P51C",
+      "P52A",
+      "P52B",
+      "P52C",
+      "P53A",
+      "P53R",
+      "P53B",
+      "P54A",
+      "P54R",
+      "P54B",
+      "P54F",
+      "P54C",
+      "P54S",
+      "P55A",
+      "P55B"
+    ]
+  },
+  "graphs": [
+    {
+      "page": "P51A",
+      "title": "P51A  V5.2 六组公平消融（15/15 桥）",
+      "sheet": "P51A",
+      "data_table": "Arms",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            6.5,
+            1.0
+          ],
+          "ylim": [
+            -6.0,
+            118.0,
+            20.0
+          ],
+          "series": [
+            "分组观测",
+            "区间留白",
+            "威尔逊区间"
+          ],
+          "plot_roles": [
+            "observation",
+            "knockout",
+            "interval"
+          ],
+          "position_pct": [
+            8.24,
+            34.0,
+            88.01,
+            29.19
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P51B",
+      "title": "P51B  PI-GP 接收条件与严格改善",
+      "sheet": "P51B",
+      "data_table": "Inner",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            4.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            119.0,
+            20.0
+          ],
+          "series": [
+            "分组观测"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.78,
+            74.67,
+            57.1
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P51C",
+      "title": "P51C  跨桥原子归因构成",
+      "sheet": "P51C",
+      "data_table": "Attribution",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            2.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            100.0,
+            20.0
+          ],
+          "series": [
+            "直接归因",
+            "加性估计"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.78,
+            74.67,
+            57.1
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P52A",
+      "title": "P52A  六座未见桥的均衡意图盲测",
+      "sheet": "P52A",
+      "data_table": "Balanced",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            6.5,
+            1.0
+          ],
+          "ylim": [
+            -1.0,
+            0.2,
+            0.2
+          ],
+          "series": [
+            "固定规则",
+            "均衡协同"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            8.24,
+            34.0,
+            88.01,
+            28.74
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P52B",
+      "title": "P52B  V52-BLIND03 的四意图实测",
+      "sheet": "P52B",
+      "data_table": "FiveAxes",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            5.5,
+            1.0
+          ],
+          "ylim": [
+            10.0,
+            150.0,
+            20.0
+          ],
+          "series": [
+            "固定规则",
+            "轻量化",
+            "经济效率",
+            "高风储备"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            19.84,
+            23.99,
+            68.05,
+            51.03
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P52C",
+      "title": "P52C  含障碍方案的静载净距包络",
+      "sheet": "P52C",
+      "data_table": "GapMin",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            7.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            265.0,
+            50.0
+          ],
+          "series": [
+            "静力净距下限",
+            "固定规则",
+            "协同方案"
+          ],
+          "plot_roles": [
+            "reference",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            19.84,
+            23.99,
+            68.05,
+            51.03
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P53A",
+      "title": "P53A  N03 五目标共用前沿投影",
+      "sheet": "P53A",
+      "data_table": "Front",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            11.95,
+            15.75,
+            0.5
+          ],
+          "ylim": [
+            550.0,
+            630.0,
+            20.0
+          ],
+          "series": [
+            "其他前沿候选",
+            "协商选择",
+            "自主合成"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.78,
+            74.67,
+            52.65
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P53R",
+      "title": "P53R  共同推荐场景的帕累托遗憾",
+      "sheet": "P53R",
+      "data_table": "Regret",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            6.5,
+            1.0
+          ],
+          "ylim": [
+            -0.065,
+            0.79,
+            0.2
+          ],
+          "series": [
+            "规则加权",
+            "固定 NSGA-II",
+            "开放协商"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.78,
+            74.67,
+            52.65
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P53B",
+      "title": "P53B  N06 需求反转与实测复选",
+      "sheet": "P53B",
+      "data_table": "Turns",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            3.5,
+            1.0
+          ],
+          "ylim": [
+            11100.0,
+            14100.0,
+            500.0
+          ],
+          "series": [
+            "逐轮候选质量",
+            "standard",
+            "alloy",
+            "compact"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            8.24,
+            32.99,
+            88.01,
+            28.46
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P54A",
+      "title": "P54A  ANSYS 与 Python 屈曲偏差分解",
+      "sheet": "P54A",
+      "data_table": "Buckling",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            5.5,
+            1.0
+          ],
+          "ylim": [
+            -8.0,
+            1.9,
+            2.0
+          ],
+          "series": [
+            "V5-B12",
+            "V5-N05"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.24,
+            74.67,
+            56.53
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P54R",
+      "title": "P54R  屈曲根比值与样本内折减线",
+      "sheet": "P54R",
+      "data_table": "PairedRoots",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            -5.0,
+            225.0,
+            50.0
+          ],
+          "ylim": [
+            0.82,
+            1.014,
+            0.05
+          ],
+          "series": [
+            "逐车最小包络系数",
+            "逐工况覆盖系数",
+            "V5-B12 逐点取低",
+            "V5-N05 逐点取低",
+            "V5-N05 末段",
+            "V5-N05 最小值"
+          ],
+          "plot_roles": [
+            "reference",
+            "reference",
+            "observation",
+            "observation",
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.24,
+            74.67,
+            56.53
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P54B",
+      "title": "P54B  M1 法兰站统一 NLGEOM,ON",
+      "sheet": "P54B",
+      "data_table": "Stations",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            10.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            1.2,
+            0.2
+          ],
+          "series": [
+            "撬力系数",
+            "回填利用率"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.24,
+            74.67,
+            56.53
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P54F",
+      "title": "P54F  全车出厂计算规则",
+      "sheet": "P54F",
+      "data_table": "Factory",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            5.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            1.2,
+            0.2
+          ],
+          "series": [
+            "分组观测"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.24,
+            74.67,
+            56.53
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P54C",
+      "title": "P54C  预紧步相对矩差",
+      "sheet": "P54C",
+      "data_table": "Sensitivity",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            4.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            17.0,
+            3.0
+          ],
+          "series": [
+            "分组观测"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.24,
+            74.67,
+            56.53
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P54S",
+      "title": "P54S  法兰角点与名义应力",
+      "sheet": "P54S",
+      "data_table": "Sensitivity",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            4.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            65.0,
+            10.0
+          ],
+          "series": [
+            "角点峰值",
+            "名义应力"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation"
+          ],
+          "position_pct": [
+            16.92,
+            19.24,
+            74.67,
+            56.53
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P55A",
+      "title": "P55A  上下弦轴线间距",
+      "sheet": "P55A",
+      "data_table": "Depth",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            -23.0,
+            23.0,
+            10.0
+          ],
+          "ylim": [
+            1400.0,
+            2000.0,
+            100.0
+          ],
+          "series": [
+            "实测弦间高度"
+          ],
+          "plot_roles": [
+            "observation"
+          ],
+          "position_pct": [
+            19.03,
+            23.4,
+            72.12,
+            51.55
+          ]
+        }
+      ]
+    },
+    {
+      "page": "P55B",
+      "title": "P55B  电缆槽静态净距与受载下界",
+      "sheet": "P55B",
+      "data_table": "Cable",
+      "layers": [
+        {
+          "ticks": {
+            "x": 1,
+            "x2": 1,
+            "y": 1,
+            "y2": 1
+          },
+          "xlim": [
+            0.5,
+            2.5,
+            1.0
+          ],
+          "ylim": [
+            0.0,
+            250.0,
+            50.0
+          ],
+          "series": [
+            "静距",
+            "受载下界",
+            "静载净距限值"
+          ],
+          "plot_roles": [
+            "observation",
+            "observation",
+            "reference"
+          ],
+          "position_pct": [
+            19.03,
+            23.4,
+            72.12,
+            51.55
+          ]
+        }
+      ]
+    }
+  ],
+  "reopened_readonly": true,
+  "live_pid": 15028,
+  "preexisting_pid_threads": [],
+  "during": {
+    "sampled_at": "2027-01-02T20:17:51+08:00",
+    "sources": [
+      "Get-Process",
+      "Win32_Process",
+      "tasklist.exe"
+    ],
+    "total_entries": 1,
+    "active_entries": 1,
+    "active_pids": [
+      15028
+    ],
+    "processes": [
+      {
+        "name": "Origin64.exe",
+        "pid": 15028,
+        "parent": 1792,
+        "threads": 5,
+        "handles": 847,
+        "virtual_bytes": 5354762240,
+        "created": "2027-01-02T20:13:24+08:00"
+      }
+    ],
+    "engineering_pids": []
+  },
+  "raw_sheets_hash": "7bcedab73dcdb3bbf30380c80e64277cee4a679b053c3c44746237becd99abc8",
+  "xy_hash": "be3107ab6a08e280ba1cea09d6321a1927808f9eb56eba00a2804cb20940b2ee",
+  "nonempty_evidence_cells_read_back": 8281,
+  "evidence_mismatches": 0,
+  "revision_readback": {
+    "P51A": {
+      "ylim": [
+        -6.0,
+        118.0,
+        20.0
+      ],
+      "zero_value": 0.0,
+      "cap_low": 0.0,
+      "cap_high": 20.388330103584863
+    },
+    "P54R": {
+      "ranks": 132,
+      "exact_terminal_rank": 132.0,
+      "terminal_ratio": 0.8518652035636214,
+      "polyline_end": 0.8518652035636214,
+      "solid_tail_from": 120.0,
+      "solid_tail_through": 132.0,
+      "terminal_series_index": 6,
+      "rank_value_mismatches": 0
+    },
+    "P53R": {
+      "slots": [
+        2.757,
+        3.0
+      ],
+      "shared_value": 0.22377012785472394,
+      "label_slot": 2.8785
+    },
+    "B08_native_view_source_sha256": "9089143d7248c1bc9f0e15ee1691480af1dd587202a8c82a82d877844824cc7f"
+  },
+  "native_color_codes_checked": 19,
+  "decoration_coordinates_read_back": 164,
+  "other_coordinates_read_back": 974,
+  "native_plot_coordinates_read_back": 1138,
+  "native_plot_count": 43,
+  "layer_count": 17,
+  "end_of_readback": {
+    "sampled_at": "2027-01-02T20:18:27+08:00",
+    "sources": [
+      "Get-Process",
+      "Win32_Process",
+      "tasklist.exe"
+    ],
+    "total_entries": 1,
+    "active_entries": 1,
+    "active_pids": [
+      15028
+    ],
+    "processes": [
+      {
+        "name": "Origin64.exe",
+        "pid": 15028,
+        "parent": 1792,
+        "threads": 6,
+        "handles": 855,
+        "virtual_bytes": 5403836416,
+        "created": "2027-01-02T20:13:24+08:00"
+      }
+    ],
+    "engineering_pids": []
+  }
+}

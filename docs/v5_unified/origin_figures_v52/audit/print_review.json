@@ -1,0 +1,92 @@
+{
+  "engineering_release": false,
+  "verdict": "PASS",
+  "renderer": "PDFium via pypdfium2 5.9.0",
+  "intent": "Independent grayscale spatial readback, without requiring identical antialiasing.",
+  "comparison": "Ink < 200 must find gray <= 238 within 3 pixels at 300 dpi in both directions. Minimum 99.8% coverage.",
+  "luminance_8bit": {
+    "#0F4D92": 66.3,
+    "#B64342": 101.3,
+    "#2A8C82": 109.6,
+    "#A9C8E2": 193.7,
+    "#7C3AED": 98.1
+  },
+  "redundant_encoding": "Category labels, explicit values, silhouette shapes, line patterns.",
+  "figures": {
+    "51": {
+      "pdf_sha256": "ad51e4c686dce77820808b0b687d48051c27ca778fda166beed50cbf3c14a793",
+      "companion_sha256": "0f07c8dc4f1b26f508db07ddc8f4dc550921ab825c3c8a80e7a0d047a9768eee",
+      "independent_gray_300dpi_px": [
+        2160,
+        1745
+      ],
+      "label_boxes_with_ink": 68,
+      "minimum_ink_pixels": 137,
+      "matched_ink_fractions": [
+        1.0,
+        1.0
+      ],
+      "verdict": "PASS"
+    },
+    "52": {
+      "pdf_sha256": "98732157a077c2a6bf9f34cc1d23de399ac66b0c08fe1b7f2c2df345dbe62173",
+      "companion_sha256": "fa0ac23e038cbe36559237b3328a9a680ec9bf943158aa387e7f9d4260625fc3",
+      "independent_gray_300dpi_px": [
+        2160,
+        1830
+      ],
+      "label_boxes_with_ink": 79,
+      "minimum_ink_pixels": 137,
+      "matched_ink_fractions": [
+        1.0,
+        1.0
+      ],
+      "verdict": "PASS"
+    },
+    "53": {
+      "pdf_sha256": "81f18b640aa3bc9d843db062fac47f890e27f02612dc4a932484439d3352497f",
+      "companion_sha256": "475042eb792863cf89d5b415929814cfb84edb744bfe78fe5ed0464b79eb3ce4",
+      "independent_gray_300dpi_px": [
+        2160,
+        1745
+      ],
+      "label_boxes_with_ink": 67,
+      "minimum_ink_pixels": 190,
+      "matched_ink_fractions": [
+        1.0,
+        1.0
+      ],
+      "verdict": "PASS"
+    },
+    "54": {
+      "pdf_sha256": "49d751037c2460a47e62ca2fdd0dcdf3ee80d02e193edcf02a79570ae1910cf7",
+      "companion_sha256": "25df46bde3ee3243b46f65aa37c4f524045c1c4c4b71909724933757a16bbda0",
+      "independent_gray_300dpi_px": [
+        2160,
+        2625
+      ],
+      "label_boxes_with_ink": 142,
+      "minimum_ink_pixels": 97,
+      "matched_ink_fractions": [
+        1.0,
+        1.0
+      ],
+      "verdict": "PASS"
+    },
+    "55": {
+      "pdf_sha256": "da66948a14fb9cbe3170cc9955ab89fff684f8631c26b0a9c7c996df3d3c3fd6",
+      "companion_sha256": "23b45d4f8b0a1aedc1f848afa0bcaad51dc4e61af6c38d15f2f7b5a34d7790ec",
+      "independent_gray_300dpi_px": [
+        2160,
+        2580
+      ],
+      "label_boxes_with_ink": 51,
+      "minimum_ink_pixels": 137,
+      "matched_ink_fractions": [
+        1.0,
+        1.0
+      ],
+      "verdict": "PASS"
+    }
+  }
+}

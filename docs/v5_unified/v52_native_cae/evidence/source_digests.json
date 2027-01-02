@@ -1,0 +1,22 @@
+{
+  "sha256_lf": {
+    "mechanics_audit.py": "a51cf69335a3c82f285e46a68723e5eb54a5280c2e47c13e7785846aee4d8cda",
+    "deformed_obstacle.py": "d0f6f6cfde7768300e09940e235a174f90dec83c2d01f31d888bdbfc58553fc7",
+    "native.py": "7e45a3650a52ae5fca230a9436c5fbec8eecd9812938fc822aa5a97448b386ed",
+    "factory_checks.py": "d668518f00c20019ee240d19083685dcf67498c063b17f298af7f26733a76887",
+    "v41_factory.py": "d79631de775dfdce7f646310e0ef1e628e2ca8c7e11db4b2c6bd772209b8443c",
+    "ansys_compiler.py": "27248900920fd99756f761bc2d43173c96648ccc3bc81adfda2d4c8b3ab15a74",
+    "solver.py": "e789a1630dbe69cde7eafec7bb355ea18c616dedc5819379c6d83a656ed24308",
+    "run_v5_native_cae.py": "21258b0c93427c1bdf2d58a175837d0d9d10d23eec72b5e614d3efdd31224d65",
+    "archive_results.py": "bc53432192c28f3eb3ccf6590d25b952e9de8980f7b96e6a9e5f71f79b0443d6",
+    "stage3_v52_native_selection.json": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+    "historical_selection": "f9da304694f6f7b3fc18fd65a61cddd279984cedce16979858ebee32ad758208",
+    "evolution_results": "671d8090eef1f357b52b7ccaf17759aa08c335fa7e5051fd6515c6e7efcb1001",
+    "historical_native_manifest": "09edfc8ba8a2e8a1a0cb751a947fe2b891ecde74eadd972bb2dc7451e05da344",
+    "historical_m1_selection": "ef5c7f4384a6c3f5ae1afc1e6107f8736d03f1d01e62c3bb2d19eba6ea88f6dc",
+    "factory_input": "3b3d4d75684d9670d43a2d259e3366d7bcee371937018e05bc6cf662a4ec21a3",
+    "legacy_two_local_pairs": "826dc613a9e50a2df8863a2f813483e1276019c56b5e21cbbfff31b4603b0ee2",
+    "legacy_P01083_working": "22f4e3b8ab977c73222be2a6f04d520738c4a5f9c76069ebd282df11420ac3ac"
+  },
+  "engineering_release": false
+}

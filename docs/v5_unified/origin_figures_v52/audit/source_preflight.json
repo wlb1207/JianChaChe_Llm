@@ -1,0 +1,40 @@
+{
+  "engineering_release": false,
+  "tool": "validate_figure.py",
+  "backend": "Origin 2024 with PyMuPDF/FontTools",
+  "applicability": "Matplotlib settings and TIFF assumptions do not determine the requested Origin export contract.",
+  "static_findings": [
+    {
+      "id": "FONT-FAMILY",
+      "static_tool_level": "FAIL",
+      "observation": "No explicit publication-safe font family found in matplotlib rcParams",
+      "resolution": "The required SimSun, Times New Roman and STIXGeneral families are embedded and verified per PDF glyph."
+    },
+    {
+      "id": "FONT-SIZE",
+      "static_tool_level": "WARN",
+      "observation": "No explicit text sizes found; verify readability at final physical size",
+      "resolution": "Font sizes were measured in final PDF and SVG files."
+    },
+    {
+      "id": "EDITABLE-TEXT",
+      "static_tool_level": "FAIL",
+      "observation": "Missing editable-text settings",
+      "resolution": "SVG text nodes and embedded PDF text were compared character by character. The paths originate in Origin."
+    },
+    {
+      "id": "EXPORT-RASTER",
+      "static_tool_level": "WARN",
+      "observation": "PNG preview is present but no TIFF submission raster was found",
+      "resolution": "The specified production raster is 600 dpi PNG. TIFF is outside this delivery."
+    },
+    {
+      "id": "FINAL-WIDTH",
+      "static_tool_level": "WARN",
+      "observation": "No static final width detected; verify the target journal's current specification",
+      "resolution": "Physical width was read from each finished PDF and checked against SVG and PNG dimensions."
+    }
+  ],
+  "artifact_verification": "figure_checks.json",
+  "actual_file_controls_passed": true
+}

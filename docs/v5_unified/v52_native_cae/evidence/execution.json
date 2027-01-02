@@ -1,0 +1,75 @@
+{
+  "release": "18.0",
+  "build": "18.0",
+  "units": "mm-N-MPa-tonne-s",
+  "engineering_release": false,
+  "executed_jobs": 24,
+  "groups": {
+    "A": 12,
+    "B": 10,
+    "C": 2,
+    "D": 0
+  },
+  "smp_processes": 1,
+  "threads_per_process": 2,
+  "max_concurrent_jobs": 1,
+  "launcher_max": 1,
+  "worker_max": 1,
+  "other_mapdl_jobs": 0,
+  "active_native_processes_at_end": 0,
+  "samples": 5268,
+  "min_free_mib": 1552,
+  "observed_physical_memory_mib": 14188.05859375,
+  "earliest_start_utc": "2027-01-02T04:15:32.554295+00:00",
+  "last_exit_utc": "2027-01-02T07:48:52.821990+00:00",
+  "total_solver_wall_s": 11404.236438300002,
+  "active_mapdl_at_start": 0,
+  "simulation_drive": "E",
+  "scratch_keys": [
+    "ANSYS_SCRATCH",
+    "ANSYS_TMP",
+    "TEMP",
+    "TMP",
+    "TMPDIR"
+  ],
+  "scratch_drive": "E",
+  "nonoverlap_verified": true,
+  "final_poll_parent_lookup_lost_same_worker": [
+    "v5_b12_B_direct"
+  ],
+  "exit_failures": 0,
+  "errors": 0,
+  "warnings": {
+    "RANGE": 876,
+    "PRETS179_FIXED": 10
+  },
+  "reviewed_warnings": 886,
+  "unclassified_warnings": 0,
+  "residual_job_locks": 0,
+  "boundary_checks_utc": "2027-01-02T08:04:12.674570+00:00",
+  "existing_editor_processes_terminated": 0,
+  "other_native_tools_started": false,
+  "executable_sha256": "309742f7c7b44f66d15c13bfd7ae3ff237924529f3d74ce226466d9fa44855dc",
+  "manifest_sha256": "76255cb989c2cba5c5f03880e94e11bd70cb34b5d69b3dea970c8408e083ae2f",
+  "archives": {
+    "files": 88,
+    "bytes": 23135977472,
+    "archive_volume": "WLB",
+    "verified_readbacks": 88,
+    "case_unconfirmed": 0,
+    "case_pending": 0,
+    "pending": 0,
+    "wlb": true,
+    "min_mib": 16,
+    "completed_start": 1073,
+    "completed_end": 1161,
+    "file_type_counts": {
+      ".esav": 22,
+      ".rst": 46,
+      ".full": 10,
+      ".r001": 10
+    },
+    "final_binary_rehash": true,
+    "engineering_release": false
+  }
+}

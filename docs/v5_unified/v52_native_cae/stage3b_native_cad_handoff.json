@@ -1,0 +1,495 @@
+{
+  "schema": "V5.2-3A-to-3B-1",
+  "units": "mm-N-MPa-tonne-s",
+  "solver": "ANSYS 18.0",
+  "engineering_release": false,
+  "native_cad_verified": false,
+  "native_occt_verified": false,
+  "graph_hash_method": "ansys_compiler.seal(Level3Graph asdict), SHA-256, canonical JSON UTF-8",
+  "deferred": {
+    "case_id": "V5-B08",
+    "source_version": "V5.2",
+    "selection_json_pointer": "/candidates/0/level3_graph",
+    "structural_graph_sha256": "aaa5c01f0ec8d50abbaaf7b8a1d7f1443a1ccc9ed925a77fef48267a75073cc3",
+    "reason": {
+      "check": "mechanics_audit._check_frame_materials",
+      "reason": "unverified frame grade",
+      "exception": "ValueError",
+      "restricted_to": "Q355B",
+      "out_of_scope_grade": "Q460C",
+      "zone": "root_truss",
+      "engineering_release": false
+    },
+    "status": "BLOCKED_UNVERIFIED_FRAME_GRADE",
+    "executed": false,
+    "native_fea_verified": false,
+    "engineering_release": false
+  },
+  "cases": [
+    {
+      "case_id": "V5-B08",
+      "selection_document": "stage3_v52_native_selection.json",
+      "selection_sha256_lf": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+      "selection_digest": "dcd0b9c79030ed7de3cc4f0a849b0a7013b331fc3a42c6e92b639ba08a164bfa",
+      "selection_json_pointer": "/candidates/0/compatible_fallback/level3_graph",
+      "source_version": "V5.1",
+      "graph_selection_sha256": "f115adf01fb25dbddc1e58e76b79d3d20d659efcf3efd5a6fdcb65100d8295f7",
+      "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae",
+      "physics_sha256": "74046fc109c025b3d06802ccf2106dc162287488d1def2fd00af0c9f48ee619b",
+      "analysis_input_sha256": "cd0ea6806a7b82b9b19c23e0e467eb6318f924895625ad94e47ac380e5a484e8",
+      "norm_contract_sha256": "9c046547b36d00aa18a621decf92c877932ed958d865cb6d97c72581eeac756e",
+      "original_apdl_sha256": "35f84427f9eb15a40fe3488d065f66be9cc552670265a6598f5ccb66febe5c78",
+      "executed_apdl_sha256": "4e72fb6c844cdf573a2592dfccf5e0df7efa1fe841266964ec367a0524be2591",
+      "static_rst_sha256": "34ee5dfa910c7c1a97493e1a471602c35e7890ea5db4039a6b7112d1e4752afe",
+      "framing_mode": "fish_belly",
+      "web_topology": [
+        "warren",
+        "warren",
+        "warren"
+      ],
+      "span_mm": 40050.0,
+      "rail_positions_mm": [
+        -10502.0,
+        0.0,
+        10502.0
+      ],
+      "beam_grade": "Q355B",
+      "beam_count": 884,
+      "node_count": 632,
+      "states": 216,
+      "framing_precheck": "PASS",
+      "critical_static_sets": [
+        {
+          "case_id": "V5-B08",
+          "set": 28,
+          "load_state": "0/DW+1S-1",
+          "reasons": [
+            "live_arm tare",
+            "live_bay tare"
+          ],
+          "nodes": 632,
+          "native_field_sha256": "3ddf04296756db7bd72853699c5bddc34d688fd8eb7aa516d3bb6f1091f3b23a",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B08",
+          "set": 65,
+          "load_state": "0/105LC6LW+1S-1",
+          "reasons": [
+            "live_arm",
+            "live_bay"
+          ],
+          "nodes": 632,
+          "native_field_sha256": "67c56492091652518ceeb36e4486282ed69307bbecc60d17e9833aac6096060c",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B08",
+          "set": 125,
+          "load_state": "0.4/105LC6LW-1S-1",
+          "reasons": [
+            "stress"
+          ],
+          "nodes": 632,
+          "native_field_sha256": "3ee34870ceb7d2de7b758f14450ce739c3cb40973d2cc277551d7604b63bf26b",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B08",
+          "set": 190,
+          "load_state": "-0.4/105ASYNC-1",
+          "reasons": [
+            "native USUM_mm",
+            "largest paired vector difference"
+          ],
+          "nodes": 632,
+          "native_field_sha256": "3100c8686662a0db9c9a7e0684232193158bd33389a076bc195efddb3e6f91f6",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B08",
+          "set": 197,
+          "load_state": "-0.4/105LC6LW-1S-1",
+          "reasons": [
+            "native UY_mm"
+          ],
+          "nodes": 632,
+          "native_field_sha256": "a9cdae2d59e7394ea27e20c925f998e8e35c1cae0b4117614b7c0cdf73eb41c1",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B08",
+          "set": 215,
+          "load_state": "-0.4/105LC6LW+1S+1",
+          "reasons": [
+            "buckling"
+          ],
+          "nodes": 632,
+          "native_field_sha256": "b05c2e97c0f9bb921fd7b900326e01ed44104588408f331b532f9daba85d6ecf",
+          "engineering_release": false
+        }
+      ],
+      "critical_field_file": "deformed_clearance/critical_fields.csv",
+      "obstruction_survey": [],
+      "native_minimum_loaded_clearance_mm": null,
+      "obstacle_evaluated": false,
+      "dynamic_travel_sweep_covered": false,
+      "offline_cad_ir": {
+        "status": "PASS",
+        "errors": [],
+        "unique_parts": 266,
+        "instances": 2492,
+        "mass_kg": 14156.553398,
+        "manifest_sha256": "61403d4b3341441cc7740b2aa841686c992dd11879ec0756c16748e937f7170f",
+        "cut_list_sha256": "e0778a292ddca9ba299a47c8f2839617c0d09f9e267d278e6ef27c086d9e0997",
+        "engineering_release": false
+      },
+      "native_mass_kg": 14156.55339788392,
+      "native_peak_abs_UY_mm": 42.01125806578396,
+      "native_peak_stress_mpa": 167.76728600809906,
+      "native_lambda_cr": 7.201890701929426,
+      "native_walking_f1_hz": 0.34983000115621005,
+      "native_braking_f1_hz": 0.840201182507957,
+      "native_screen_subset": {
+        "measurements": {
+          "walking_frequency_hz": 0.34983000115621005,
+          "walking_floor_hz": 0.28,
+          "walking_margin_hz": 0.06983000115621002,
+          "live_arm_ratio": 0.7838704030389201,
+          "live_bay_ratio": 0.13060011877395433,
+          "stress_mpa": 167.76728600809906,
+          "peak_util": 0.7259510428736438,
+          "lambda_cr": 7.201890701929426,
+          "min_seat_kn": 12.543215779045818,
+          "min_rail_kn": 25.091795668976175
+        },
+        "indicators": {
+          "walking_floor": true,
+          "arm": true,
+          "bay": true,
+          "stress": true,
+          "strength": true,
+          "buckling": true,
+          "seat": true,
+          "rail": true
+        },
+        "failed": [],
+        "complete_product_assessment": false,
+        "engineering_release": false
+      },
+      "disposition": {
+        "analysis_complete": true,
+        "same_graph_for_geometry_replay": true,
+        "screened_subset_pass": true,
+        "calculation_gaps": [],
+        "geometry_review_only": true,
+        "product_approval": false,
+        "automatic_substitution_allowed": false,
+        "baseline_unchanged": true,
+        "engineering_release": false,
+        "note": "当前测绘清单为空。仅复核选定图版本，须补实测障碍后再判断现场净距。"
+      },
+      "modal_diagnostic": [
+        {
+          "case_id": "V5-B08",
+          "boundary": "walking",
+          "py_original_hz": 0.3581793406865225,
+          "py_plus_signed_kg_hz": 0.3487551262279074,
+          "native_RATED_pstress_on_hz": 0.34983000115621005,
+          "py_kg_shift_hz": -0.009424214458615132,
+          "native_minus_modified_python_hz": 0.0010748749283026604,
+          "native_minus_original_python_hz": -0.008349339530312472,
+          "total_error_pct": -2.3310500025795156,
+          "kg_substitution_pp": -2.63114406334875,
+          "remaining_pp": 0.3000940607692356,
+          "mac_native_vs_original": 0.9999809636479885,
+          "mac_native_vs_modified": 0.9999992963101191,
+          "native_vs_modified_pct": 0.3082033345081836,
+          "modified_eigen_residual": 3.621878450339626e-08,
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B08",
+          "boundary": "braking",
+          "py_original_hz": 0.8468571451159057,
+          "py_plus_signed_kg_hz": 0.837985031214384,
+          "native_RATED_pstress_on_hz": 0.840201182507957,
+          "py_kg_shift_hz": -0.008872113901521761,
+          "native_minus_modified_python_hz": 0.0022161512935729988,
+          "native_minus_original_python_hz": -0.006655962607948762,
+          "total_error_pct": -0.7859604947937027,
+          "kg_substitution_pp": -1.0476517737011564,
+          "remaining_pp": 0.26169127890745775,
+          "mac_native_vs_original": 0.9998979286047661,
+          "mac_native_vs_modified": 0.9999986088903201,
+          "native_vs_modified_pct": 0.26446191889148984,
+          "modified_eigen_residual": 6.941677827325414e-09,
+          "engineering_release": false
+        }
+      ],
+      "native_modal_120_mass_fractions": {
+        "braking": {
+          "X": 0.897234,
+          "Y": 0.989863,
+          "Z": 0.900687
+        },
+        "walking": {
+          "X": 0.897014,
+          "Y": 0.989794,
+          "Z": 0.967613
+        }
+      },
+      "native_live_arm_mm": 22.865499656645298,
+      "native_live_bay_mm": 1.7144530592050855,
+      "static_min_clearance_mm": null,
+      "min_obstacle_margin_mm": null,
+      "native_fea_verified": true,
+      "native_fea_scope": "static, linear prestress buckling, constrained prestressed modes",
+      "native_cad_verified": false,
+      "native_occt_verified": false,
+      "engineering_release": false,
+      "units": "mm-N-MPa-tonne-s"
+    },
+    {
+      "case_id": "V5-B07",
+      "selection_document": "stage3_v52_native_selection.json",
+      "selection_sha256_lf": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+      "selection_digest": "dcd0b9c79030ed7de3cc4f0a849b0a7013b331fc3a42c6e92b639ba08a164bfa",
+      "selection_json_pointer": "/candidates/1/level3_graph",
+      "source_version": "V5.1",
+      "graph_selection_sha256": "8bbb7c84f3920a93796f721969a72e7637daa6a3573eba24bbc22e665defd3b3",
+      "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+      "physics_sha256": "728b75585e3f2676be060f6a0460212cdbff1117607fd702264bf726e29d9882",
+      "analysis_input_sha256": "e97d7de93343eb0e01a8bd01a8d05a6bea0ca19b9fdd305e9ce086307bf28370",
+      "norm_contract_sha256": "f2f302842d0a445b08019f9ea8990846198325e8349e342a5c6ab0433f8af967",
+      "original_apdl_sha256": "100540d1671349cc23bf6400035a2c8a49590b097288e5054d3fe68f9f11a833",
+      "executed_apdl_sha256": "665426073a8eaceb351d52103f50e9b5179464eb52e89547e530a30685577b23",
+      "static_rst_sha256": "8e28d55ff33fc0f50268bea738ad064a9b64c83ab020d51f8ea09eff570540b7",
+      "framing_mode": "uniform",
+      "web_topology": [
+        "warren",
+        "x_brace",
+        "warren"
+      ],
+      "span_mm": 37450.0,
+      "rail_positions_mm": [
+        -9184.0,
+        0.0,
+        9184.0
+      ],
+      "beam_grade": "Q355B",
+      "beam_count": 773,
+      "node_count": 554,
+      "states": 216,
+      "framing_precheck": "PASS",
+      "critical_static_sets": [
+        {
+          "case_id": "V5-B07",
+          "set": 12,
+          "load_state": "0/DW-1S-1",
+          "reasons": [
+            "live_arm tare",
+            "live_bay tare"
+          ],
+          "nodes": 554,
+          "native_field_sha256": "bbb21da3e89b304ed687c82cf62588710df73c9607c3017c5e5db8f83b7bf5c4",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B07",
+          "set": 53,
+          "load_state": "0/105LC6LW-1S-1",
+          "reasons": [
+            "live_arm",
+            "live_bay"
+          ],
+          "nodes": 554,
+          "native_field_sha256": "6cb860ef1bbf293cbf5908e10ad21e64630aa244c8815ab6b44aa18c35174e25",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B07",
+          "set": 190,
+          "load_state": "-0.4/105ASYNC-1",
+          "reasons": [
+            "native USUM_mm",
+            "largest paired vector difference"
+          ],
+          "nodes": 554,
+          "native_field_sha256": "83bfb493abef6ee116ed79c67e7e07c03f686da9ea7e79e767590adb00d306d2",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B07",
+          "set": 197,
+          "load_state": "-0.4/105LC6LW-1S-1",
+          "reasons": [
+            "native UY_mm",
+            "stress"
+          ],
+          "nodes": 554,
+          "native_field_sha256": "19ef6f687032c182677a4adaa5a0c34fefe78bcab8f91184b603bfc0e16cafea",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B07",
+          "set": 215,
+          "load_state": "-0.4/105LC6LW+1S+1",
+          "reasons": [
+            "buckling"
+          ],
+          "nodes": 554,
+          "native_field_sha256": "3378be6652f9ae74cbf5ece2dd1fd70586e95cf6047e33dfafd601e9441ef801",
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B07",
+          "set": 216,
+          "load_state": "-0.4/105LC6RW+1S+1",
+          "reasons": [
+            "obstacle V5-B07-cable"
+          ],
+          "nodes": 554,
+          "native_field_sha256": "814bc46dc8f1a84f7f89e62ff6b0b3d1de79c1bc4e8c0fa84b68f990b5cf928b",
+          "engineering_release": false
+        }
+      ],
+      "critical_field_file": "deformed_clearance/critical_fields.csv",
+      "obstruction_survey": [
+        {
+          "name": "V5-B07-cable",
+          "zone": "right_tower_under",
+          "x_min_mm": 20164.0,
+          "x_max_mm": 20384.0,
+          "y_min_mm": 2502,
+          "y_max_mm": 2822,
+          "z_min_mm": 610.0,
+          "z_max_mm": 720.0,
+          "clearance_margin_mm": 60.0
+        }
+      ],
+      "native_minimum_loaded_clearance_mm": 181.80790508576112,
+      "obstacle_evaluated": true,
+      "dynamic_travel_sweep_covered": false,
+      "offline_cad_ir": {
+        "status": "PASS",
+        "errors": [],
+        "unique_parts": 256,
+        "instances": 2348,
+        "mass_kg": 11525.846376,
+        "manifest_sha256": "13f892c01a2b31ea64aa7395c96497e526daaa9c091ef22ba5e6d1e1822e50d0",
+        "cut_list_sha256": "5099dee75ae4a34831851b2cae6b63befff107abc0563b617663bdc2cb07d27d",
+        "engineering_release": false
+      },
+      "native_mass_kg": 11525.8463754385,
+      "native_peak_abs_UY_mm": 53.3082642514865,
+      "native_peak_stress_mpa": 191.46259492320593,
+      "native_lambda_cr": 5.912057977458553,
+      "native_walking_f1_hz": 0.37390443195891415,
+      "native_braking_f1_hz": 0.7947288414017053,
+      "native_screen_subset": {
+        "measurements": {
+          "walking_frequency_hz": 0.37390443195891415,
+          "walking_floor_hz": 0.38,
+          "walking_margin_hz": -0.006095568041085853,
+          "live_arm_ratio": 0.9953678463094927,
+          "live_bay_ratio": 0.3195056481429344,
+          "stress_mpa": 191.46259492320593,
+          "peak_util": 0.8284837512903762,
+          "lambda_cr": 5.912057977458553,
+          "min_seat_kn": 10.456574968604217,
+          "min_rail_kn": 21.11981159375629
+        },
+        "indicators": {
+          "walking_floor": false,
+          "arm": true,
+          "bay": true,
+          "stress": true,
+          "strength": true,
+          "buckling": true,
+          "seat": true,
+          "rail": true
+        },
+        "failed": [
+          "walking_floor"
+        ],
+        "complete_product_assessment": false,
+        "engineering_release": false
+      },
+      "disposition": {
+        "analysis_complete": true,
+        "same_graph_for_geometry_replay": true,
+        "screened_subset_pass": false,
+        "calculation_gaps": [
+          "walking_floor"
+        ],
+        "geometry_review_only": true,
+        "product_approval": false,
+        "automatic_substitution_allowed": false,
+        "baseline_unchanged": true,
+        "engineering_release": false,
+        "note": "原生行走基频低于项目筛选线。保留该图做几何复核，频率问题须单独闭合，结构变更后重算。"
+      },
+      "modal_diagnostic": [
+        {
+          "case_id": "V5-B07",
+          "boundary": "walking",
+          "py_original_hz": 0.38519529293825505,
+          "py_plus_signed_kg_hz": 0.3727058334793345,
+          "native_RATED_pstress_on_hz": 0.37390443195891415,
+          "py_kg_shift_hz": -0.012489459458920549,
+          "native_minus_modified_python_hz": 0.001198598479579649,
+          "native_minus_original_python_hz": -0.0112908609793409,
+          "total_error_pct": -2.9312042972318375,
+          "kg_substitution_pp": -3.242370737101024,
+          "remaining_pp": 0.31116643986918563,
+          "mac_native_vs_original": 0.9999156032277091,
+          "mac_native_vs_modified": 0.9999991359101258,
+          "native_vs_modified_pct": 0.32159369988666864,
+          "modified_eigen_residual": 2.8320691487337372e-08,
+          "engineering_release": false
+        },
+        {
+          "case_id": "V5-B07",
+          "boundary": "braking",
+          "py_original_hz": 0.8039361394933104,
+          "py_plus_signed_kg_hz": 0.7920839472383139,
+          "native_RATED_pstress_on_hz": 0.7947288414017053,
+          "py_kg_shift_hz": -0.011852192254996563,
+          "native_minus_modified_python_hz": 0.0026448941633914202,
+          "native_minus_original_python_hz": -0.009207298091605143,
+          "total_error_pct": -1.1452772974490433,
+          "kg_substitution_pp": -1.4742703646170872,
+          "remaining_pp": 0.32899306716804566,
+          "mac_native_vs_original": 0.9997275073294892,
+          "mac_native_vs_modified": 0.9999992191503876,
+          "native_vs_modified_pct": 0.33391589017970347,
+          "modified_eigen_residual": 8.050631796801528e-09,
+          "engineering_release": false
+        }
+      ],
+      "native_modal_120_mass_fractions": {
+        "braking": {
+          "X": 0.863695,
+          "Y": 0.998466,
+          "Z": 0.872024
+        },
+        "walking": {
+          "X": 0.8636,
+          "Y": 0.998456,
+          "Z": 0.956485
+        }
+      },
+      "native_live_arm_mm": 28.601895063703275,
+      "native_live_bay_mm": 3.667924840680887,
+      "static_min_clearance_mm": 200.0,
+      "min_obstacle_margin_mm": 121.80790508576112,
+      "native_fea_verified": true,
+      "native_fea_scope": "static, linear prestress buckling, constrained prestressed modes",
+      "native_cad_verified": false,
+      "native_occt_verified": false,
+      "engineering_release": false,
+      "units": "mm-N-MPa-tonne-s"
+    }
+  ]
+}

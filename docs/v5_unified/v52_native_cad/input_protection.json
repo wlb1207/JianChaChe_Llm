@@ -1,0 +1,66 @@
+{
+  "hand_off_raw_sha256": "bdbaac1a1399ac901be39e94774b55d370a278369806bd6a45487019654d5cc5",
+  "selection_raw_sha256": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+  "graphs": [
+    {
+      "case_id": "V5-B08",
+      "pointer": "/candidates/0/compatible_fallback/level3_graph",
+      "structural_graph_sha256": "bdcceb95a404b7f133f158fc5c7f481dd6df8c1e3894ce6a1ec50dd1926e8bae",
+      "engineering_release": false
+    },
+    {
+      "case_id": "V5-B07",
+      "pointer": "/candidates/1/level3_graph",
+      "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+      "engineering_release": false
+    }
+  ],
+  "manifests": {
+    "v52_live": {
+      "total": 45,
+      "verified": 45,
+      "sha256": "3c8144b19380d1377d0ee435bda6160e7b17f6cba2a08baee02f63a4ab1f5e64"
+    },
+    "v52_native_cae": {
+      "total": 256,
+      "verified": 256,
+      "sha256": "d8bc445187c8e423991893d2f01dd82dfc7f65ed512b40bd17f72dfb85ae53cc"
+    },
+    "native_cad": {
+      "total": 91,
+      "verified": 91,
+      "sha256": "55b2eb14a35f7597799f6271e421aea6ba6096ae36e7ad0390e1816c1a5ced9a"
+    }
+  },
+  "engineering_release": false,
+  "checks": {
+    "development": {
+      "files": 736,
+      "final": 736,
+      "changed": 0,
+      "initial_sha256": "8b6098e479ffa7b37f9c2094eab5e2af5e9673cb9915d82cec3f76d84ba3bece",
+      "final_sha256": "8b6098e479ffa7b37f9c2094eab5e2af5e9673cb9915d82cec3f76d84ba3bece"
+    },
+    "legacy_scripts": {
+      "files": 8,
+      "final": 8,
+      "changed": 0,
+      "initial_sha256": "721602b482f92ea6eb86dcf9478269824d73474400ee71e88c1ca479becdbdbb",
+      "final_sha256": "721602b482f92ea6eb86dcf9478269824d73474400ee71e88c1ca479becdbdbb"
+    },
+    "lock": {
+      "files": 371,
+      "final": 371,
+      "changed": 0,
+      "initial_sha256": "b6574994b66d3aebd2e7c41e892902c6e97e40f47674769eacce5267cc8f1016",
+      "final_sha256": "b6574994b66d3aebd2e7c41e892902c6e97e40f47674769eacce5267cc8f1016"
+    },
+    "sealed": {
+      "files": 306,
+      "final": 306,
+      "changed": 0,
+      "initial_sha256": "526711584abd40158b7bf34871d39724d10267230adc5ab7d2ef4bbb59a8a6f4",
+      "final_sha256": "526711584abd40158b7bf34871d39724d10267230adc5ab7d2ef4bbb59a8a6f4"
+    }
+  }
+}

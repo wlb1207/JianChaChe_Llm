@@ -1,4 +1,5 @@
 <UserControl x:Class="LlmWpfPrototype.Views.L4Workbench"
+             xmlns:v52="clr-namespace:LlmWpfPrototype.Views"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="#F1F5F9" FontFamily="Microsoft YaHei UI" Foreground="#183450" FontSize="13"
@@ -163,12 +164,25 @@
         </Border>
         <Border DockPanel.Dock="Top" Background="White" Padding="16,6" BorderBrush="#DBE5EE" BorderThickness="0,0,0,1">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Margin="10,0,6,0" Text="{Binding NormReview.State}" FontWeight="SemiBold"
-                           Foreground="{Binding NormReview.StateColor}"/>
-                <UniformGrid HorizontalAlignment="Left" Columns="3">
+                <TextBlock x:Name="PageReviewState" DockPanel.Dock="Right" Margin="10,0,6,0" FontWeight="SemiBold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                            <Setter Property="Text" Value="{Binding NormReview.State}"/>
+                            <Setter Property="Foreground" Value="{Binding NormReview.StateColor}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=V5Page}" Value="True">
+                                    <Setter Property="Text" Value="{Binding V5ReviewState}"/>
+                                    <Setter Property="Foreground" Value="{Binding V5ReviewInk}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <UniformGrid HorizontalAlignment="Left" Columns="4">
                     <RadioButton x:Name="DesignPage" Style="{StaticResource PageChoice}" Content="断面与方案" IsChecked="True" Checked="Page_Checked"/>
                     <RadioButton x:Name="NormPage" Style="{StaticResource PageChoice}" Content="规范仲裁 · 18 套" Checked="Page_Checked"/>
                     <RadioButton x:Name="ProductionPage" Style="{StaticResource PageChoice}" Content="制造与出厂校核" Checked="Page_Checked"/>
+                    <RadioButton x:Name="V5Page" Style="{StaticResource PageChoice}" Content="V5.2 智能设计" Checked="Page_Checked"/>
                 </UniformGrid>
             </DockPanel>
         </Border>
@@ -912,6 +926,8 @@
                     </Border>
                 </StackPanel>
             </Grid>
+            <v52:V52Panel x:Name="V5Panel"
+                          Visibility="{Binding IsChecked, ElementName=V5Page, Converter={StaticResource VisibleWhen}}"/>
             <StackPanel x:Name="ProductionPanel" IsEnabled="{Binding Idle}"
                         Visibility="{Binding IsChecked, ElementName=ProductionPage, Converter={StaticResource VisibleWhen}}">
                 <Border Style="{StaticResource Card}">

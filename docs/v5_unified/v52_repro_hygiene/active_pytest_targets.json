@@ -1,0 +1,584 @@
+{
+  "schema": "V5.2-REGRESSION-SCOPE-1",
+  "engineering_release": false,
+  "source": "docs/v5_unified/final_regression_audit.json",
+  "audit_head": "ead3ff333c8b3795f5432fdf357953b85d5c4248",
+  "inventory_head": "f9c77b33a152c00d4bccdb11259d867340a357b1",
+  "baseline": {
+    "files": 43,
+    "total": 1925,
+    "passed": 1852,
+    "failed": 32,
+    "errors": 41,
+    "skipped": 0
+  },
+  "baseline_active_count": 1858,
+  "baseline_frozen_count": 67,
+  "required_pass_fraction": 1,
+  "revision_meaning": "Historical test or evidence lineage, not a claim that the revision alone reconstructs external files. benchmark_head is an explicit HEAD pin.",
+  "active_pytest_targets": [
+    "IntelligentDesignEngine/tests/test_elevation_v1.py",
+    "IntelligentDesignEngine/tests/test_l4_benchmark.py",
+    "IntelligentDesignEngine/tests/test_l4_causal.py",
+    "IntelligentDesignEngine/tests/test_l4_delivery.py",
+    "IntelligentDesignEngine/tests/test_l4_dxf.py",
+    "IntelligentDesignEngine/tests/test_l4_physics.py",
+    "IntelligentDesignEngine/tests/test_l4_steering.py",
+    "IntelligentDesignEngine/tests/test_l4_surrogate.py",
+    "IntelligentDesignEngine/tests/test_l4_v43_cross10.py",
+    "IntelligentDesignEngine/tests/test_l4_v43_steering16.py",
+    "IntelligentDesignEngine/tests/test_l4_wave2_llm_runners.py",
+    "IntelligentDesignEngine/tests/test_m1_governance.py",
+    "IntelligentDesignEngine/tests/test_m1_physics.py",
+    "IntelligentDesignEngine/tests/test_m2_core.py",
+    "IntelligentDesignEngine/tests/test_m2_vision.py",
+    "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py",
+    "IntelligentDesignEngine/tests/test_m3_blind.py",
+    "IntelligentDesignEngine/tests/test_m3_nlp_nego.py",
+    "IntelligentDesignEngine/tests/test_m4_cad_sw.py",
+    "IntelligentDesignEngine/tests/test_m4_facade.py",
+    "IntelligentDesignEngine/tests/test_m4_submodel.py",
+    "IntelligentDesignEngine/tests/test_m4_submodel_v4.py",
+    "IntelligentDesignEngine/tests/test_mfg.py",
+    "IntelligentDesignEngine/tests/test_mfg_cad_v2.py",
+    "IntelligentDesignEngine/tests/test_origin_step3.py",
+    "IntelligentDesignEngine/tests/test_p1_deep_span.py",
+    "IntelligentDesignEngine/tests/test_p2_pareto_and_gp.py",
+    "IntelligentDesignEngine/tests/test_p3_agent_and_memory.py",
+    "IntelligentDesignEngine/tests/test_p4_flagship_and_stats.py",
+    "IntelligentDesignEngine/tests/test_r1_ssot_geom_fea.py",
+    "IntelligentDesignEngine/tests/test_r2_flagships.py",
+    "IntelligentDesignEngine/tests/test_stage_a_unified.py",
+    "IntelligentDesignEngine/tests/test_step2_intelligence.py",
+    "IntelligentDesignEngine/tests/test_step2a_cognition.py",
+    "IntelligentDesignEngine/tests/test_step2b_closed_loop.py",
+    "IntelligentDesignEngine/tests/test_step2c_delivery.py",
+    "IntelligentDesignEngine/tests/test_step3_benchmark.py",
+    "IntelligentDesignEngine/tests/test_step3b_agent.py",
+    "IntelligentDesignEngine/tests/test_unified_step1.py",
+    "IntelligentDesignEngine/tests/test_v4_norms.py",
+    "IntelligentDesignEngine/tests/test_v5_evolution.py",
+    "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py",
+    "IntelligentDesignEngine/tests/test_v5_negotiation.py",
+    "IntelligentDesignEngine/tests/test_v52_mechanics_and_hygiene.py"
+  ],
+  "full_active_files": [
+    "IntelligentDesignEngine/tests/test_elevation_v1.py",
+    "IntelligentDesignEngine/tests/test_l4_causal.py",
+    "IntelligentDesignEngine/tests/test_l4_delivery.py",
+    "IntelligentDesignEngine/tests/test_l4_dxf.py",
+    "IntelligentDesignEngine/tests/test_l4_physics.py",
+    "IntelligentDesignEngine/tests/test_l4_steering.py",
+    "IntelligentDesignEngine/tests/test_l4_surrogate.py",
+    "IntelligentDesignEngine/tests/test_l4_v43_cross10.py",
+    "IntelligentDesignEngine/tests/test_l4_v43_steering16.py",
+    "IntelligentDesignEngine/tests/test_l4_wave2_llm_runners.py",
+    "IntelligentDesignEngine/tests/test_m1_governance.py",
+    "IntelligentDesignEngine/tests/test_m1_physics.py",
+    "IntelligentDesignEngine/tests/test_m2_core.py",
+    "IntelligentDesignEngine/tests/test_m2_vision.py",
+    "IntelligentDesignEngine/tests/test_m3_nlp_nego.py",
+    "IntelligentDesignEngine/tests/test_m4_cad_sw.py",
+    "IntelligentDesignEngine/tests/test_m4_facade.py",
+    "IntelligentDesignEngine/tests/test_m4_submodel.py",
+    "IntelligentDesignEngine/tests/test_m4_submodel_v4.py",
+    "IntelligentDesignEngine/tests/test_mfg.py",
+    "IntelligentDesignEngine/tests/test_mfg_cad_v2.py",
+    "IntelligentDesignEngine/tests/test_origin_step3.py",
+    "IntelligentDesignEngine/tests/test_p1_deep_span.py",
+    "IntelligentDesignEngine/tests/test_p2_pareto_and_gp.py",
+    "IntelligentDesignEngine/tests/test_p3_agent_and_memory.py",
+    "IntelligentDesignEngine/tests/test_p4_flagship_and_stats.py",
+    "IntelligentDesignEngine/tests/test_step2a_cognition.py",
+    "IntelligentDesignEngine/tests/test_step2b_closed_loop.py",
+    "IntelligentDesignEngine/tests/test_step3b_agent.py",
+    "IntelligentDesignEngine/tests/test_v4_norms.py",
+    "IntelligentDesignEngine/tests/test_v5_evolution.py",
+    "IntelligentDesignEngine/tests/test_v5_grammar_obstacle.py",
+    "IntelligentDesignEngine/tests/test_v5_negotiation.py",
+    "IntelligentDesignEngine/tests/test_v52_mechanics_and_hygiene.py"
+  ],
+  "files_with_frozen_nodes": [
+    "IntelligentDesignEngine/tests/test_l4_benchmark.py",
+    "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py",
+    "IntelligentDesignEngine/tests/test_m3_blind.py",
+    "IntelligentDesignEngine/tests/test_r1_ssot_geom_fea.py",
+    "IntelligentDesignEngine/tests/test_r2_flagships.py",
+    "IntelligentDesignEngine/tests/test_stage_a_unified.py",
+    "IntelligentDesignEngine/tests/test_step2_intelligence.py",
+    "IntelligentDesignEngine/tests/test_step2c_delivery.py",
+    "IntelligentDesignEngine/tests/test_step3_benchmark.py",
+    "IntelligentDesignEngine/tests/test_unified_step1.py"
+  ],
+  "isolate_first": [
+    "IntelligentDesignEngine/tests/test_l4_steering.py::test_zero_heavy_imports_and_vendor_neutrality"
+  ],
+  "post_commit_diff_nodes": [
+    "IntelligentDesignEngine/tests/test_p1_deep_span.py::NativeVerification::test_offline_native_and_cad_replay",
+    "IntelligentDesignEngine/tests/test_p2_pareto_and_gp.py::ResidualTests::test_full_offline",
+    "IntelligentDesignEngine/tests/test_p3_agent_and_memory.py::WorkflowTests::test_full_replay",
+    "IntelligentDesignEngine/tests/test_p4_flagship_and_stats.py::P4Checks::test_offline",
+    "IntelligentDesignEngine/tests/test_step3b_agent.py::TestAgent::test_protected_baseline"
+  ],
+  "additional_active_glob": "IntelligentDesignEngine/tests/test_v52*.py",
+  "retained_issues": [
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_steering.py::test_zero_heavy_imports_and_vendor_neutrality",
+      "category": "module_isolation",
+      "revision": "f9c77b3",
+      "reason": "独立进程复核导入顺序，历史单跑通过。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_p1_deep_span.py::NativeVerification::test_offline_native_and_cad_replay",
+      "category": "tracked_diff",
+      "revision": "f9c77b3",
+      "reason": "保留为活跃门禁。上轮存在已跟踪差异，提交后必须验证干净基线并实跑本节点。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_p2_pareto_and_gp.py::ResidualTests::test_full_offline",
+      "category": "tracked_diff",
+      "revision": "f9c77b3",
+      "reason": "保留为活跃门禁。上轮存在已跟踪差异，提交后必须验证干净基线并实跑本节点。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_p3_agent_and_memory.py::WorkflowTests::test_full_replay",
+      "category": "p3_child",
+      "revision": "f9c77b3",
+      "reason": "保留为活跃门禁。上轮存在已跟踪差异，提交后必须验证干净基线并实跑本节点。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_p4_flagship_and_stats.py::P4Checks::test_offline",
+      "category": "tracked_diff",
+      "revision": "f9c77b3",
+      "reason": "保留为活跃门禁。上轮存在已跟踪差异，提交后必须验证干净基线并实跑本节点。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step3b_agent.py::TestAgent::test_protected_baseline",
+      "category": "tracked_diff",
+      "revision": "f9c77b3",
+      "reason": "保留为活跃门禁。上轮存在已跟踪差异，提交后必须验证干净基线并实跑本节点。"
+    }
+  ],
+  "frozen_nodes": [
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_splice_operation_uses_real_station_and_moment",
+      "category": "transport_field",
+      "revision": "6ff3995 → 870dbca",
+      "reason": "原弯矩寻优夹具缺少 transport_cuts_mm 与四弦法兰。现行几何契约见 ADR。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_preregistration_regenerates_and_seals_all_arms",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_ledger_rejects_tampering_and_reordering",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_bridge_not_vehicle_slenderness_and_signed_offset",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_primitive_lowering_and_free_member_network",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_cohort_physical_disjointness_and_strata",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_all_mesh_and_envelope_contracts",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_seeded_reconstruction_without_solver",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_prefix_transfer_refusal_uses_only_the_original_rule_step",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_full_ledger_has_only_preregistered_charges",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_every_recipe_and_selected_outcome_is_request_bound",
+      "category": "registration",
+      "revision": "6ff3995 / b787360",
+      "reason": "旧预注册校验先于链检查。85 个源码绑定中 58 个匹配，27 个变化，另增 14 个文件。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_l4_benchmark.py::test_eight_steering_orders_are_compiled_and_bound",
+      "category": "stress_orders",
+      "revision": "6ff3995 / b787360",
+      "reason": "已序列化的八条指令与当前重建结果从索引 0 起不一致。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_wire_and_accounting",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_cross_source[0]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_cross_source[1]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_cross_source[2]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_cross_source[3]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_cross_source[4]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_cross_source[5]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_projection_and_governing_value[0]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_projection_and_governing_value[1]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_projection_and_governing_value[2]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_projection_and_governing_value[3]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_projection_and_governing_value[4]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_projection_and_governing_value[5]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_loop",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_lock_provenance[1]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_lock_provenance[2]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_lock_provenance[3]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_lock_provenance[4]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_blinding_and_state",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_raw_not_rewritten",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[0]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[1]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[2]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[3]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[4]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[5]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[6]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_perturbations[7]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_missing_and_boundaries",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_lock_first[0]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_lock_first[1]",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_seal_drift_fails_closed",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m2_vision_m3_nlp.py::test_no_unconditional_approval",
+      "category": "historical_png",
+      "revision": "ab7689b",
+      "reason": "公共夹具要求复现旧视觉 PNG。与独立 A3 命令的首帧 edge_ij 漂移分开计数。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_double_seal_and_preregistration",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_offline_verifier_contract",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_budget_hv_elapsed_and_live_prompt_integrity",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_independent_streaming_prefix_placebo_and_exact_statistics",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_four_native_records_bind_immutable_promotions_actual_broadband_and_stock_booleans",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_live_mutation_lineage_and_interruption_disclosure",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_master_ledger_reconciles_to_sealed_trials",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_postlock_uq_has_separate_hashes_and_no_native_substitution",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_external_probe_does_not_override_stability_or_select_the_ledger_champion",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_unbudgeted_slots_and_prospective_predictions_are_audited_separately",
+      "category": "blind_plan",
+      "revision": "ab7689b",
+      "reason": "历史 protocol_frozen.json 自校验通过，当前 graphs 与 sources 的稳定摘要已变化。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_m3_blind.py::test_physical_uq_matched_with_fresh_factors_and_actual_modal_response",
+      "category": "blind_nominal",
+      "revision": "ab7689b",
+      "reason": "旧不确定性分析固定的名义物理哈希与当前重建值不同。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_r1_ssot_geom_fea.py::test_serialized_occt_ledger_matches_fabrication",
+      "category": "old_geometry_path",
+      "revision": "6ff3995 / 8894011",
+      "reason": "R1 测试依赖 V5 外旧几何导出目录的 occt.json，审计时文件缺失。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_r2_flagships.py::test_flagship_tree_real_transport_ownership_and_cameras[fish-3234-4-2-7]",
+      "category": "r2_manifest",
+      "revision": "6ff3995 / 8894011",
+      "reason": "历史 R2 旗舰的物理、下料或 STEP 来源绑定拒绝当前清单。独立 V4-PROD 校验另列。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_r2_flagships.py::test_flagship_tree_real_transport_ownership_and_cameras[custom-2809-3-4-6]",
+      "category": "r2_manifest",
+      "revision": "6ff3995 / 8894011",
+      "reason": "历史 R2 旗舰的物理、下料或 STEP 来源绑定拒绝当前清单。独立 V4-PROD 校验另列。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_stage_a_unified.py::Evidence::test_seal_and_report",
+      "category": "source_seals",
+      "revision": "6acd7f0",
+      "reason": "阶段 A 源码摘要字典与当前内容不一致。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step2_intelligence.py::Physics::test_trial_agreement",
+      "category": "response_vector",
+      "revision": "c665f35",
+      "reason": "封存响应向量的 17 个分量均超出原 1e-6 容差。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step2_intelligence.py::Persistence::test_immunity",
+      "category": "immunity_seal",
+      "revision": "c665f35",
+      "reason": "旧 immunity.json 的封存摘要与重建记录不同。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step2_intelligence.py::Campaign::test_all_budgets",
+      "category": "missing_step2",
+      "revision": "c665f35",
+      "reason": "旧 Step 2 运行目录缺失 distinct/C04_0_0.json。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step2_intelligence.py::Campaign::test_seal",
+      "category": "missing_step2",
+      "revision": "c665f35",
+      "reason": "旧 Step 2 运行目录缺失 distinct/C04_0_0.json。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step2c_delivery.py::FatigueAndPublication::test_43_offline_reconstruction",
+      "category": "step2c_receipt",
+      "revision": "7cef70c",
+      "reason": "旧 P16 子模型回执与现行重算审计字节不一致。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_step3_benchmark.py::PublishedTests::test_offline_parity_zero_network_and_no_solver",
+      "category": "benchmark_head",
+      "revision": "7cef70cd7a417dffe32c9bd222f91223ab215f4c",
+      "reason": "旧基准显式要求该 HEAD 及干净差异，当前代码版本不同。"
+    },
+    {
+      "nodeid": "IntelligentDesignEngine/tests/test_unified_step1.py::UnifiedChecks::test_seals",
+      "category": "source_seals",
+      "revision": "6acd7f0",
+      "reason": "统一 Step 1 封存的源码哈希与当前不同。"
+    }
+  ],
+  "historical_offline": [
+    {
+      "targets": [
+        "3C",
+        "4A",
+        "4B"
+      ],
+      "revision": "52ee193aa9736e523d64b40e7413ef6bb6bf8c65",
+      "reason": "4D-1 绑定的 31 个源文件中有 14 个变化，首处为 MainWindow.xaml。"
+    },
+    {
+      "targets": [
+        "A3"
+      ],
+      "revision": "ab7689b",
+      "reason": "独立命令先报 edge_ij，六帧各多 16 边与 24 节点。"
+    }
+  ]
+}

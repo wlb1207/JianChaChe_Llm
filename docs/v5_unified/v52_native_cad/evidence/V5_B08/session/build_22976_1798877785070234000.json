@@ -1,0 +1,40 @@
+{
+  "after": [],
+  "before": [],
+  "connected_utc": "2027-01-02T08:16:48.265472+00:00",
+  "ended_utc": "2027-01-02T08:50:26.891441+00:00",
+  "engineering_release": false,
+  "events": "@EVIDENCE/evidence/V5_B08/session/build_22976_1798877785070234000.jsonl",
+  "events_sha256": "665ca30fdcb8c1d95dc45273d031a395abc8f569b0bee0f57442258240e38d01",
+  "exit_app_returned": true,
+  "exit_code": 0,
+  "finished_operations": true,
+  "header": {
+    "base": "sw2018_SP0",
+    "build": "d171006.001",
+    "display_version": "26.100.5031",
+    "ok": true,
+    "pid": 19744,
+    "revision": "26.0.0",
+    "templates": {
+      "1": "gb_part.prtdot",
+      "2": "gb_assembly.asmdot"
+    }
+  },
+  "mode": "build",
+  "owner": {
+    "active": true,
+    "exit_code": 259,
+    "name": "SLDWORKS.exe",
+    "pid": 19744,
+    "ppid": 22976,
+    "signaled": false,
+    "threads": 44
+  },
+  "package_sha256": "d9ca720f45612fe370a36bbd2bb93107e1fa76f876d277f711b0e8ccaa49c913",
+  "parent_pid": 22976,
+  "pid": 19744,
+  "started_utc": "2027-01-02T08:16:25.070234+00:00",
+  "stopped": true,
+  "temporary": "@TMP"
+}

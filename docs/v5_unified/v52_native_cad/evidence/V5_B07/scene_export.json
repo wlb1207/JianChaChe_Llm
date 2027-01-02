@@ -1,0 +1,63 @@
+{
+  "clearances": [
+    {
+      "checked": 1,
+      "engineering_release": false,
+      "id": "OBS01",
+      "method": "IModelDoc2.ClosestDistance",
+      "minimum_mm": 200.00000000000284,
+      "nearest_skipped_lower_mm": 220.22715545545242,
+      "pairs": [
+        {
+          "distance_mm": 200.00000000000284,
+          "id": "P02110",
+          "kind": "tower post",
+          "lower_mm": 200.0,
+          "member_point_mm": [
+            19964.0,
+            2502.0,
+            655.3225806451612
+          ],
+          "obstacle_point_mm": [
+            20164.0,
+            2502.0,
+            655.3225806451612
+          ]
+        }
+      ],
+      "screened": 2348
+    }
+  ],
+  "engineering_release": false,
+  "force_rebuild3": true,
+  "open_from_zero": true,
+  "open_mask": 0,
+  "physical": {
+    "density_kg_m3": 2420.668633405308,
+    "mass_kg": 966526.8088381796,
+    "volume_mm3": 399280924080.2633
+  },
+  "rebuild": {
+    "by_depth": {
+      "0": 16,
+      "1": 11
+    },
+    "clean": true,
+    "error_count": 0,
+    "errors": [],
+    "scanned": 27,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "sha256": "771be83222f35e546ca7980af1ac77f4a08a36e3ea6f7f85a6d5e1ec3ab818b3",
+  "source": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+  "source_sha256": "02150006d30ec5966d5591540a138bec199414d5e9d5a00c36d62a60445583af",
+  "step": {
+    "bytes": 11627688,
+    "error_mask": 0,
+    "ok": true,
+    "path": "@CAD/V5_B07/V5-B07_BridgeScene.STEP",
+    "warning_mask": 0
+  },
+  "units": "MMGS"
+}

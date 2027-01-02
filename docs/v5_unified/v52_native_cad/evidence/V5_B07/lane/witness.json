@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B07",
+  "ended_utc": "2027-01-02T09:41:35.779344+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 6840,
+  "minimum_sampled_available_bytes": 4482322432,
+  "operation": "witness",
+  "other_apps": [],
+  "output": "field_overlay/loaded_clearance.json",
+  "output_sha256": "5c482dd9ea726636c38059414b71d888b567a5d989e9c4bd389ec125e635f1bc",
+  "peak_sampled_process_tree_bytes": 410746880,
+  "started_utc": "2027-01-02T09:41:01.925098+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "boxes": [],
+  "controls": {
+    "diagonal_3_4_12_mm": 13.0,
+    "known_overlap_mm3": 23.999999999999996,
+    "touch_volume_mm3": 0.0
+  },
+  "details_sha256": "53588763c4e7e870d3bc3d16b431e0c958a90fe101aedfaabd2991243372238b",
+  "engineering_release": false,
+  "screened_out": 0,
+  "step_sha256": "43bf7e90524b0d9203b718c863f9928f3dafd80b0f88de40262bcd4859aa6430"
+}

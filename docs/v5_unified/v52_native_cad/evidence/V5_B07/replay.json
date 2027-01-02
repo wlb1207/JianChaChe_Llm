@@ -1,0 +1,178 @@
+{
+  "analysis_input_sha256": "e97d7de93343eb0e01a8bd01a8d05a6bea0ca19b9fdd305e9ce086307bf28370",
+  "assembly_documents": 24,
+  "case_id": "V5-B07",
+  "compiler_mass_kg": 11525.846376,
+  "contract_sha256": "f2f302842d0a445b08019f9ea8990846198325e8349e342a5c6ab0433f8af967",
+  "cut_list_sha256": "5099dee75ae4a34831851b2cae6b63befff107abc0563b617663bdc2cb07d27d",
+  "design_id": "V5-B07",
+  "engineering_release": false,
+  "framing_mode": "uniform",
+  "gate_journals": {
+    "P02069": {
+      "center_mm": [
+        -19874.181818,
+        4607.0,
+        -370.45454500000005
+      ],
+      "local_hole_mm": [
+        21.2727275,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 21.2727275,
+      "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+      "pin_id": "P02065"
+    },
+    "P02070": {
+      "center_mm": [
+        -19874.181818,
+        4737.0,
+        -370.45454500000005
+      ],
+      "local_hole_mm": [
+        21.2727275,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 21.2727275,
+      "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+      "pin_id": "P02065"
+    },
+    "P02365": {
+      "center_mm": [
+        19152.181818,
+        4272.0,
+        -370.45454500000005
+      ],
+      "local_hole_mm": [
+        21.2727275,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 21.2727275,
+      "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+      "pin_id": "P02361"
+    },
+    "P02366": {
+      "center_mm": [
+        19152.181818,
+        4402.0,
+        -370.45454500000005
+      ],
+      "local_hole_mm": [
+        21.2727275,
+        0.0,
+        16.0,
+        20.0
+      ],
+      "offset_mm": 21.2727275,
+      "part_file": "PRT_gate_bearing_lug_plate_16032706f5.SLDPRT",
+      "pin_id": "P02361"
+    }
+  },
+  "identical_graph_and_compiler_seal": true,
+  "identical_vehicle_parts_mates_and_poses": true,
+  "normative_status": "PASS",
+  "obstacles": [
+    {
+      "bounds_mm": [
+        [
+          20164.0,
+          2502,
+          610.0
+        ],
+        [
+          20384.0,
+          2822,
+          720.0
+        ]
+      ],
+      "box": {
+        "clearance_margin_mm": 60.0,
+        "name": "V5-B07-cable",
+        "x_max_mm": 20384.0,
+        "x_min_mm": 20164.0,
+        "y_max_mm": 2822,
+        "y_min_mm": 2502,
+        "z_max_mm": 720.0,
+        "z_min_mm": 610.0,
+        "zone": "right_tower_under"
+      },
+      "engineering_release": false,
+      "id": "OBS01",
+      "reference_name": "Ref_Obstacle_V5_B07_cable",
+      "v5": {
+        "clearance_margin_mm": 60.0,
+        "clearance_mm": 200.0,
+        "engineering_release": false,
+        "intersects": false,
+        "margin_mm": 140.0,
+        "member_point_mm": [
+          19964.0,
+          2613.6461916461917,
+          656.3157894736842
+        ],
+        "name": "V5-B07-cable",
+        "nearest_part_id": "P02110",
+        "nearest_part_kind": "tower post",
+        "nearest_part_zone": "end_tower",
+        "obstacle_point_mm": [
+          20164.0,
+          2613.6461916461917,
+          656.3157894736842
+        ],
+        "passed": true,
+        "zone": "right_tower_under"
+      }
+    }
+  ],
+  "occt_input_sha256": "aa840ac3cbaf3d1c55fea2a7099cb1ed067cfb85c3ec1eabef0036f6af7f43cf",
+  "original_flat_ir_entries": 2348,
+  "package_sha256": "d7801626101dfac0f2d10a3a4e7a6ba078d7532b37f44ba89d0608d5bb4cb09d",
+  "physics_sha256": "728b75585e3f2676be060f6a0460212cdbff1117607fd702264bf726e29d9882",
+  "rails_mm": [
+    -9184.0,
+    0.0,
+    9184.0
+  ],
+  "reference_counts": {
+    "HN200 rail": 3,
+    "concrete": 1,
+    "duct hanger": 4,
+    "hanger sole": 9,
+    "obstacle envelope": 1,
+    "parapet base": 1,
+    "running strip": 6,
+    "suspended duct": 1
+  },
+  "reference_datum_radius_mm": 1800.0001,
+  "reference_instances": 26,
+  "reference_sha256": "a9c44be5a071783d11e31c3226e97c381e12aed6121ed6e6e302342f42a0c7d6",
+  "reference_templates": 9,
+  "relocated_manifest_sha256": "d890f9d56296968a58e2d79e6588703ffc6f8353361d695da4c1ac80353825b1",
+  "scene_assembly": "@CAD/V5_B07/V5-B07_BridgeScene.SLDASM",
+  "selection_file_sha256": "d0e58a288f9a1f14ece613518af2da34e09da26bc4bc7a8e923f202c7ffde8fc",
+  "selection_json_pointer": "/candidates/1/level3_graph",
+  "selection_sha256": "8bbb7c84f3920a93796f721969a72e7637daa6a3573eba24bbc22e665defd3b3",
+  "source_version": "V5.1",
+  "span_mm": 37450.0,
+  "stage3a_mass_kg": 11525.8463754385,
+  "stage3a_source_sha256": "bdbaac1a1399ac901be39e94774b55d370a278369806bd6a45487019654d5cc5",
+  "stock_sha256": "a02a11e00bce4a1418c8c1b1a22c971b5296d1f268da45d63b926e0c05a721b9",
+  "structural_graph_sha256": "ba8229d473ba2da71865b18ccda23a764285f4166c4d2bd017f94e03d926dbd9",
+  "sw_manifest_sha256": "13f892c01a2b31ea64aa7395c96497e526daaa9c091ef22ba5e6d1e1822e50d0",
+  "units": "MMGS",
+  "v5_mass_kg": 11525.846376171112,
+  "vehicle_assembly": "@CAD/V5_B07/V5-B07.SLDASM",
+  "vehicle_instances": 2348,
+  "vehicle_templates": 256,
+  "web_topology": [
+    "warren",
+    "x_brace",
+    "warren"
+  ]
+}

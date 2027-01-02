@@ -1,0 +1,14 @@
+{
+  "case_id": "V5-B07",
+  "ended_utc": "2027-01-02T09:00:38.152194+00:00",
+  "engineering_release": false,
+  "exit_code": 0,
+  "launcher_pid": 26568,
+  "minimum_sampled_available_bytes": 4403580928,
+  "operation": "stock",
+  "other_apps": [],
+  "output": "independent_ap214.json",
+  "output_sha256": "0f4ef588de84264a4eb74c9bdb111d0ebc1e528949021fc58ef919290f7390fd",
+  "peak_sampled_process_tree_bytes": 584830976,
+  "started_utc": "2027-01-02T08:58:28.800949+00:00"
+}
